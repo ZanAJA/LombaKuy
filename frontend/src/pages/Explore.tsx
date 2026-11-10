@@ -96,7 +96,7 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
           : filteredCompetitions.length ? <>
             <p className="sr-only" role="status">{filteredCompetitions.length} lomba ditemukan</p>
             <SharedElementGallery competitions={filteredCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition}/>
-          </> : <div className="catalog-feedback" role="status"><h2>{hasFilters ? "Belum ada yang cocok." : "Belum ada lomba."}</h2><p>{hasFilters ? "Coba kata kunci atau filter lain." : "Lomba yang tersedia akan muncul di sini."}</p>{hasFilters && <button type="button" onClick={resetFilters}>Reset pencarian</button>}</div>}
+          </> : <div className="catalog-feedback" role="status"><h2>{hasFilters ? "Belum ada yang cocok." : "Belum ada lomba."}</h2><p>{hasFilters ? "Coba kata kunci atau filter lain." : "Lomba yang tersedia akan muncul di sini."}</p></div>}
       </section>
     </main>
   );
