@@ -16,7 +16,7 @@ GitHub Actions are pinned to official release commits; Vercel CLI is pinned to 5
 
 The source repository is [ZanAJA/LombaKuy](https://github.com/ZanAJA/LombaKuy) (private). GitHub Actions runs the frontend build and Go tests. The GitHub `production` environment restricts deployments to `main`; add `VERCEL_TOKEN` there as an environment secret. Enter the token directly in GitHub, never in chat or source. Configure environment reviewers if manual release approval is desired. The Vercel project and team IDs are already set in the deploy job; they are identifiers, not secrets.
 
-Set required pull-request checks to the frontend and backend jobs. The workflow's deploy job depends on both, including direct pushes. Do not enable a second Vercel Git auto-deploy flow alongside this pipeline; it would bypass these checks and publish twice.
+The `main` branch requires passing `frontend` and `backend` checks, and the workflow's deploy job depends on both. Add the Vercel token at [production environment secrets](https://github.com/ZanAJA/LombaKuy/settings/environments) to enable deployment. Do not enable a second Vercel Git auto-deploy flow alongside this pipeline; it would bypass these checks and publish twice.
 
 The former `VERCEL_FRONTEND_READY` gate and separate workflow_run deployment were removed. Once the environment secret is configured, frontend releases are automatic after passing checks. Confirm a real workflow run before treating deployment as active.
 
