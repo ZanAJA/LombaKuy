@@ -1,0 +1,85 @@
+name: CI and deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-${{ github.sha }}
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 7
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go test -timeout 5m ./...
+  deploy:
+    needs: [frontend, backend]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://lombakuy.vercel.app
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frontend-${{ github.sha }}
+          path: .vercel/output/static
+      - name: Prepare the tested static build
+        run: |
+          test -f .vercel/output/static/index.html
+          printf '%s\n' '{"version":3}' > .vercel/output/config.json
+      - name: Install pinned deployment CLI
+        run: npm install --global vercel@54.3.0
+      - name: Deploy tested frontend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_qEw0XVbeNtFmLQK52J5GM6ts
+          VERCEL_PROJECT_ID: prj_EWbbgRt6lGF75RVj39erUv8rpBV5
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo 'Set VERCEL_TOKEN in the production environment secrets.'; exit 1; }
+          vercel deploy --prebuilt --prod --yes
+      - name: Verify public frontend
+        run: |
+          curl --fail --silent --show-error --retry 4 --retry-delay 5 https://lombakuy.vercel.app/ -o deployed.html
+          grep -q 'id="root"' deployed.html
+          grep -q '/assets/index-' deployed.html

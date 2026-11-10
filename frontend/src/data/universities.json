@@ -1,0 +1,352 @@
+[
+  {
+    "name": "Universitas Indonesia",
+    "rank": 1,
+    "logo": "/images/universities/universitas-indonesia.png",
+    "source": "https://www.unirank.org/id/uni/universitas-indonesia/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-indonesia-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Gadjah Mada",
+    "rank": 2,
+    "logo": "/images/universities/universitas-gadjah-mada.png",
+    "source": "https://www.unirank.org/id/uni/universitas-gadjah-mada/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-gadjah-mada-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Telkom",
+    "rank": 3,
+    "logo": "/images/universities/universitas-telkom.png",
+    "source": "https://www.unirank.org/id/uni/universitas-telkom/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-telkom-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Diponegoro",
+    "rank": 4,
+    "logo": "/images/universities/universitas-diponegoro.png",
+    "source": "https://www.unirank.org/id/uni/universitas-diponegoro/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-diponegoro-id-logo-seal.png"
+  },
+  {
+    "name": "Institut Teknologi Bandung",
+    "rank": 5,
+    "logo": "/images/universities/institut-teknologi-bandung.png",
+    "source": "https://www.unirank.org/id/uni/institut-teknologi-bandung/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/institut-teknologi-bandung-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Bina Nusantara",
+    "rank": 6,
+    "logo": "/images/universities/universitas-bina-nusantara.png",
+    "source": "https://www.unirank.org/id/uni/universitas-bina-nusantara/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-bina-nusantara-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Brawijaya",
+    "rank": 7,
+    "logo": "/images/universities/universitas-brawijaya.png",
+    "source": "https://www.unirank.org/id/uni/universitas-brawijaya/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-brawijaya-id-logo-seal.png"
+  },
+  {
+    "name": "Institut Pertanian Bogor",
+    "rank": 8,
+    "logo": "/images/universities/institut-pertanian-bogor.png",
+    "source": "https://www.unirank.org/id/uni/institut-pertanian-bogor/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/institut-pertanian-bogor-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Airlangga",
+    "rank": 9,
+    "logo": "/images/universities/universitas-airlangga.png",
+    "source": "https://www.unirank.org/id/uni/universitas-airlangga/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-airlangga-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Sumatera Utara",
+    "rank": 10,
+    "logo": "/images/universities/universitas-muhammadiyah-sumatera-utara.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-sumatera-utara/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-sumatera-utara-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Padjadjaran",
+    "rank": 11,
+    "logo": "/images/universities/universitas-padjadjaran.png",
+    "source": "https://www.unirank.org/id/uni/universitas-padjadjaran/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-padjadjaran-id-logo-seal.png"
+  },
+  {
+    "name": "Institut Teknologi Sepuluh Nopember",
+    "rank": 12,
+    "logo": "/images/universities/institut-teknologi-sepuluh-nopember.png",
+    "source": "https://www.unirank.org/id/uni/institut-teknologi-sepuluh-nopember/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/institut-teknologi-sepuluh-nopember-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Gunadarma",
+    "rank": 13,
+    "logo": "/images/universities/universitas-gunadarma.png",
+    "source": "https://www.unirank.org/id/uni/universitas-gunadarma/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-gunadarma-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Pendidikan Indonesia",
+    "rank": 14,
+    "logo": "/images/universities/universitas-pendidikan-indonesia.png",
+    "source": "https://www.unirank.org/id/uni/universitas-pendidikan-indonesia/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-pendidikan-indonesia-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Sebelas Maret",
+    "rank": 15,
+    "logo": "/images/universities/universitas-sebelas-maret.png",
+    "source": "https://www.unirank.org/id/uni/universitas-sebelas-maret/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-sebelas-maret-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Medan Area",
+    "rank": 16,
+    "logo": "/images/universities/universitas-medan-area.png",
+    "source": "https://www.unirank.org/id/uni/universitas-medan-area/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-medan-area-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Teknokrat Indonesia",
+    "rank": 17,
+    "logo": "/images/universities/universitas-teknokrat-indonesia.png",
+    "source": "https://www.unirank.org/id/uni/universitas-teknokrat-indonesia/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-teknokrat-indonesia-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Andalas",
+    "rank": 18,
+    "logo": "/images/universities/universitas-andalas.png",
+    "source": "https://www.unirank.org/id/uni/universitas-andalas/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-andalas-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Lampung",
+    "rank": 19,
+    "logo": "/images/universities/universitas-lampung.png",
+    "source": "https://www.unirank.org/id/uni/universitas-lampung/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-lampung-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Hasanuddin",
+    "rank": 20,
+    "logo": "/images/universities/universitas-hasanuddin.png",
+    "source": "https://www.unirank.org/id/uni/universitas-hasanuddin/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-hasanuddin-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Yogyakarta",
+    "rank": 21,
+    "logo": "/images/universities/universitas-negeri-yogyakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-yogyakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-yogyakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Budi Luhur",
+    "rank": 22,
+    "logo": "/images/universities/universitas-budi-luhur.png",
+    "source": "https://www.unirank.org/id/uni/universitas-budi-luhur/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-budi-luhur-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Malang",
+    "rank": 23,
+    "logo": "/images/universities/universitas-negeri-malang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-malang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-malang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Jember",
+    "rank": 24,
+    "logo": "/images/universities/universitas-jember.png",
+    "source": "https://www.unirank.org/id/uni/universitas-jember/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-jember-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Pamulang",
+    "rank": 25,
+    "logo": "/images/universities/universitas-pamulang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-pamulang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-pamulang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Surabaya",
+    "rank": 26,
+    "logo": "/images/universities/universitas-muhammadiyah-surabaya.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-surabaya/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-surabaya-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Islam Indonesia",
+    "rank": 27,
+    "logo": "/images/universities/universitas-islam-indonesia.png",
+    "source": "https://www.unirank.org/id/uni/universitas-islam-indonesia/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-islam-indonesia-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Yogyakarta",
+    "rank": 28,
+    "logo": "/images/universities/universitas-muhammadiyah-yogyakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-yogyakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-yogyakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Jakarta",
+    "rank": 29,
+    "logo": "/images/universities/universitas-muhammadiyah-jakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-jakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-jakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Syiah Kuala",
+    "rank": 30,
+    "logo": "/images/universities/universitas-syiah-kuala.png",
+    "source": "https://www.unirank.org/id/uni/universitas-syiah-kuala/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-syiah-kuala-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Jenderal Soedirman",
+    "rank": 31,
+    "logo": "/images/universities/universitas-jenderal-soedirman.png",
+    "source": "https://www.unirank.org/id/uni/universitas-jenderal-soedirman/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-jenderal-soedirman-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Padang",
+    "rank": 32,
+    "logo": "/images/universities/universitas-negeri-padang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-padang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-padang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Semarang",
+    "rank": 33,
+    "logo": "/images/universities/universitas-negeri-semarang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-semarang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-semarang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Lambung Mangkurat",
+    "rank": 34,
+    "logo": "/images/universities/universitas-lambung-mangkurat.png",
+    "source": "https://www.unirank.org/id/uni/universitas-lambung-mangkurat/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-lambung-mangkurat-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Sains dan Teknologi Komputer",
+    "rank": 35,
+    "logo": "/images/universities/universitas-sains-dan-teknologi-komputer.png",
+    "source": "https://www.unirank.org/id/uni/universitas-sains-dan-teknologi-komputer/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-sains-dan-teknologi-komputer-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Islam Negeri Sunan Gunung Djati",
+    "rank": 36,
+    "logo": "/images/universities/universitas-islam-negeri-sunan-gunung-djati.png",
+    "source": "https://www.unirank.org/id/uni/universitas-islam-negeri-sunan-gunung-djati/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-islam-negeri-sunan-gunung-djati-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Surabaya",
+    "rank": 37,
+    "logo": "/images/universities/universitas-negeri-surabaya.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-surabaya/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-surabaya-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Udayana",
+    "rank": 38,
+    "logo": "/images/universities/universitas-udayana.png",
+    "source": "https://www.unirank.org/id/uni/universitas-udayana/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-udayana-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Sumatera Utara",
+    "rank": 39,
+    "logo": "/images/universities/universitas-sumatera-utara.png",
+    "source": "https://www.unirank.org/id/uni/universitas-sumatera-utara/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-sumatera-utara-id-logo-seal.png"
+  },
+  {
+    "name": "Institut Seni Indonesia Bali",
+    "rank": 40,
+    "logo": "/images/universities/institut-seni-indonesia-bali.png",
+    "source": "https://www.unirank.org/id/uni/institut-seni-indonesia-bali/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/institut-seni-indonesia-bali-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Pembangunan Nasional Veteran Yogyakarta",
+    "rank": 41,
+    "logo": "/images/universities/universitas-pembangunan-nasional-veteran-yogyakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-pembangunan-nasional-veteran-yogyakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-pembangunan-nasional-veteran-yogyakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Pembangunan Nasional Veteran Jakarta",
+    "rank": 42,
+    "logo": "/images/universities/universitas-pembangunan-nasional-veteran-jakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-pembangunan-nasional-veteran-jakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-pembangunan-nasional-veteran-jakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Ahmad Dahlan",
+    "rank": 43,
+    "logo": "/images/universities/universitas-ahmad-dahlan.png",
+    "source": "https://www.unirank.org/id/uni/universitas-ahmad-dahlan/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-ahmad-dahlan-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Malang",
+    "rank": 44,
+    "logo": "/images/universities/universitas-muhammadiyah-malang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-malang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-malang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Bengkulu",
+    "rank": 45,
+    "logo": "/images/universities/universitas-bengkulu.png",
+    "source": "https://www.unirank.org/id/uni/universitas-bengkulu/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-bengkulu-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Negeri Jakarta",
+    "rank": 46,
+    "logo": "/images/universities/universitas-negeri-jakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-negeri-jakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-negeri-jakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Mataram",
+    "rank": 47,
+    "logo": "/images/universities/universitas-mataram.png",
+    "source": "https://www.unirank.org/id/uni/universitas-mataram/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-mataram-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Islam Negeri Maulana Malik Ibrahim Malang",
+    "rank": 48,
+    "logo": "/images/universities/universitas-islam-negeri-maulana-malik-ibrahim-malang.png",
+    "source": "https://www.unirank.org/id/uni/universitas-islam-negeri-maulana-malik-ibrahim-malang/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-islam-negeri-maulana-malik-ibrahim-malang-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Muhammadiyah Surakarta",
+    "rank": 49,
+    "logo": "/images/universities/universitas-muhammadiyah-surakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-muhammadiyah-surakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-muhammadiyah-surakarta-id-logo-seal.png"
+  },
+  {
+    "name": "Universitas Islam Negeri Syarif Hidayatullah Jakarta",
+    "rank": 50,
+    "logo": "/images/universities/universitas-islam-negeri-syarif-hidayatullah-jakarta.png",
+    "source": "https://www.unirank.org/id/uni/universitas-islam-negeri-syarif-hidayatullah-jakarta/",
+    "logoSource": "https://www.unirank.org/i/logos-seals/universitas-islam-negeri-syarif-hidayatullah-jakarta-id-logo-seal.png"
+  }
+]

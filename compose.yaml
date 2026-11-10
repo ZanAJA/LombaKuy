@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lombakuy
+      POSTGRES_USER: lombakuy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set in backend/.env}
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - lombakuy-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lombakuy -d lombakuy"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  lombakuy-postgres:

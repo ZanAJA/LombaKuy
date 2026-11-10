@@ -1,0 +1,10 @@
+.university-picker { min-width: 0; }
+.university-picker .lk-combo { flex: none; width: 100%; }
+.university-picker .lk-combo-control { height: 52px; padding-left: 10px; }
+.university-picker .lk-combo-control input { border: 0; background: transparent; padding: 10px; min-height: 0; font-size: 13px; }
+.university-picker .lk-combo-menu { max-height: min(360px,40dvh); }
+.lk-combo-logo { width: 30px; height: 30px; flex: 0 0 30px; object-fit: contain; }
+.lk-combo-option-label { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.university-picker .lk-combo-option { min-height: 52px; }
+.university-picker-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.university-picker-actions button { border: 0; padding: 3px 0; background: transparent; font: 11px var(--font-sans); color: var(--color-indigo); text-decoration: underline; text-underline-offset: 3px; }

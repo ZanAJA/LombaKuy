@@ -1,0 +1,17 @@
+.lk-search { justify-content: center; min-width: 0; flex: 1; color: var(--color-primary); }
+.lk-search .lk-search-group { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.lk-search .lk-search-group:focus-within { outline: none; box-shadow: none; }
+.lk-search .lk-search-group input { flex: 1; width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: transparent; color: var(--color-primary); font-family: var(--font-sans); box-shadow: none; }
+.lk-search .lk-search-group input:focus-visible { outline: none; }
+.lk-search .lk-search-group > svg { flex: none; width: 20px; height: 20px; color: var(--color-indigo); }
+.lk-search .lk-search-group button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 12px; border: 0; border-radius: 0; background: transparent; color: var(--color-primary); }
+.lk-search .lk-search-group button:hover { background: var(--color-surface); }
+.lk-search .lk-search-group button:focus-visible { outline: 2px solid var(--color-indigo); outline-offset: -3px; }
+.admin-log-toolbar > .lk-search { flex: 1; }
+@media (max-width: 767px) { .admin-log-toolbar > .lk-search { flex-basis: 100%; } }
+
+/* A contained field keeps focus feedback separate from the toolbar rules. */
+.lk-search .lk-search-group { height: 44px; padding-inline: 12px; gap: 10px; border: 1px solid var(--color-stroke); border-radius: 6px; background: var(--color-bg); }
+.lk-search .lk-search-group:focus-within { border-color: var(--color-indigo); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ice) 35%, transparent); }
+.lk-search .lk-search-group input { height: 42px; font-size: 14px; font-weight: 400; }
+.lk-search .lk-search-group button { width: 32px; min-width: 32px; height: 32px; padding: 8px; border-radius: 4px; }

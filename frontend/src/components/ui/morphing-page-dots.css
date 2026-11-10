@@ -1,0 +1,7 @@
+.morphing-page-dots { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 20px 0; }
+.morphing-dot-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--palette-navy); cursor: pointer; border-radius: 50%; }
+.morphing-dot-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.morphing-dot { position: relative; display: block; height: 10px; border-radius: 9999px; background: var(--color-silver); }
+.morphing-dot[data-active="true"] { background: var(--palette-navy); }
+.morphing-dot-button:hover .morphing-dot { background: var(--palette-navy); }
+.morphing-dot-ripple { position: absolute; inset: 0; border-radius: inherit; background: var(--palette-navy); pointer-events: none; }

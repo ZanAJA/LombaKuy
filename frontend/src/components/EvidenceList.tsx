@@ -1,0 +1,5 @@
+import type { SourceEvidence } from "../types";
+export function EvidenceList({ evidence = [], onSelect, sourceURL }: { evidence?: SourceEvidence[]; onSelect?: (item: SourceEvidence) => void; sourceURL?: string }) {
+ if (!evidence.length) return <p className="workspace-note">Belum ada kutipan sumber. Cocokkan setiap nilai dengan dokumen asli.</p>;
+ return <section className="evidence-list" aria-label="Kutipan sumber"><h3>Bukti per kolom</h3><p className="workspace-note">Kutipan gambar dibaca AI dan belum diverifikasi. Periksa sumber sebelum menyetujui.</p>{evidence.map((item,index)=><article key={index}><strong>{item.field.replaceAll("_"," ")}</strong><blockquote>{item.quote}</blockquote>{item.source === "website" ? <a href={sourceURL} target="_blank" rel="noopener noreferrer">Lihat sumber resmi</a> : <button type="button" className="workspace-button secondary" onClick={()=>onSelect?.(item)}>{item.source === "caption" ? "Lihat caption" : `Lihat gambar ${item.slide}`}</button>}</article>)}</section>;
+}

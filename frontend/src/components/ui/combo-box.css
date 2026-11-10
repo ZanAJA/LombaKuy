@@ -1,0 +1,13 @@
+.lk-combo { position: relative; flex: 0 0 180px; min-width: 0; color: var(--color-primary); }
+.lk-combo-control { display: flex; align-items: center; height: 44px; border: 1px solid var(--color-stroke); border-radius: 6px; background: var(--color-bg); }
+.lk-combo-control:focus-within { border-color: var(--color-indigo); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ice) 35%, transparent); }
+.lk-combo-control input { width: 100%; min-width: 0; padding: 0 0 0 12px; border: 0; background: transparent; color: inherit; font: 12px var(--font-sans); outline: none !important; }
+.lk-combo-control input::placeholder { color: var(--color-indigo); opacity: 1; }
+.lk-combo-control button { display: grid; place-items: center; flex: 0 0 36px; height: 42px; border: 0; background: transparent; color: inherit; }
+.lk-combo-control svg { transition: transform 150ms; }.lk-combo-control .is-open { transform: rotate(180deg); }
+.lk-combo-menu { position: absolute; top: calc(100% + 6px); left: 0; width: 100%; min-width: 180px; z-index: 20; max-height: min(320px, 30dvh); overflow-y: auto; overscroll-behavior: contain; padding: 4px; border: 1px solid var(--color-stroke); border-radius: 6px; background: var(--color-bg); box-shadow: 0 8px 24px #00000018; }
+.lk-combo-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px; border-radius: 3px; font: 12px/1.4 var(--font-sans); cursor: pointer; }
+.lk-combo-option svg { flex: none; }.lk-combo-option.is-active { background: var(--color-surface-soft); }.lk-combo-option[aria-selected="true"] { font-weight: 600; }
+.lk-combo-empty { padding: 12px 8px; font: 12px var(--font-sans); color: var(--color-indigo); }
+@media (prefers-reduced-motion: reduce) { .lk-combo-control svg { transition: none; } }
+@media(max-width:767px) { .explore-toolbar { flex-wrap: wrap; overflow: visible; }.explore-toolbar .explore-search { flex: 1 0 100%; min-width: 0; }.explore-toolbar .lk-combo { flex: 1 1 calc(50% - 8px); }.lk-combo-menu { min-width: 0; } }

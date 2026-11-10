@@ -1,0 +1,14 @@
+.interactive-hover-button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-width: 160px; min-height: 48px; padding: 10px 22px; overflow: hidden; border: 1.5px solid var(--palette-navy); border-radius: 999px; background: var(--palette-paper); color: var(--palette-navy); font: 600 17px/1.2 var(--font-display); white-space: nowrap; cursor: pointer; }
+.interactive-hover-button-label { position: relative; z-index: 1; display: inline-block; transition: transform 300ms ease, opacity 300ms ease; }
+.interactive-hover-button-fill { position: absolute; z-index: 0; width: 8px; height: 8px; left: 20%; top: 42%; border-radius: 50%; background: var(--palette-navy); transform: scale(0); transition: left 350ms cubic-bezier(.22,1,.36,1), top 350ms cubic-bezier(.22,1,.36,1), transform 350ms cubic-bezier(.22,1,.36,1); pointer-events: none; }
+.interactive-hover-button-reveal { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--palette-paper); opacity: 0; transform: translateX(-28px); transition: transform 300ms ease, opacity 300ms ease; pointer-events: none; }
+.interactive-hover-button:is(:hover,:focus-visible) .interactive-hover-button-label { opacity: 0; transform: translateX(28px); }
+.interactive-hover-button:is(:hover,:focus-visible) .interactive-hover-button-fill { left: 50%; top: 50%; transform: translate(-50%,-50%) scale(45); }
+.interactive-hover-button:is(:hover,:focus-visible) .interactive-hover-button-reveal { opacity: 1; transform: none; }
+.interactive-hover-button:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 4px; }
+.interactive-hover-button:disabled { opacity: .5; cursor: not-allowed; }
+.interactive-hover-button:disabled .interactive-hover-button-label { opacity: 1; transform: none; }
+.interactive-hover-button:disabled .interactive-hover-button-fill,.interactive-hover-button:disabled .interactive-hover-button-reveal { display: none; }
+@media(prefers-reduced-motion:reduce) { .interactive-hover-button * { transition: none !important; } }
+
+

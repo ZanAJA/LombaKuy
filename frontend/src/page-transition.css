@@ -1,0 +1,19 @@
+.page-transition { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: all; }
+.page-transition-sheet { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.page-transition-column { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); min-width: 0; min-height: 0; }
+.page-transition-tile { position: relative; display: block; background: #000000; opacity: 1; }
+.page-transition-reveal .page-transition-tile-opening { animation: page-transition-open 116ms ease-in both; }
+.page-transition-reveal .page-transition-column { animation-name: page-transition-rise; animation-duration: 1000ms; animation-timing-function: cubic-bezier(.76, 0, .18, 1); animation-fill-mode: both; }
+@keyframes page-transition-open { from { opacity: 1; } to { opacity: 0; } }
+@keyframes page-transition-rise { from { transform: translateY(0); } to { transform: translateY(-101%); } }
+@media (prefers-reduced-motion: reduce) { .page-transition { display: none; } }
+
+/* Lines belong to each tile, so they fade and rise with the cover. */
+.page-transition-column:nth-child(3n + 1) .page-transition-tile::before,
+.page-transition-column:last-child .page-transition-tile::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
+  background: rgba(155,190,201,.22); pointer-events: none;
+}
+.page-transition-column:nth-child(3n + 1) .page-transition-tile::before { left: 0; }
+.page-transition-column:first-child .page-transition-tile::before { left: clamp(12px,1.4vw,26px); }
+.page-transition-column:last-child .page-transition-tile::after { right: clamp(12px,1.4vw,26px); }

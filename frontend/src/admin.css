@@ -1,0 +1,39 @@
+.admin-page { max-width: 1440px; margin: auto; padding: 50px clamp(16px,4vw,64px) 90px; color: var(--color-primary); }
+.admin-page h1 { font: 400 clamp(32px,5vw,64px)/1.1 var(--font-display-tech); margin: 16px 0; }
+.admin-page header { margin-bottom: 32px; }
+.admin-page header p { font-size: 12px; line-height: 1.7; color: var(--color-muted); }
+.admin-eyebrow { font-size: 10px; letter-spacing: .08em; }
+.admin-log-panel { border: 1px solid var(--color-stroke); background: var(--color-bg); border-radius: 12px; overflow: hidden; }
+.admin-log-toolbar { display: flex; gap: 12px; align-items: center; padding: 20px; border-bottom: 1px solid var(--color-stroke); }
+.admin-log-toolbar label { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.admin-log-toolbar input { width: 100%; min-width: 0; border: 0; background: transparent; padding: 10px 0; color: var(--color-primary); font: 12px var(--font-sans); }
+.admin-log-panel button { color: var(--color-primary); cursor: pointer; }
+.admin-log-toolbar button, .admin-filter-heading button { display: inline-flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--color-stroke); border-radius: 6px; background: var(--color-surface); font: 11px var(--font-sans); white-space: nowrap; }
+.admin-log-panel :focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+.admin-log-panel button:disabled { opacity: .6; cursor: wait; }
+.admin-log-content { display: flex; }
+.admin-filters { flex: 0 0 190px; padding: 18px; border-right: 1px solid var(--color-stroke); font-size: 12px; }
+.admin-filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.admin-filters fieldset { border: 0; padding: 0; margin-top: 24px; }
+.admin-filters legend { font-weight: 700; margin-bottom: 12px; }
+.admin-filters label { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.admin-filters input { accent-color: var(--color-primary); }
+.admin-log-results { flex: 1; min-width: 0; }
+.admin-log-count { padding: 0 18px; font-size: 11px; color: var(--color-muted); }
+.admin-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.admin-log-panel table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+.admin-log-panel th, .admin-log-panel td { padding: 14px 10px; border-top: 1px solid var(--color-stroke-light); white-space: nowrap; }
+.admin-log-panel th { color: var(--color-muted); font-weight: 500; }
+.admin-log-panel tbody tr:hover { background: var(--color-surface-soft); }
+.admin-log-message { max-width: 330px; overflow: hidden; text-overflow: ellipsis; }
+.admin-expand { border: 0; background: none; padding: 8px; display: grid; place-items: center; }
+.admin-expand svg { transition: transform .2s; }
+.admin-expand[aria-expanded=true] svg { transform: rotate(180deg); }
+.admin-badge { display: inline-block; border-radius: 5px; padding: 5px 7px; background: var(--color-surface-soft); font-size: 10px; }
+.admin-level-info { background: #FFFFFF; color: #000000; }.admin-level-warning { background: #FFFFFF; color: #000000; }.admin-level-error { background: #FFFFFF; color: #000000; }
+.admin-log-detail td { background: var(--color-surface-soft); white-space: normal; padding: 20px 28px; }
+.admin-log-detail p { padding: 14px; background: var(--color-bg); overflow-wrap: anywhere; }
+.admin-log-detail dl { display: flex; flex-wrap: wrap; gap: 28px; }.admin-log-detail dt { color: var(--color-muted); margin-bottom: 8px; }.admin-log-detail dd { margin: 0; }
+.admin-tags { display: flex; gap: 8px; }.admin-empty { padding: 48px 20px; text-align: center; font-size: 12px; }
+@media(max-width:767px) { .admin-log-toolbar { flex-wrap: wrap; padding: 12px; }.admin-log-toolbar label { flex-basis: 100%; }.admin-log-content { flex-direction: column; }.admin-filters { flex-basis: auto; border-right: 0; border-bottom: 1px solid var(--color-stroke); }.admin-filters fieldset { display: flex; flex-wrap: wrap; gap: 12px; } }
+@media(prefers-reduced-motion:reduce) { .admin-expand svg { transition: none; } }

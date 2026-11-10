@@ -1,0 +1,245 @@
+import { flushSync } from "react-dom";
+import ChessGridTransition, { type ChessGridTransitionHandle } from "./components/ui/chess-grid-transition";
+import { Admin } from "./pages/Admin";
+import { useSmoothScroll } from "./lib/useSmoothScroll";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AuthModal } from "./components/AuthModal";
+import { MobileBottomNav } from "./components/MobileBottomNav";
+import { PosterExtractionModal } from "./components/PosterExtractionModal";
+import { OpeningReveal } from "./components/OpeningReveal";
+import { TopNav } from "./components/TopNav";
+import { Footer7 } from "./components/ui/footer-7";
+
+import { useCatalog } from "./lib/catalog";
+import { workspaceRequest } from "./lib/workspace";
+import { Dashboard } from "./pages/Dashboard";
+import { Detail } from "./pages/Detail";
+import { Explore } from "./pages/Explore";
+import { HomeEditorial } from "./pages/HomeEditorial";
+import { Teams } from "./pages/Teams";
+import { Drafts } from "./pages/Drafts";
+import { navigate, readRoute } from "./lib/navigation";
+import type { UserProfile, View } from "./types";
+
+const pageTitles: Record<Exclude<View, "home" | "detail">, string> = {
+  explore: "Jelajahi Lomba",
+  teams: "Cari Tim",
+  dashboard: "Dashboard",
+  drafts: "Draf Lomba Saya",
+  admin: "Admin",
+};
+
+export default function App() {
+  const transition = useRef<ChessGridTransitionHandle>(null);
+  const pendingSection = useRef<string | null>(null);
+  const initialRoute = useRef(readRoute());
+  const [view, setView] = useState<View>(initialRoute.current.view);
+  useSmoothScroll(view);
+  const [competitionId, setCompetitionId] = useState<string>(initialRoute.current.competitionId);
+  const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
+  const nextRoute = useRef(initialRoute.current);
+  const changeRoute = useCallback((route: typeof initialRoute.current, updateHash = true) => {
+    if (route.view === nextRoute.current.view && route.competitionId === nextRoute.current.competitionId) return;
+    nextRoute.current = route;
+    if (route.view !== "home") pendingSection.current = null;
+    if (updateHash) navigate(route.view, route.competitionId);
+    const apply = () => {
+      flushSync(() => { setView(route.view); setCompetitionId(route.competitionId); });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    if (transition.current) transition.current.run(apply); else apply();
+  }, []);
+  useEffect(() => {
+    const changed = () => changeRoute(readRoute(), false);
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, [changeRoute]);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const savedCompetitions = currentUser?.savedCompetitions || [];
+  const [actionError, setActionError] = useState("");
+  const [saveBusy, setSaveBusy] = useState(false);
+  useEffect(() => { void workspaceRequest<UserProfile>("/auth/me").then(setCurrentUser).catch(() => setCurrentUser(null)); }, []);
+
+  // Modals state
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [oauthError, setOauthError] = useState("");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("auth_error");
+    if (!code) return;
+    const messages: Record<string,string> = {
+      invalid_state: "Sesi masuk telah berakhir. Silakan coba lagi.", cancelled: "Masuk dibatalkan. Pilih cara masuk untuk mencoba lagi.",
+      email_exists: "Email ini sudah memiliki akun. Masuk dengan kata sandi atau penyedia yang digunakan sebelumnya.",
+      verified_email_required: "Penyedia harus memiliki email utama yang sudah terverifikasi.",
+    };
+    setOauthError(messages[code] || "Masuk dengan penyedia gagal. Silakan coba lagi."); setAuthModalOpen(true);
+    url.searchParams.delete("auth_error"); window.history.replaceState(null,"",url);
+  }, []);
+  const [posterModalOpen, setPosterModalOpen] = useState(false);
+  const [createdDraftId, setCreatedDraftId] = useState("");
+  const pendingUpload = useRef(false);
+  const openUpload = () => {
+    if (!currentUser) { pendingUpload.current = true; setAuthModalOpen(true); return; }
+    setPosterModalOpen(true);
+  };
+  useEffect(() => {
+    const expired = () => { setCurrentUser(null); changeRoute({ view: "home", competitionId: nextRoute.current.competitionId }); setAuthModalOpen(true); };
+    window.addEventListener("workspace-session-expired", expired);
+    return () => window.removeEventListener("workspace-session-expired", expired);
+  }, [changeRoute]);
+
+  // ChainGPT architectural blueprint grid overlay toggle
+  const blueprintGridActive = false;
+
+  const go = (to: View) => {
+    if ((to === "dashboard" || to === "drafts") && !currentUser) { setAuthModalOpen(true); return; }
+    changeRoute({ view: to, competitionId: nextRoute.current.competitionId });
+  };
+
+  const showHowItWorks = () => {
+    if (view === "home" && nextRoute.current.view === "home") {
+      document.getElementById("how-it-works")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      return;
+    }
+    pendingSection.current = "how-it-works";
+    go("home");
+  };
+  const finishNavigation = () => {
+    const section = pendingSection.current;
+    pendingSection.current = null;
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
+  const selectCompetition = (id: string) => {
+    changeRoute({ view: "detail", competitionId: id });
+  };
+
+  const toggleSaveCompetition = async (id: string) => {
+    if (!currentUser) { setAuthModalOpen(true); return; }
+    if (saveBusy) return;
+    setSaveBusy(true); setActionError("");
+    try { setCurrentUser(await workspaceRequest<UserProfile>(`/bookmarks/${encodeURIComponent(id)}`, "POST", { saved: !savedCompetitions.includes(id) })); }
+    catch (failure) { setActionError(failure instanceof Error ? failure.message : "Bookmark could not be saved"); }
+    finally { setSaveBusy(false); }
+  };
+
+  const currentCompetition =
+    competitions.find((c) => c.id === competitionId);
+
+  useEffect(() => {
+    if (view === "home") {
+      document.title = "LombaKuy";
+    } else if (view === "detail") {
+      const name = currentCompetition?.title.trim() || (catalogLoading ? "Memuat Lomba" : "Lomba Tidak Ditemukan");
+      document.title = `${name} | LombaKuy`;
+    } else {
+      document.title = `${pageTitles[view]} | LombaKuy`;
+    }
+  }, [view, currentCompetition?.title, catalogLoading]);
+
+  const appContent = (
+    <div className={`min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-primary)] selection:bg-[var(--color-ice)]/30 relative `}>
+      <a className="skip-link" href="#page-content" onClick={event => { event.preventDefault(); document.getElementById("page-content")?.focus(); }}>Lewati ke konten utama</a>
+      {/* ChainGPT Labs Architectural Blueprint Grid Overlay */}
+      {blueprintGridActive && view !== "home" && (
+        <div className="blueprint-grid-overlay hidden xl:grid" aria-hidden="true">
+          <div className="blueprint-grid-line" />
+          <div className="blueprint-grid-line" />
+          <div className="blueprint-grid-line" />
+          <div className="blueprint-grid-line" />
+          <div className="blueprint-grid-line" />
+          <div className="blueprint-grid-line" />
+        </div>
+      )}
+
+      {/* ChainGPT Labs Vertical Right Side Dock */}
+      
+
+      <TopNav
+        onShowHowItWorks={showHowItWorks}
+        active={view}
+        go={go}
+        currentUser={currentUser}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onOpenUpload={openUpload}
+        onLogout={() => { void workspaceRequest("/auth/logout", "POST").then(() => { setCurrentUser(null); go("home"); }).catch(failure => setActionError(failure.message)); }}
+        savedCount={savedCompetitions.length}
+      />
+
+      {actionError && <p role="alert" className="workspace-error">{actionError}</p>}
+
+      <div key={`${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
+        {(view === "dashboard" || view === "drafts") && !currentUser && <main className="workspace-page"><h1>Private workspace</h1><p>Sign in to access your saved information.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Sign in</button></main>}
+        {view === "admin" && <Admin user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
+        {view === "drafts" && currentUser && <Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/>}
+        {view === "home" && (
+          <HomeEditorial
+            go={go}
+            selectCompetition={selectCompetition}
+            onOpenUpload={openUpload}
+            gridActive={blueprintGridActive}
+          />
+        )}
+
+        {view === "explore" && (
+          <Explore
+            onOpenUpload={openUpload}
+            selectCompetition={selectCompetition}
+            savedCompetitions={savedCompetitions}
+            onToggleSave={toggleSaveCompetition}
+          />
+        )}
+
+        {view === "detail" && !currentCompetition && <main className="workspace-page"><h1>{catalogLoading ? "Memuat lomba..." : "Lomba tidak ditemukan"}</h1><p>{catalogError || "Kembali ke Jelajahi untuk memilih lomba."}</p><button onClick={retryCatalog}>Coba lagi</button></main>}
+        {view === "detail" && currentCompetition && (
+          <Detail
+            competition={currentCompetition}
+            go={go}
+            isSaved={savedCompetitions.includes(currentCompetition.id)}
+            onToggleSave={toggleSaveCompetition}
+          />
+        )}
+
+        {view === "teams" && <Teams competitionId={competitionId} user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
+
+        {view === "dashboard" && currentUser && (
+          <Dashboard
+            user={currentUser}
+            go={go}
+            selectCompetition={selectCompetition}
+            savedCompetitions={savedCompetitions}
+            onToggleSave={toggleSaveCompetition}
+            onProfileChange={setCurrentUser}
+          />
+        )}
+      </div>
+
+      <Footer7 onOpenUpload={openUpload} onShowHowItWorks={showHowItWorks}/>
+
+      {/* Mobile Bottom Navigation Bar */}
+      {view !== "home" && <MobileBottomNav
+        active={view}
+        go={go}
+        savedCount={savedCompetitions.length}
+      />}
+
+      {/* Modals */}
+      <AuthModal
+        isOpen={authModalOpen}
+        initialError={oauthError}
+        onClose={() => { setAuthModalOpen(false); setOauthError(""); }}
+        onLoginSuccess={(user) => { setCurrentUser(user); if (pendingUpload.current) { pendingUpload.current = false; setPosterModalOpen(true); } else changeRoute({ view: view === "drafts" ? "drafts" : "dashboard", competitionId }); }}
+      />
+
+      <PosterExtractionModal
+        isOpen={posterModalOpen}
+        onClose={() => setPosterModalOpen(false)}
+        onViewCreated={id => { setCreatedDraftId(id); changeRoute({ view: "drafts", competitionId }); }}
+      />
+      <OpeningReveal />
+    </div>
+  );
+
+  return <ChessGridTransition ref={transition} onComplete={finishNavigation}>{appContent}</ChessGridTransition>;
+}
+
+

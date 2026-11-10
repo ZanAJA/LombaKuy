@@ -1,0 +1,95 @@
+/* Mosa's composition, with original LombaKuy content and theme tokens. */
+#root .lab-home.mosa-home { width: 100%; max-width: 1380px; margin: 0 auto; padding: 0; border: 0; overflow: clip; }
+#root .mosa-home > section { border: 0; padding: 96px 32px; margin: 0; }
+#root .mosa-home .mosa-hero { position: relative; isolation: isolate; display: flex; align-items: stretch; min-height: 0; height: auto; max-height: none; padding: 0 0 96px; }
+#root .mosa-home .mosa-hero-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#root .mosa-home .lk-crew-hero { width: 100%; min-height: 0 !important; }
+#root .mosa-home .lk-crew-hero .dcf-world { flex: 0 0 auto; padding-top: 24px; justify-content: flex-start; }
+#root .mosa-home .lk-crew-hero .dcf-stage { width: 100%; }
+.mosa-hero-scene { position: absolute; z-index: -1; width: 64%; right: 0; top: 0; bottom: 260px; display: flex; align-items: center; }
+#root .mosa-hero-scene .sketch-art { width: 100%; height: 100%; max-height: none; }
+.mosa-hero-content { max-width: 680px; }
+#root .mosa-home h1 { font-size: clamp(42px, 5.2vw, 64px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 24px; font-weight: 400; }
+#root .mosa-hero-content > p { max-width: 440px; font-size: 16px; line-height: 1.6; margin: 0 0 32px; color: var(--color-muted); }
+.mosa-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+#root .mosa-home .mosa-hero-note { position: absolute; bottom: 48px; right: 32px; margin: 0; font-size: 13px; line-height: 1.7; text-align: right; color: var(--color-muted); }
+.mosa-hero-note strong { color: var(--palette-navy); font-weight: 600; }
+.mosa-section-heading { max-width: 768px; margin-bottom: 64px; }
+.mosa-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 20px; color: var(--color-muted); }
+.mosa-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+#root .mosa-home h2 { font-size: clamp(32px, 3.5vw, 44px); line-height: 1.15; letter-spacing: -.02em; font-weight: 400; margin: 0; }
+.mosa-section-heading h2 span { color: var(--palette-navy); }
+.mosa-feature-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.mosa-feature-grid > .overview-ground { position: absolute; top: 194px; left: 0; width: 100%; height: 48px; pointer-events: none; color: var(--palette-navy); }
+.mosa-feature-grid article { min-width: 0; }
+.mosa-feature-visual { position: relative; height: 220px; display: grid; place-items: center; background: transparent; }
+.mosa-feature-visual .overview-sketch { display: block; width: min(100%,300px); height: 200px; color: var(--palette-navy); overflow: visible; transition: transform 240ms ease; }
+.mosa-feature-grid article:hover .overview-sketch { transform: translateY(-5px) rotate(-2deg); }
+@media (prefers-reduced-motion: no-preference) {
+ .mosa-feature-grid article:nth-of-type(1) { --feature-delay: 0ms; }
+ .mosa-feature-grid article:nth-of-type(2) { --feature-delay: 140ms; }
+ .mosa-feature-grid article:nth-of-type(3) { --feature-delay: 280ms; }
+ .overview-sketch .overview-main,.overview-sketch .overview-spark { transform-box: fill-box; transform-origin: 50% 80%; }
+ .overview-sketch[data-visible=false] :is(.overview-main,.overview-spark) { opacity: 0; }
+ .overview-sketch[data-visible=true] .overview-main { animation: overview-ink-arrive 900ms cubic-bezier(.22,1,.36,1) var(--feature-delay) both; }
+ .overview-sketch[data-visible=true] .overview-spark { animation: overview-spark-arrive 700ms cubic-bezier(.22,1,.36,1) calc(var(--feature-delay) + 540ms) both; }
+ .overview-sketch[data-visible=true] .overview-spark > :first-child { transform-box: fill-box; transform-origin: center; animation: overview-drift 4.8s ease-in-out calc(var(--feature-delay) + 1300ms) infinite; }
+ .mosa-feature-grid article:hover .overview-spark { transform: rotate(8deg) scale(1.05); }
+}
+@keyframes overview-ink-arrive {
+  0% { opacity: 0; transform: translateY(24px) rotate(-6deg) scale(.82); clip-path: inset(0 100% 0 0); }
+  64% { opacity: 1; transform: translateY(-4px) rotate(1deg) scale(1.035); clip-path: inset(0 0 0 0); }
+  100% { opacity: 1; transform: none; clip-path: inset(-10%); }
+}
+@keyframes overview-spark-arrive {
+  0% { opacity: 0; transform: translateY(10px) rotate(-18deg) scale(.5); }
+  65% { opacity: 1; transform: translateY(-3px) rotate(8deg) scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes overview-drift { 0%,100% { transform: none; } 50% { transform: translateY(-4px) rotate(5deg); } }
+#root .mosa-feature-grid h3 { font-size: clamp(23px,2vw,27px); line-height: 1.18; font-weight: 400; margin: 28px 0 12px; }
+#root .mosa-feature-grid p { font-size: 15px; line-height: 1.6; max-width: 38ch; margin: 0; color: var(--palette-navy); }
+#root .mosa-home .lk-section-intro { display: block; max-width: 768px; padding: 0; border: 0; margin-bottom: 56px; }
+#root .mosa-home .lk-section-intro p { max-width: 440px; margin: 20px 0; font-size: 16px; line-height: 1.6; }
+#root .mosa-home .lk-process-body { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; padding: 0; border: 0; }
+#root .mosa-home .lk-process-art { min-height: 0; padding: 24px; background: transparent; }
+#root .mosa-home .lk-process-content { padding: 0; max-width: 440px; border: 0; }
+#root .mosa-home .lk-step-tabs { display: flex; gap: 12px; flex-wrap: wrap; }
+#root .mosa-home .lk-step-panel { padding: 24px 0 0; min-height: 230px; }
+#root .mosa-home .lk-step-panel h3 { font-size: 32px; }
+#root .mosa-home .lk-step-panel p { font-size: 15px; line-height: 1.65; }
+#root .mosa-home .lk-together { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+#root .mosa-home .lk-together-copy { padding: 0; max-width: 440px; }
+#root .mosa-home .lk-together-copy p { font-size: 16px; line-height: 1.65; margin: 24px 0; }
+#root .mosa-home .lk-together-art { padding: 24px; border: 0; min-height: 0; background: transparent; }
+#root .mosa-home .lk-competitions { padding: 0; border: 0; }
+#root .mosa-home .lk-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+#root .mosa-home .lk-faq h2 { padding: 0; }
+#root .mosa-home .lk-faq details { border: 0; padding: 20px 0; }
+#root .mosa-home .lk-faq summary { font-size: 23px; }
+#root .mosa-home .lk-faq p { font-size: 15px; line-height: 1.65; }
+@media (max-width: 1000px) {
+ #root .mosa-home > section { padding: 80px 24px; }
+ #root .mosa-home .mosa-hero { min-height: 0; }
+ .mosa-hero-scene { width: 80%; top: 0; right: -10%; }
+ #root .mosa-home .mosa-hero-note { display: none; }
+ #root .mosa-home .lk-process-body, #root .mosa-home .lk-together, #root .mosa-home .lk-faq { gap: 32px; }
+ .mosa-feature-grid { gap: 24px; }
+}
+@media (max-width: 640px) {
+ #root .mosa-home > section { padding: 64px 24px; }
+ #root .mosa-home .mosa-hero { height: auto; min-height: 0; padding: 0 0 64px; display: flex; flex-direction: column; align-items: stretch; }
+ #root .mosa-home .lk-crew-hero { min-height: 0 !important; }
+ #root .mosa-home .lk-crew-hero .dcf-world { padding-top: 16px; }
+ .mosa-hero-scene { position: relative; width: calc(100% + 32px); margin-left: -16px; right: auto; top: auto; bottom: auto; }
+ #root .mosa-hero-scene .sketch-art { height: auto; }
+ #root .mosa-home h1 { font-size: 42px; }
+ .mosa-section-heading { margin-bottom: 40px; }
+ .mosa-feature-grid, #root .mosa-home .lk-process-body, #root .mosa-home .lk-together, #root .mosa-home .lk-faq { grid-template-columns: 1fr; gap: 40px; }
+ .mosa-feature-grid > .overview-ground { display: none; }
+ .mosa-feature-visual { height: 180px; border-bottom: 1.5px solid var(--palette-navy); }
+ .mosa-feature-visual .overview-sketch { height: 155px; }
+ #root .mosa-home .lk-section-intro { margin-bottom: 32px; }
+ #root .mosa-home .lk-step-panel { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mosa-feature-visual .overview-sketch { transition: none; } .mosa-feature-grid article:hover .overview-sketch { transform: none; } }

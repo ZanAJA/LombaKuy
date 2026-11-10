@@ -1,0 +1,31 @@
+/* Clear reading typography; the display face remains on branding and headings. */
+:root { --font-reading: "Roboto Mono", monospace; }
+.workspace-page, .workspace-dialog, .competition-detail, .admin-page { font-family: var(--font-reading); }
+.workspace-field input, .workspace-field textarea, .workspace-field select, .workspace-note, .workspace-button, .competition-detail p, .competition-detail button, .competition-detail a { font-family: var(--font-reading); font-size: 15px; line-height: 1.55; }
+.workspace-field { font-family: var(--font-reading); font-size: 14px; line-height: 1.5; }
+.workspace-page p, .workspace-dialog p { line-height: 1.65; }
+.explore-card h3, .explore-card-organizer, .explore-card-facts strong { font-family: var(--font-reading); }
+.registration-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 24px; border-bottom: 1px solid var(--color-stroke); }
+.registration-tabs button { border: 1px solid var(--color-silver); border-radius: 6px; background: var(--color-bg); padding: 10px 16px; font: 500 14px var(--font-reading); }
+.registration-tabs button[aria-pressed="true"] { background: var(--palette-navy); color: var(--palette-paper); border-color: var(--palette-navy); }
+.registration-tabs span { opacity: .75; margin-left: 8px; }
+.poster-summary { min-height: 270px; padding: 32px !important; display: flex; flex-direction: column; gap: 24px; background: var(--palette-paper) !important; color: var(--palette-navy); border-bottom: 1px solid var(--palette-ice); }
+.poster-summary strong { font: 600 clamp(22px,2vw,32px)/1.2 var(--font-reading); max-width: 28ch; }
+.poster-summary span,.poster-summary small { font: 12px/1.5 var(--font-reading); }
+.poster-summary p { font: 15px/1.5 var(--font-reading); }
+.evidence-list { margin: 20px 0; font-family: var(--font-reading); }
+.evidence-list article { border-left: 3px solid var(--palette-ice); padding: 12px 16px; margin: 12px 0; background: var(--palette-paper); overflow-wrap: anywhere; }
+.evidence-list blockquote { margin: 8px 0 14px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; }
+.publication-consent { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0; }
+.publication-consent input { flex: none; width: 20px; height: 20px; }
+.source-file-link { display: inline-block; padding: 10px; text-decoration: underline; }
+.draft-sources { margin: 20px 0; }
+
+.explore-contribute { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--color-stroke); font: 15px/1.5 var(--font-reading); flex-wrap: wrap; }
+.competition-detail input, .competition-detail textarea, .competition-detail select, .competition-detail blockquote, .competition-detail summary { font-family: var(--font-reading); font-size: 15px; line-height: 1.6; }
+
+/* Full source artwork: intrinsic aspect ratio, with category outside the image. */
+.competition-poster-full { height: auto; background: var(--color-bg); border: 1px solid var(--color-stroke); }
+.competition-poster-full img { display: block; width: 100%; height: auto; object-fit: contain; }
+.competition-poster-full .poster-category-full { position: static; display: block; border: 0; border-top: 1px solid var(--color-stroke); }
+

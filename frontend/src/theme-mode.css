@@ -1,0 +1,51 @@
+:root { color-scheme: light; }
+:root.dark {
+ color-scheme: dark;
+ --palette-paper: #000000;
+ --palette-navy: #FFFFFF;
+ --palette-ice: #D9D9D9;
+ --color-indigo: #BBBBBB;
+ --color-muted: #BBBBBB;
+ --color-subtle: #BBBBBB;
+ --color-silver: #444444;
+ --color-stroke: #444444;
+ --color-stroke-light: #444444;
+ --color-primary-hover: #CCCCCC;
+ --color-dark-bg: #000000;
+ --color-dark-card: #171717;
+ --color-surface-soft: #171717;
+ --color-storm: #171717;
+}
+body { background: var(--palette-paper); color: var(--palette-navy); }
+.theme-toggle { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--color-primary); border-radius: 50% 45% 48% 46%; background: var(--color-bg); color: var(--color-primary); cursor: pointer; }
+.theme-toggle-icon { display: flex; animation: theme-icon-in 330ms ease-out; }
+.theme-toggle:hover { background: var(--color-surface-soft); }
+.theme-toggle:focus-visible { outline: 3px solid var(--color-ice); outline-offset: 4px; }
+@keyframes theme-icon-in { from { opacity: 0; transform: scale(.55) rotate(-25deg); } to { opacity: 1; transform: none; } }
+.dark .sketch-art { color: var(--palette-navy); }
+.dark .sketch-character { fill: var(--palette-paper); stroke: var(--palette-navy); }
+.dark .sketch-art [fill="#FFFFFF"] { fill: var(--palette-paper); }
+.dark .sketch-art [fill="#000000"] { fill: var(--palette-navy); }
+.dark .sketch-art [fill="#CCCCCC"] { fill: var(--color-silver); }
+.dark .sketch-art .sketch-pupil { fill: var(--palette-navy); }
+.dark img[src="/lombakuy-megaphone.svg"] { filter: invert(1) hue-rotate(180deg); }
+.dark .dcf-art .o,.dark .dcf-art .r { fill: var(--color-ice); }
+@media(prefers-reduced-motion:reduce) { .theme-toggle-icon { animation: none; } }
+@media(max-width:380px) { #root .site-header .brand-wordmark { font-size: 21px; } }
+
+/* One entrance on the destination page; no outgoing page snapshot. */
+@keyframes route-enter { from { opacity: .65; } to { opacity: 1; } }
+.route-content { animation: route-enter 180ms ease-out; }
+@media(prefers-reduced-motion:reduce) { .route-content { animation: none; } }
+
+/* Monochrome sketch artwork; source competition images stay untouched. */
+.sketch-art, .dcf-art { filter: grayscale(1); }
+
+/* Shared palette animation drives every element in the same frame. Disable
+   descendant CSS transitions so inherited color changes cannot lag behind. */
+html.theme-colors-changing *,
+html.theme-colors-changing *::before,
+html.theme-colors-changing *::after { transition: none !important; }
+.sketch-art [fill="#FFFFFF"] { fill: var(--palette-paper); }
+.sketch-art [fill="#000000"] { fill: var(--palette-navy); }
+.sketch-art [fill="#CCCCCC"] { fill: var(--color-silver); }

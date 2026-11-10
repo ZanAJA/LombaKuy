@@ -1,0 +1,25 @@
+# LombaKuy CI/CD
+
+The live frontend is https://lombakuy.vercel.app, Vercel project `zanzanzan/lombakuy` (`prj_EWbbgRt6lGF75RVj39erUv8rpBV5`). The project root is `.` because the CLI originally uploaded the contents of `frontend/`.
+
+## Pipeline
+
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch:
+
+- Frontend: Node 24, `npm ci`, TypeScript/Vite production build, upload the resulting static artifact.
+- Backend: Go version from `backend/go.mod`, `go test -timeout 5m ./...`.
+- Deploy: only `main`, after both jobs pass, download that run's frontend artifact and deploy it using the Vercel Build Output API. The deploy job does not rebuild source. A public HTTP check follows deployment.
+
+GitHub Actions are pinned to official release commits; Vercel CLI is pinned to 54.3.0. Only the deployment step receives the Vercel token. Pull requests cannot deploy or receive that credential. No environment files or server data are uploaded as artifacts.
+
+## Activation required
+
+The source repository is [ZanAJA/LombaKuy](https://github.com/ZanAJA/LombaKuy) (private). GitHub Actions runs the frontend build and Go tests. The GitHub `production` environment restricts deployments to `main`; add `VERCEL_TOKEN` there as an environment secret. Enter the token directly in GitHub, never in chat or source. Configure environment reviewers if manual release approval is desired. The Vercel project and team IDs are already set in the deploy job; they are identifiers, not secrets.
+
+Set required pull-request checks to the frontend and backend jobs. The workflow's deploy job depends on both, including direct pushes. Do not enable a second Vercel Git auto-deploy flow alongside this pipeline; it would bypass these checks and publish twice.
+
+The former `VERCEL_FRONTEND_READY` gate and separate workflow_run deployment were removed. Once the environment secret is configured, frontend releases are automatic after passing checks. Confirm a real workflow run before treating deployment as active.
+
+## Scope
+
+This deploys the already-public frontend only. The Go API still needs a production host, PostgreSQL and durable poster storage; API-dependent features are unavailable on the live site. Same-origin `/api` routing must be added when that host exists. The static Build Output configuration currently contains no API proxy. Do not remove the backend production startup guard as a workaround.

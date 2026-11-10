@@ -1,0 +1,46 @@
+:root {
+  /* Three brand colors. Semantic aliases keep every surface consistent. */
+  --palette-paper: #FFFFFF;
+  --palette-navy: #000000;
+  --palette-ice: #D9D9D9;
+  --color-bg: var(--palette-paper);
+  --color-surface: var(--palette-paper);
+  --color-surface-soft: var(--palette-paper);
+  --color-success-bg: var(--palette-paper);
+  --color-primary: var(--palette-navy);
+  --color-primary-hover: #555555;
+  --color-indigo: #555555;
+  --color-muted: #555555;
+  --color-subtle: #555555;
+  --color-success: var(--palette-navy);
+  --color-accent-blue: var(--palette-navy);
+  --color-accent-purple: var(--palette-navy);
+  --color-dark-bg: var(--palette-navy);
+  --color-dark-card: var(--palette-navy);
+  --color-storm: var(--palette-navy);
+  --color-ice: var(--palette-ice);
+  --color-silver: #CCCCCC;
+  --color-stroke: #CCCCCC;
+  --color-stroke-light: #CCCCCC;
+  --color-success-border: var(--palette-ice);
+  --color-dark-stroke: var(--palette-ice);
+  --color-mint: var(--palette-ice);
+  --color-cyan: var(--palette-ice);
+
+  --font-sans: 'Roboto Mono', monospace;
+  --font-display: 'Roboto Mono', monospace;
+  --font-display-tech: 'Wallpoet', 'Roboto Mono', monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-full: 9999px;
+  --radius-2xl: 24px;
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+
+  --shadow-sm: 0 1px 2px 0 color-mix(in srgb, var(--color-primary) 4%, transparent);
+  --shadow-card: 0 4px 20px -2px color-mix(in srgb, var(--color-primary) 5%, transparent), 0 1px 3px color-mix(in srgb, var(--color-primary) 3%, transparent);
+  --shadow-hover: 0 16px 36px -6px color-mix(in srgb, var(--color-primary) 10%, transparent), 0 4px 12px color-mix(in srgb, var(--color-primary) 4%, transparent);
+  --shadow-modal: 0 25px 50px -12px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}

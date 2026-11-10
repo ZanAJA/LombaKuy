@@ -1,0 +1,26 @@
+/* Application spacing adapted from mbg-web; see docs/UI_LAYOUT_RULES.md. */
+:root {
+  --app-gutter: 16px;
+  --app-group-gap: 16px;
+  --app-inner-gap: 12px;
+}
+#root .explore-page, #root .workspace-page, #root .admin-page {
+  width: 100%; max-width: 1200px; min-width: 0; margin-inline: auto;
+  padding: 24px var(--app-gutter) 48px; box-sizing: border-box;
+}
+#root .workspace-page { gap: var(--app-group-gap); }
+.workspace-panel { padding: 12px; gap: var(--app-inner-gap); border-radius: 12px; }
+.workspace-columns { gap: var(--app-inner-gap); }
+.workspace-field { gap: 4px; }
+.workspace-actions { gap: 8px; }
+.workspace-dialog form { gap: var(--app-inner-gap); }
+.explore-page .catalog-heading { gap: 12px; margin-bottom: 24px; }
+.explore-page .catalog-heading p { margin-top: 8px; }
+.explore-page .registration-tabs { margin-block: 16px 24px; }
+.explore-page .explore-card, .explore-page .explore-card:nth-child(n) { padding-block: 24px; gap: 16px; }
+.explore-page .catalog-source { margin-bottom: 16px; }
+.explore-page .explore-card-facts { gap: 12px 16px; }
+@media (min-width: 768px) { :root { --app-gutter: 32px; } }
+@media (max-width: 639px) {
+  .explore-page .catalog-heading { display: flex; flex-direction: column; align-items: flex-start; }
+}

@@ -1,0 +1,290 @@
+@import "@fontsource/nunito/latin-400.css";
+@import "@fontsource/nunito/latin-500.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/patrick-hand/latin-400.css";
+@import "tailwindcss";
+@import "./tokens.css";
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-primary);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-primary);
+  min-height: 100vh;
+  position: relative;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+.site-header button:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 3px;
+}
+
+.site-header nav button { white-space: nowrap; }
+
+.site-mobile-menu button {
+  min-height: 48px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 16%, transparent);
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+.site-mobile-menu button:hover { background: color-mix(in srgb, var(--color-ice) 18%, var(--color-bg)); }
+
+.mobile-bottom-nav button { min-width: 0; min-height: 48px; white-space: nowrap; }
+.mobile-bottom-nav button:focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+.mobile-bottom-nav button:active { transform: translateY(1px); }
+
+/* ------------------------------------------------------------- */
+/* ChainGPT Labs Architectural Blueprint Grid Lines System        */
+/* ------------------------------------------------------------- */
+.blueprint-grid-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 1fr 1fr 1fr 2.75rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.blueprint-grid-line {
+  border-right: 1px solid color-mix(in srgb, var(--color-primary) 6%, transparent);
+  height: 100%;
+}
+
+.blueprint-grid-line:first-child {
+  border-left: 1px solid color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+
+/* Technical Monospace & Display */
+.font-mono-tech {
+  font-family: var(--font-display);
+}
+
+/* ------------------------------------------------------------- */
+/* ChainGPT Labs Chamfered Cuts & Corner Polygons               */
+/* ------------------------------------------------------------- */
+.chamfer-btn {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.chamfer-btn-sm {
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+.chamfer-box {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.chamfer-header-left {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+.chamfer-header-right {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+/* ------------------------------------------------------------- */
+/* ChainGPT Labs Corner Reticle Target Brackets ┌ ┐ └ ┘          */
+/* ------------------------------------------------------------- */
+.has-reticles {
+  position: relative;
+}
+
+.has-reticles::before,
+.has-reticles::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.reticle-tl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid var(--color-indigo);
+  border-left: 1.5px solid var(--color-indigo);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.reticle-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid var(--color-indigo);
+  border-right: 1.5px solid var(--color-indigo);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.reticle-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-bottom: 1.5px solid var(--color-indigo);
+  border-left: 1.5px solid var(--color-indigo);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.reticle-br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border-bottom: 1.5px solid var(--color-indigo);
+  border-right: 1.5px solid var(--color-indigo);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Corner pixel dots */
+.pixel-corner-tl {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  background-color: var(--color-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.pixel-corner-tr {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  background-color: var(--color-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.pixel-corner-bl {
+  position: absolute;
+  bottom: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  background-color: var(--color-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.pixel-corner-br {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  background-color: var(--color-primary);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ------------------------------------------------------------- */
+/* ChainGPT Labs Sliding Arrow & Micro Hover Interactions        */
+/* ------------------------------------------------------------- */
+.btn-arrow-slide {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-arrow-slide .arrow-icon-primary {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-arrow-slide:hover .arrow-icon-primary {
+  transform: translate(24px, -24px);
+}
+
+.btn-arrow-slide .arrow-icon-hover {
+  position: absolute;
+  transform: translate(-24px, 24px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-arrow-slide:hover .arrow-icon-hover {
+  transform: translate(0, 0);
+}
+
+/* Scramble text hover underline dot */
+.nav-link-chaingpt {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.nav-link-chaingpt::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%) scale(0);
+  width: 4px;
+  height: 4px;
+  background-color: var(--color-indigo);
+  transition: transform 0.2s ease;
+}
+
+.nav-link-chaingpt:hover::before,
+.nav-link-chaingpt.is-active::before {
+  transform: translateY(-50%) scale(1);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-silver);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-indigo);
+}
