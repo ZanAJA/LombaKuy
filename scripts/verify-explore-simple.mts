@@ -21,5 +21,16 @@ try {
  assert.equal(await page.locator('.catalog-feedback button').count(),0);
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- console.log('Passed: collapsed filters, filter toggle, mutually exclusive error/empty states, retry and mobile overflow');
+ await page.route('**/api/competitions',r=>r.fulfill({status:404,json:{error:'Not found'}}));
+ await page.reload();
+ await page.getByText('Arsip kompetisi 2025 · Pendaftaran telah ditutup. Periksa sumber resmi sebelum mendaftar.').waitFor();
+ assert.equal(await page.locator('.catalog-feedback').count(),0);
+ assert.equal(await page.locator('.competition-gallery-tile').count(),3);
+ await page.goto('http://127.0.0.1:5174/#/home');
+ await page.getByText('Arsip kompetisi 2025 · Pendaftaran telah ditutup.').waitFor();
+ await page.locator('.competition-expand-poster').first().waitFor();
+ assert.equal(await page.locator('.competition-expand-poster').count(),10);
+ assert.equal(await page.getByText('Katalog belum dapat dimuat.').count(),0);
+ assert.equal(await page.getByText('CONTOH POSTER').count(),0);
+ console.log('Passed: error/empty/archive states, poster fallback, filters, retry and mobile overflow');
 } finally {await browser.close();}

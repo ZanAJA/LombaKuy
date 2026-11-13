@@ -1,3 +1,10 @@
+export class WorkspaceRequestError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "WorkspaceRequestError";
+  }
+}
+
 export async function workspaceRequest<Result>(path: string, method = "GET", body?: unknown): Promise<Result> {
   let response: Response;
   try {
@@ -13,7 +20,7 @@ export async function workspaceRequest<Result>(path: string, method = "GET", bod
       window.dispatchEvent(new Event("workspace-session-expired"));
     }
     const detail = await response.json().catch(() => ({})) as { error?: string };
-    throw new Error(detail.error || `Request failed (${response.status}). Please retry.`);
+    throw new WorkspaceRequestError(detail.error || `Request failed (${response.status}). Please retry.`, response.status);
   }
   return response.json() as Promise<Result>;
 }

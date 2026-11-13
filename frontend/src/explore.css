@@ -161,6 +161,8 @@
 #root .catalog-filter-panel .lk-combo-control > button { display: none; }
 .catalog-reset { justify-self: start; min-height: 44px; border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
 #root .explore-simple .explore-results { margin-top: 32px; }
+.catalog-archive-note { margin: 0; padding: 0 0 20px; color: var(--color-muted); font: 500 14px/1.5 var(--font-reading); }
+#root .lk-competitions > .catalog-archive-note { max-width: none; padding: 16px 4vw; }
 .catalog-feedback { padding: 64px 16px; text-align: center; }
 #root .explore-simple .catalog-feedback h2 { margin: 0 0 12px; font: 400 28px/1.25 var(--font-display); letter-spacing: normal; }
 #root .explore-simple .catalog-feedback p { margin: 0; font: 400 15px/1.6 var(--font-reading); color: var(--color-muted); }

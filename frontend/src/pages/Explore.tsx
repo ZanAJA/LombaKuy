@@ -36,7 +36,7 @@ type SortMode = "all" | "featured" | "deadline" | "saved";
 
 
 export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, onToggleSave }: ExploreProps) {
-  const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
+  const { competitions, loading: catalogLoading, error: catalogError, archived, retry: retryCatalog } = useCatalog();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [registration, setRegistration] = useState("all");
   const [search, setSearch] = useState("");
@@ -91,6 +91,7 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
         </div>      </section>
 
       <section className="explore-results" aria-label="Hasil pencarian lomba" aria-busy={catalogLoading}>
+        {!catalogLoading && !catalogError && archived && <p className="catalog-archive-note">Arsip kompetisi 2025 · Pendaftaran telah ditutup. Periksa sumber resmi sebelum mendaftar.</p>}
         {catalogLoading ? <div className="catalog-feedback" role="status"><p>Memuat lomba…</p></div>
           : catalogError ? <div className="catalog-feedback" role="alert"><h2>Katalog belum tersedia.</h2><p>Silakan coba lagi sebentar lagi.</p><button type="button" onClick={retryCatalog}>Coba lagi</button></div>
           : filteredCompetitions.length ? <>

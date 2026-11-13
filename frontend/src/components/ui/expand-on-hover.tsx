@@ -14,13 +14,12 @@ const samples = [
   ["Ruang bagi imajinasi.", "SENI", "KARYA", "#dfdfda", "#242424"],
   ["Langkah kecil, dampak besar.", "SOSIAL", "DAMPAK", "#eeeeea", "#202020"],
 ];
-type Poster = { id: string; title: string; organizer?: string; src?: string; sample?: number };
+type Poster = { id: string; title: string; organizer?: string; status?: string; src?: string; sample?: number };
 const PAGE_SIZE = 10;
 function SamplePoster({ index, active }: { index: number; active: boolean }) {
   const sample = samples[index];
   return <svg viewBox="0 0 360 480" preserveAspectRatio={active ? "xMidYMid meet" : "xMidYMid slice"} className="competition-sample-art" aria-hidden="true" style={{ background: sample[3], color: sample[4] }}>
     <rect width="360" height="480" fill={sample[3]}/>
-    <text x="28" y="40" fill="currentColor" fontSize="12" fontFamily="Nunito, sans-serif" letterSpacing="2">LOMBAKUY / CONTOH POSTER</text>
     <text x="28" y="124" fill="currentColor" fontSize="68" fontFamily="Patrick Hand, sans-serif">{sample[2]}</text>
     <g fill="none" stroke="currentColor" strokeWidth="2" transform={`translate(180 265) rotate(${index * 17})`}>
       {Array.from({ length: 7 }, (_, i) => index % 3 === 0
@@ -43,7 +42,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
     const src = item.posterImage?.trim();
     if (!src || seen.has(src) || failed.has(src)) return false;
     seen.add(src); return true;
-  }).map(item => ({ id: item.id, title: item.title, organizer: item.organizer, src: item.posterImage!.trim() }));
+  }).map(item => ({ id: item.id, title: item.title, organizer: item.organizer, status: item.status, src: item.posterImage!.trim() }));
   const pages = Math.max(1, Math.ceil(real.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages - 1);
   const batch = real.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
@@ -77,7 +76,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
     </div>
     <div className="competition-expand-caption" aria-hidden={active.sample !== undefined ? true : undefined}>
       {active.sample === undefined && <>
-      <div><span className="competition-expand-kind">PILIHAN KOMPETISI</span><h3>{active.title}</h3><p>{active.organizer || "Penyelenggara belum diketahui"}</p></div>
+      <div><span className="competition-expand-kind">{active.status?.startsWith("Arsip") ? "ARSIP KOMPETISI" : "PILIHAN KOMPETISI"}</span><h3>{active.title}</h3><p>{active.organizer || "Penyelenggara belum diketahui"}</p></div>
       <button type="button" className="competition-expand-detail" onClick={() => onSelect(active.id)}>Lihat detail</button>
       </>}
     </div>
