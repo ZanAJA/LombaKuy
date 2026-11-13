@@ -70,6 +70,28 @@ jobs:
           printf '%s\n' '{"version":3}' > .vercel/output/config.json
       - name: Install pinned deployment CLI
         run: npm install --global vercel@54.3.0
+      - name: Verify Vercel project access
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_qEw0XVbeNtFmLQK52J5GM6ts
+          VERCEL_PROJECT_ID: prj_EWbbgRt6lGF75RVj39erUv8rpBV5
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo 'Set VERCEL_TOKEN in the production environment secrets.'; exit 1; }
+          node --input-type=module <<'NODE'
+          const { VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID } = process.env;
+          const url = `https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}`;
+          const response = await fetch(url, { headers: { Authorization: `Bearer ${VERCEL_TOKEN}` } });
+          if (!response.ok) {
+            console.error(`Vercel token cannot access the linked project (HTTP ${response.status}). Check its scope for the zanzanzan team.`);
+            process.exit(1);
+          }
+          const project = await response.json();
+          if (project.id !== VERCEL_PROJECT_ID) {
+            console.error('Vercel returned an unexpected project.');
+            process.exit(1);
+          }
+          console.log('Vercel token can access the linked project.');
+          NODE
       - name: Deploy tested frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
