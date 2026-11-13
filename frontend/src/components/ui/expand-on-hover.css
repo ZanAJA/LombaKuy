@@ -3,7 +3,9 @@
 .competition-expand .competition-expand-poster { position: relative; flex: var(--panel-weight) 1 0%; min-width: 0; height: clamp(320px, 36cqw, 480px); padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--color-surface-soft, #eee); cursor: pointer; transition: flex-grow 420ms cubic-bezier(.22,1,.36,1); color: inherit; }
 .competition-expand-art { display: block; width: 100%; height: 100%; overflow: hidden; }
 .competition-expand-art img,.competition-sample-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.competition-expand-poster[data-active="true"] img { object-fit: contain; }
+.competition-expand .competition-expand-poster[data-active="true"]:has(img) { background: transparent; border-radius: 0; }
+.competition-expand-poster[data-active="true"] .competition-expand-art:has(img) { display: flex; align-items: center; justify-content: center; }
+.competition-expand .competition-expand-poster[data-active="true"] img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 16px; }
 .competition-expand-poster:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 3px; }
 .competition-expand-caption { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; min-height: 140px; }
 .competition-expand-kind { font-size: 10px; letter-spacing: .16em; color: var(--color-muted); }

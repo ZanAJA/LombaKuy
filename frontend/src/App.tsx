@@ -213,7 +213,7 @@ export default function App() {
         )}
       </div>
 
-      <Footer7 onOpenUpload={openUpload} onShowHowItWorks={showHowItWorks}/>
+      <Footer7 onShowHowItWorks={showHowItWorks}/>
 
       {/* Mobile Bottom Navigation Bar */}
       {view !== "home" && <MobileBottomNav

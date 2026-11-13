@@ -1,7 +1,6 @@
 import "./footer-7.css";
 import { Instagram, Music2, Linkedin, Twitter, Facebook, Youtube, Github } from "lucide-react";
 import { socialLinks, type SocialPlatform } from "../../lib/social-links";
-import { InteractiveHoverButton } from "./interactive-hover-button";
 
 const socialPlatforms = {
   instagram: { label: "Instagram", Icon: Instagram },
@@ -22,7 +21,7 @@ const sections: FooterSection[] = [
   { title: "LombaKuy", links: [{ name: "Beranda", href: "#/home" }, { name: "Cara kerja", href: "#how-it-works" }] },
 ];
 
-export function Footer7({ onOpenUpload, onShowHowItWorks }: { onOpenUpload: () => void; onShowHowItWorks: () => void }) {
+export function Footer7({ onShowHowItWorks }: { onShowHowItWorks: () => void }) {
   return <footer className="footer-seven" aria-label="Footer LombaKuy">
     <div className="footer-seven-main">
       <div className="footer-seven-brand">
@@ -37,7 +36,6 @@ export function Footer7({ onOpenUpload, onShowHowItWorks }: { onOpenUpload: () =
             return <a key={platform} href={href} target="_blank" rel="noopener noreferrer" aria-label={`LombaKuy di ${label} (tab baru)`} title={label}><Icon size={21} strokeWidth={1.8} aria-hidden="true"/></a>;
           })}
         </nav>}
-        <InteractiveHoverButton text="Unggah poster" onClick={onOpenUpload}/>
       </div>
       <nav className="footer-seven-sections" aria-label="Tautan footer">
         {sections.map(section => <div key={section.title}>

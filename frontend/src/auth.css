@@ -42,11 +42,13 @@
 .auth-dialog::backdrop { background: rgb(29 36 64 / .38); backdrop-filter: blur(3px); }
 .auth-close { top: 12px; right: 12px; width: 44px; height: 44px; }
 .auth-close:hover { background: color-mix(in srgb, var(--color-silver) 20%, var(--color-bg)); }
-.auth-header { padding: 32px 32px 24px; }
+.auth-header { padding: 24px 32px 16px; }
+.auth-brand { margin-bottom: 16px; }
 #root .auth-header h2 { font: 400 30px/1.2 var(--font-display); letter-spacing: 0; }
 .auth-header p { font-size: 14px; line-height: 1.5; }
-.auth-form { padding: 0 32px 24px; }
-.auth-form fieldset { gap: 18px; }
+.auth-form { padding: 0 32px 16px; }
+.auth-form fieldset { gap: 12px; }
+.auth-field { gap: 4px; }
 .auth-field label { font-size: 14px; }
 .auth-field input { font-size: 16px; min-height: 48px; }
 .auth-field small { font-size: 12px; }
@@ -54,14 +56,21 @@
 .auth-submit { justify-content: center; font: 400 22px/1.2 var(--font-display); border-radius: 24px; }
 .auth-oauth { padding-inline: 32px; }
 .auth-oauth-buttons button { font-size: 14px; min-height: 46px; border-radius: 12px; }
-.auth-divider { font-size: 12px; margin-block: 20px; justify-content: center; }
+.auth-divider { font-size: 12px; margin-block: 12px; justify-content: center; }
 .auth-divider::before,.auth-divider::after { display: none; }
-.auth-footer { border: 0; padding: 0 24px 28px; font-size: 14px; align-items: center; }
+.auth-footer { border: 0; padding: 0 24px 16px; font-size: 14px; align-items: center; }
 .auth-footer button { min-height: 44px; }
 .auth-error { font-size: 14px; }
 @media(max-width:480px) {
- .auth-header { padding: 28px 24px 22px; }
+ .auth-header { padding: 24px 24px 16px; }
  .auth-form { padding-inline: 24px; }
  .auth-oauth { padding-inline: 24px; }
  #root .auth-header h2 { font-size: 28px; }
+}
+@media(max-height:640px) {
+ .auth-header { padding-top: 16px; padding-bottom: 12px; }
+ .auth-brand { margin-bottom: 8px; }
+ .auth-divider { margin-block: 8px; }
+ .auth-form { padding-bottom: 8px; }
+ .auth-footer { padding-bottom: 8px; }
 }
