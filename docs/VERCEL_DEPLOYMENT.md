@@ -12,7 +12,7 @@ The live frontend is https://lombakuy.vercel.app, Vercel project `zanzanzan/lomb
 
 Before deployment, the job checks that `VERCEL_TOKEN` can read the linked project in the `zanzanzan` team. A scope or account mismatch reports the HTTP status without logging the token.
 
-GitHub Actions are pinned to official release commits; Vercel CLI is pinned to 54.3.0. Only the deployment step receives the Vercel token. Pull requests cannot deploy or receive that credential. No environment files or server data are uploaded as artifacts.
+GitHub Actions are pinned to official release commits; Vercel CLI is pinned to 65.14.0. Only the project-access check and deployment step receive the Vercel token. Pull requests cannot deploy or receive that credential. No environment files or server data are uploaded as artifacts.
 
 ## Activation required
 

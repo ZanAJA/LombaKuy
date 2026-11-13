@@ -69,7 +69,7 @@ jobs:
           test -f .vercel/output/static/index.html
           printf '%s\n' '{"version":3}' > .vercel/output/config.json
       - name: Install pinned deployment CLI
-        run: npm install --global vercel@54.3.0
+        run: npm install --global vercel@65.14.0
       - name: Verify Vercel project access
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
