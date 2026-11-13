@@ -53,7 +53,7 @@ export function OpeningReveal() {
   return <div ref={container} tabIndex={-1} className={`opening-reveal${leaving ? " opening-reveal-leaving" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka LombaKuy" onKeyDown={event => { if (event.key === "Tab") { event.preventDefault(); container.current?.focus(); } }}>
     <RevealBoundary><Suspense fallback={fallback}>
       <GlassIconReveal logo="/lombakuy-megaphone.svg" label="LombaKuy" className="opening-reveal-canvas"
-        background="#FFFFFF" logoColor="#000000" plateColor="#CCCCCC" loop={false} speed={1.6}
+        background="#000000" logoColor="#FFFFFF" plateColor="#222222" originalColors loop={false} speed={1.6}
         tuning={{ dispersion: 0, colorBleed: 0 }} />
     </Suspense></RevealBoundary>
   </div>;

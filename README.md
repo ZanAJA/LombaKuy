@@ -58,12 +58,14 @@ TypeScript to JavaScript for browsers automatically.
 The supplied liquid-glass reveal plays with the LombaKuy mark once per browser-tab
 session, including direct page entry. Internal navigation is immediate and never
 replays the intro. After 5.5 seconds, a 900ms fade reveals the website smoothly.
+The opening canvas is black and preserves the megaphone SVG's white fill, black
+sketch lines, and hatch details, including the non-WebGL fallback.
 There is no skip button; Escape begins the fade. Reduced-motion users skip the intro.
 The bounded timeout prevents the intro from blocking access if WebGL fails.
 The shader component retains its supplied MIT source attribution and loads lazily.
 
 On Windows, run `./start-local.ps1` from the repository root in your own PowerShell
-terminal. It starts the prebuilt Go API with local development storage and Vite on
+terminal. It starts the Go API from source with local development storage and Vite on
 ports 8080 and 5173, then checks both endpoints. Logs are written to your temp folder.
 The in-app browser may not be able to reach servers started inside an automated tool
 session; use this launcher from your desktop terminal and open the URL it prints.

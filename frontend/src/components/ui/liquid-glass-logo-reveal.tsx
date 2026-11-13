@@ -902,7 +902,21 @@ export function GlassIconReveal({
       }}
       {...props}
     >
-      {fallback && (
+      {fallback && settings.originalColors && (
+        <img
+          src={fallbackUrl}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 m-auto block object-contain"
+          style={{
+            width: settings.tileSize * settings.logoScale * settings.finalScale * BOX,
+            height: settings.tileSize * settings.logoScale * settings.finalScale * BOX,
+            maxWidth: "40%",
+            maxHeight: "40%",
+          }}
+        />
+      )}
+      {fallback && !settings.originalColors && (
         <span
           aria-hidden
           className="absolute inset-0 m-auto block"
