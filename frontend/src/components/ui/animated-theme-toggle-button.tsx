@@ -28,7 +28,7 @@ export function AnimatedThemeToggleButton() {
     root.classList.toggle("dark", next);
     const to = read();
     setDark(next);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#000000" : "#FFFFFF");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#1C1C1C" : "#FFFFFF");
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch { /* Theme works without storage. */ }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { cleanup(); return; }
     // One animation clock for the palette: descendants never trail inherited colors.

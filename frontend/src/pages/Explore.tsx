@@ -1,6 +1,6 @@
 import { ComboBox } from "../components/ui/combo-box";
 import { AppSearchField } from "../components/ui/heroui-search-field";
-import { SlidersHorizontal } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SharedElementGallery } from "../components/ui/shared-element-gallery";
 import { useCatalog } from "../lib/catalog";
@@ -36,8 +36,7 @@ type SortMode = "all" | "featured" | "deadline" | "saved";
 
 
 export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, onToggleSave }: ExploreProps) {
-  const { competitions, loading: catalogLoading, error: catalogError, archived, retry: retryCatalog } = useCatalog();
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
   const [registration, setRegistration] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
@@ -71,27 +70,39 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
     <main className="explore-page explore-simple">
       <header className="catalog-heading">
         <div><h1 id="explore-title">Jelajahi lomba</h1></div>
-        <button type="button" className="catalog-upload" onClick={onOpenUpload}>Unggah poster</button>
       </header>
       <section className="explore-tools" aria-label="Cari dan saring lomba">
         <div className="explore-toolbar">
           <AppSearchField className="explore-search" label="Cari lomba" placeholder="Cari lomba" value={search} onChange={setSearch} />
-          <button type="button" className="catalog-filter-button" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen(open => !open)}><SlidersHorizontal size={16} aria-hidden="true"/>Filter{filterCount > 0 ? ` (${filterCount})` : ""}</button>
+          <button type="button" className="catalog-upload" onClick={onOpenUpload}><Upload size={16} aria-hidden="true"/>Unggah poster</button>
         </div>
-        <div id="catalog-filters" className="catalog-filter-panel" hidden={!filtersOpen}>
-          <div><label>Bidang</label><ComboBox label="Bidang lomba" value={selectedCategory} onChange={setSelectedCategory} options={categories.map(category => ({ value: category, label: categoryLabels[category] }))}/></div>
-          <div><label>Status</label><ComboBox label="Status pendaftaran" value={registration} onChange={setRegistration} options={[
-            {value:"all",label:"Semua status"},{value:"open",label:"Dibuka"},{value:"upcoming",label:"Segera"},{value:"closed",label:"Ditutup"},{value:"unknown",label:"Belum pasti"}
-          ]}/></div>
-          <div><label>Tampilan</label><ComboBox<SortMode> label="Tampilan hasil" value={sortMode} onChange={setSortMode} options={[
+      </section>
+      <div className="catalog-layout">
+        <aside id="catalog-filters" className="catalog-filter-panel" aria-label="Filter lomba">
+          <details><summary>Bidang</summary><ComboBox label="Bidang lomba" value={selectedCategory} onChange={setSelectedCategory} options={categories.map(category => ({ value: category, label: categoryLabels[category] }))}/></details>
+          <details open><summary>Status</summary>
+            <fieldset className="catalog-status-options">
+              <legend className="sr-only">Status pendaftaran</legend>
+              {[
+                { value: "all", label: "Semua status" },
+                { value: "open", label: "Sedang berlangsung" },
+                { value: "upcoming", label: "Akan datang" },
+                { value: "closed", label: "Selesai" },
+                { value: "unknown", label: "Belum pasti" },
+              ].map(option => <label key={option.value}>
+                <input type="radio" name="registration-status" value={option.value} checked={registration === option.value} onChange={() => setRegistration(option.value)}/>
+                {option.label}
+              </label>)}
+            </fieldset>
+          </details>
+          <details><summary>Tampilan</summary><ComboBox<SortMode> label="Tampilan hasil" value={sortMode} onChange={setSortMode} options={[
             { value: "all", label: "Semua lomba" }, { value: "featured", label: "Pilihan" },
             { value: "deadline", label: "Deadline terdekat" }, { value: "saved", label: "Tersimpan" },
-          ]}/></div>
+          ]}/></details>
           {hasFilters && <button type="button" className="catalog-reset" onClick={resetFilters}>Reset filter</button>}
-        </div>      </section>
+        </aside>
 
       <section className="explore-results" aria-label="Hasil pencarian lomba" aria-busy={catalogLoading}>
-        {!catalogLoading && !catalogError && archived && <p className="catalog-archive-note">Arsip kompetisi 2025 · Pendaftaran telah ditutup. Periksa sumber resmi sebelum mendaftar.</p>}
         {catalogLoading ? <div className="catalog-feedback" role="status"><p>Memuat lomba…</p></div>
           : catalogError ? <div className="catalog-feedback" role="alert"><h2>Katalog belum tersedia.</h2><p>Silakan coba lagi sebentar lagi.</p><button type="button" onClick={retryCatalog}>Coba lagi</button></div>
           : filteredCompetitions.length ? <>
@@ -99,6 +110,7 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
             <SharedElementGallery competitions={filteredCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition}/>
           </> : <div className="catalog-feedback" role="status"><h2>{hasFilters ? "Belum ada yang cocok." : "Belum ada lomba."}</h2><p>{hasFilters ? "Coba kata kunci atau filter lain." : "Lomba yang tersedia akan muncul di sini."}</p></div>}
       </section>
+      </div>
     </main>
   );
 }

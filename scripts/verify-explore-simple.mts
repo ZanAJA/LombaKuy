@@ -12,8 +12,8 @@ try {
  assert.equal(await page.locator('.catalog-feedback').count(),1);
  assert.equal(await page.getByText(/Request failed|Tidak ada lomba yang cocok/).count(),0);
  assert.equal(await page.getByRole('button',{name:/Atur ulang pencarian|Reset pencarian/i}).count(),0);
- assert.equal(await page.locator('#catalog-filters').isVisible(),false);
- await page.getByRole('button',{name:'Filter',exact:true}).click();
+ assert.equal(await page.getByRole('button',{name:'Filter',exact:true}).count(),0);
+
  assert.equal(await page.locator('#catalog-filters').isVisible(),true);
  await page.route('**/api/competitions',r=>r.fulfill({json:[]}));
  await page.getByRole('button',{name:'Coba lagi',exact:true}).click();
@@ -23,11 +23,10 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.route('**/api/competitions',r=>r.fulfill({status:404,json:{error:'Not found'}}));
  await page.reload();
- await page.getByText('Arsip kompetisi 2025 · Pendaftaran telah ditutup. Periksa sumber resmi sebelum mendaftar.').waitFor();
  assert.equal(await page.locator('.catalog-feedback').count(),0);
+ await page.locator('.competition-gallery-tile').first().waitFor();
  assert.equal(await page.locator('.competition-gallery-tile').count(),3);
  await page.goto('http://127.0.0.1:5174/#/home');
- await page.getByText('Arsip kompetisi 2025 · Pendaftaran telah ditutup.').waitFor();
  await page.locator('.competition-expand-poster').first().waitFor();
  assert.equal(await page.locator('.competition-expand-poster').count(),10);
  assert.equal(await page.getByText('Katalog belum dapat dimuat.').count(),0);

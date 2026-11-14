@@ -1,7 +1,8 @@
 :root { color-scheme: light; }
 :root.dark {
  color-scheme: dark;
- --palette-paper: #000000;
+ --palette-paper: #1C1C1C;
+ --color-surface: #242424;
  --palette-navy: #FFFFFF;
  --palette-ice: #D9D9D9;
  --color-indigo: #BBBBBB;
@@ -9,13 +10,23 @@
  --color-subtle: #BBBBBB;
  --color-silver: #444444;
  --color-stroke: #444444;
- --color-stroke-light: #444444;
+ --color-stroke-light: #343434;
  --color-primary-hover: #CCCCCC;
- --color-dark-bg: #000000;
- --color-dark-card: #171717;
- --color-surface-soft: #171717;
- --color-storm: #171717;
+ --color-dark-bg: #181818;
+ --color-dark-card: #282828;
+ --color-surface-soft: #282828;
+ --color-storm: #242424;
 }
+/* Broad charcoal surfaces give the sketch artwork a quiet tonal backdrop. */
+.dark #root .mosa-home > :is(.lk-process, .lk-faq) {
+ background: var(--color-surface);
+}
+.dark #root .footer-seven {
+ background: var(--color-dark-bg);
+ box-shadow: 0 0 0 100vmax var(--color-dark-bg);
+ clip-path: inset(0 -100vmax);
+}
+.dark .auth-dialog { background: var(--color-surface); }
 body { background: var(--palette-paper); color: var(--palette-navy); }
 .theme-toggle { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--color-primary); border-radius: 50% 45% 48% 46%; background: var(--color-bg); color: var(--color-primary); cursor: pointer; }
 .theme-toggle-icon { display: flex; animation: theme-icon-in 330ms ease-out; }

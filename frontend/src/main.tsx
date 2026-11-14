@@ -7,7 +7,7 @@ try {
   const saved = localStorage.getItem("theme");
   const dark = saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#000000" : "#FFFFFF");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1C1C1C" : "#FFFFFF");
 } catch { /* Default light mode if browser storage is unavailable. */ }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);

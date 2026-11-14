@@ -184,13 +184,9 @@ export function TopNav({
               )}
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="hidden sm:block chamfer-btn bg-[var(--color-primary)] text-[var(--color-bg)] text-sm font-semibold px-6 py-2.5 hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors  "
-            >
-              MASUK
-            </button>
+            <div className="hidden sm:block">
+              <InteractiveHoverButton text="MASUK" onClick={onOpenAuth}/>
+            </div>
           )}
 
           {/* Mobile Menu Hamburger */}

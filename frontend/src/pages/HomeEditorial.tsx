@@ -21,7 +21,7 @@ const questions = [
  {question:"Boleh membentuk tim lintas kampus?",answer:"Hanya jika aturan lomba yang sudah dikonfirmasi memperbolehkannya. Aturan kampus yang belum jelas tidak dianggap mengizinkan tim lintas kampus."},
 ];
 export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
- const {competitions,loading,error,archived,retry}=useCatalog();
+ const {competitions,loading,error,retry}=useCatalog();
  const [activeStep,setActiveStep]=useState(0);
  const step=steps[activeStep];
 
@@ -62,7 +62,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
    <div className="lk-process-body"><div className="lk-process-art"><SketchArtwork kind="process"/></div><div className="lk-process-content"><div id="step-panel" className="lk-step-panel" role="region" aria-label={`Langkah ${activeStep + 1}: ${step.title}`}><h3>{step.title}</h3><p>{step.detail}</p></div><MorphingPageDots total={steps.length} activeIndex={activeStep} onChange={setActiveStep} labels={steps.map(item => item.title)} controls="step-panel"/></div></div>
   </section>
   <section className="lk-together" aria-labelledby="lk-team-title"><div className="lk-together-copy"><h2 id="lk-team-title">Maju.<br/>Bersama.</h2><p>Keahlian saling melengkapi. Aturan tetap jadi pegangan. Temukan rekan untuk lomba yang ingin kamu perjuangkan.</p></div><div className="lk-together-art"><SketchArtwork kind="team"/></div></section>
-  <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<>{archived && <p className="catalog-archive-note">Arsip kompetisi 2025 · Pendaftaran telah ditutup.</p>}<CompetitionPosterGallery competitions={competitions} onSelect={selectCompetition}/></>}</div></section>
+  <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<CompetitionPosterGallery competitions={competitions} onSelect={selectCompetition}/>}</div></section>
   <section className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><details key={item.question}><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div></section>
 
  </main>;

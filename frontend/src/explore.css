@@ -146,14 +146,23 @@
 /* Compact Explore: one search row, optional filters, one result state. */
 #root .explore-simple .catalog-heading { align-items: center; flex-direction: row; margin-bottom: 24px; }
 #root .explore-simple .catalog-heading h1 { font-size: clamp(30px, 3vw, 40px); margin: 0; }
-#root .explore-simple .catalog-upload { min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: transparent; color: inherit; font: 600 14px var(--font-reading); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+#root .explore-simple .catalog-upload { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 48px; padding: 10px 24px; border: 1px solid var(--explore-rule); border-radius: 999px; background: transparent; color: inherit; font: 600 14px var(--font-reading); text-decoration: none; cursor: pointer; }
 #root .explore-simple .explore-tools { border: 0; }
 #root .explore-simple .explore-toolbar { display: flex; flex-wrap: nowrap; gap: 12px; padding: 0; min-height: 48px; overflow: visible; }
 #root .explore-simple .explore-search { flex: 1 1 0; min-width: 0; width: auto; min-height: 48px; padding: 0; }
 #root .explore-simple .lk-search-group { max-width: none; min-height: 48px; border-radius: 12px; box-shadow: none; }
 #root .explore-simple .catalog-filter-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 16px; border: 1px solid var(--explore-rule); border-radius: 12px; background: transparent; color: inherit; font: 600 14px var(--font-reading); cursor: pointer; flex-shrink: 0; }
 #root .explore-simple .catalog-filter-button[aria-expanded=true] { background: var(--color-surface-soft); }
-.catalog-filter-panel { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding-top: 20px; }
+.catalog-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 24px; }
+.catalog-filter-panel { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--explore-rule); border-radius: 14px; background: var(--color-surface); }
+.catalog-filter-panel details { min-width: 0; padding: 12px; border: 1px solid var(--explore-rule); border-radius: 10px; }
+.catalog-filter-panel summary { cursor: pointer; font: 600 14px/1.5 var(--font-reading); }
+.catalog-filter-panel details[open] summary { margin-bottom: 12px; }
+.catalog-status-options { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+#root .catalog-status-options label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; font: 400 14px/1.4 var(--font-reading); cursor: pointer; }
+.catalog-status-options input { accent-color: var(--color-primary); flex-shrink: 0; }
+#root .explore-simple .catalog-layout .explore-results { min-width: 0; margin-top: 0; }
+@media(max-width:760px) { .catalog-layout { grid-template-columns: 1fr; } }
 .catalog-filter-panel[hidden] { display: none; }
 .catalog-filter-panel > div { min-width: 0; }
 .catalog-filter-panel label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--color-muted); }
@@ -161,8 +170,6 @@
 #root .catalog-filter-panel .lk-combo-control > button { display: none; }
 .catalog-reset { justify-self: start; min-height: 44px; border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; }
 #root .explore-simple .explore-results { margin-top: 32px; }
-.catalog-archive-note { margin: 0; padding: 0 0 20px; color: var(--color-muted); font: 500 14px/1.5 var(--font-reading); }
-#root .lk-competitions > .catalog-archive-note { max-width: none; padding: 16px 4vw; }
 .catalog-feedback { padding: 64px 16px; text-align: center; }
 #root .explore-simple .catalog-feedback h2 { margin: 0 0 12px; font: 400 28px/1.25 var(--font-display); letter-spacing: normal; }
 #root .explore-simple .catalog-feedback p { margin: 0; font: 400 15px/1.6 var(--font-reading); color: var(--color-muted); }
@@ -170,5 +177,7 @@
 @media(max-width:640px) {
   .catalog-filter-panel { grid-template-columns: 1fr; }
   #root .explore-simple .catalog-heading h1 { font-size: 30px; }
-  #root .explore-simple .catalog-upload { font-size: 12px; padding-left: 8px; }
+  #root .explore-simple .explore-toolbar { flex-wrap: wrap; }
+  #root .explore-simple .explore-search { flex-basis: 100%; }
+  #root .explore-simple .catalog-upload { font-size: 12px; padding-inline: 16px; }
 }
