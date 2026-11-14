@@ -1,5 +1,6 @@
 import DoodleCrewFooter from "../components/ui/doodle-crew-footer";
 import { useState } from "react";
+import { FaqItem } from "../components/ui/faq-item";
 import MorphingPageDots from "../components/ui/morphing-page-dots";
 import { CompetitionPosterGallery } from "../components/ui/expand-on-hover";
 import { SketchArtwork } from "../components/SketchArtwork";
@@ -63,7 +64,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
   </section>
   <section className="lk-together" aria-labelledby="lk-team-title"><div className="lk-together-copy"><h2 id="lk-team-title">Maju.<br/>Bersama.</h2><p>Keahlian saling melengkapi. Aturan tetap jadi pegangan. Temukan rekan untuk lomba yang ingin kamu perjuangkan.</p></div><div className="lk-together-art"><SketchArtwork kind="team"/></div></section>
   <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<CompetitionPosterGallery competitions={competitions} onSelect={selectCompetition}/>}</div></section>
-  <section className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><details key={item.question}><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div></section>
+  <section className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><FaqItem key={item.question} question={item.question} answer={item.answer}/>)}</div></section>
 
  </main>;
 }

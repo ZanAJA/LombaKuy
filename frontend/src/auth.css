@@ -44,7 +44,7 @@
 .auth-close:hover { background: color-mix(in srgb, var(--color-silver) 20%, var(--color-bg)); }
 .auth-header { padding: 24px 32px 16px; }
 .auth-brand { margin-bottom: 16px; }
-#root .auth-header h2 { font: 400 30px/1.2 var(--font-display); letter-spacing: 0; }
+#root .auth-header h2 { padding-right: 32px; font: 400 30px/1.2 var(--font-display); letter-spacing: 0; }
 .auth-header p { font-size: 14px; line-height: 1.5; }
 .auth-form { padding: 0 32px 16px; }
 .auth-form fieldset { gap: 12px; }

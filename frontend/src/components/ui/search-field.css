@@ -2,7 +2,7 @@
 .lk-search .lk-search-group { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .lk-search .lk-search-group:focus-within { outline: none; box-shadow: none; }
 .lk-search .lk-search-group input { flex: 1; width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: transparent; color: var(--color-primary); font-family: var(--font-sans); box-shadow: none; }
-.lk-search .lk-search-group input:focus-visible { outline: none; }
+#root .lk-search .lk-search-group input:focus-visible { outline: none; }
 .lk-search .lk-search-group > svg { flex: none; width: 20px; height: 20px; color: var(--color-indigo); }
 .lk-search .lk-search-group button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 12px; border: 0; border-radius: 0; background: transparent; color: var(--color-primary); }
 .lk-search .lk-search-group button:hover { background: var(--color-surface); }

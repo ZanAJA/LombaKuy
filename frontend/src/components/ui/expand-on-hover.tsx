@@ -37,6 +37,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
   const [activeId, setActiveId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const [imageRatios, setImageRatios] = useState<Record<string, number>>({});
   const seen = new Set<string>();
   const real: Poster[] = competitions.filter(item => {
     const src = item.posterImage?.trim();
@@ -62,7 +63,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
   return <div className="competition-expand" role="region" aria-label="Pilihan poster kompetisi">
     <div className="competition-expand-track" ref={trackRef}>
       {items.map((item, index) => <button key={item.id} type="button" className="competition-expand-poster" data-active={active.id === item.id}
-        style={{ "--panel-weight": active.id === item.id ? 3.4 : 1 } as CSSProperties}
+        style={{ "--panel-weight": active.id === item.id ? 3.4 : 1, "--poster-ratio": item.src ? imageRatios[item.src] ?? 0.75 : 0.75 } as CSSProperties}
         aria-label={`Pratinjau ${item.sample !== undefined ? "contoh poster: " : ""}${item.title}`} aria-pressed={active.id === item.id}
         onPointerEnter={event => { if (event.pointerType === "mouse") setActiveId(item.id); }}
         onFocus={() => setActiveId(item.id)} onClick={() => setActiveId(item.id)}
@@ -71,7 +72,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
           if (next < 0) return;
           event.preventDefault(); (event.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus();
         }}>
-        <span className="competition-expand-art">{item.sample !== undefined ? <SamplePoster index={item.sample} active={active.id === item.id}/> : <img src={item.src} alt={`Poster ${item.title}`} loading="lazy" draggable={false} onError={() => setFailed(previous => new Set(previous).add(item.src!))}/>}</span>
+        <span className="competition-expand-art">{item.sample !== undefined ? <SamplePoster index={item.sample} active={active.id === item.id}/> : <img src={item.src} alt={`Poster ${item.title}`} loading="lazy" draggable={false} onLoad={event => { const img = event.currentTarget; if (img.naturalHeight > 0) setImageRatios(previous => ({ ...previous, [item.src!]: img.naturalWidth / img.naturalHeight })); }} onError={() => setFailed(previous => new Set(previous).add(item.src!))}/>}</span>
       </button>)}
     </div>
     <div className="competition-expand-caption" aria-hidden={active.sample !== undefined ? true : undefined}>

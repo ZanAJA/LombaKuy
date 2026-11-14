@@ -1,3 +1,4 @@
+import { FilterSection } from "../components/ui/filter-section";
 import { ComboBox } from "../components/ui/combo-box";
 import { AppSearchField } from "../components/ui/heroui-search-field";
 import { Upload } from "lucide-react";
@@ -58,6 +59,12 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
       : 0);
   }, [competitions, registration, search, selectedCategory, sortMode, savedCompetitions]);
 
+  const filterKey = JSON.stringify([search, registration, selectedCategory, sortMode]);
+  const [pagination, setPagination] = useState({ key: "", page: 0 });
+  const pageCount = Math.max(1, Math.ceil(filteredCompetitions.length / 9));
+  const page = pagination.key === filterKey ? Math.min(pagination.page, pageCount - 1) : 0;
+  const visibleCompetitions = filteredCompetitions.slice(page * 9, page * 9 + 9);
+
   const resetFilters = () => {
     setSearch("");
     setSelectedCategory("All");
@@ -79,8 +86,8 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
       </section>
       <div className="catalog-layout">
         <aside id="catalog-filters" className="catalog-filter-panel" aria-label="Filter lomba">
-          <details><summary>Bidang</summary><ComboBox label="Bidang lomba" value={selectedCategory} onChange={setSelectedCategory} options={categories.map(category => ({ value: category, label: categoryLabels[category] }))}/></details>
-          <details open><summary>Status</summary>
+          <FilterSection title="Bidang"><ComboBox label="Bidang lomba" value={selectedCategory} onChange={setSelectedCategory} options={categories.map(category => ({ value: category, label: categoryLabels[category] }))}/></FilterSection>
+          <FilterSection title="Status" defaultOpen>
             <fieldset className="catalog-status-options">
               <legend className="sr-only">Status pendaftaran</legend>
               {[
@@ -94,11 +101,11 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
                 {option.label}
               </label>)}
             </fieldset>
-          </details>
-          <details><summary>Tampilan</summary><ComboBox<SortMode> label="Tampilan hasil" value={sortMode} onChange={setSortMode} options={[
+          </FilterSection>
+          <FilterSection title="Tampilan"><ComboBox<SortMode> label="Tampilan hasil" value={sortMode} onChange={setSortMode} options={[
             { value: "all", label: "Semua lomba" }, { value: "featured", label: "Pilihan" },
             { value: "deadline", label: "Deadline terdekat" }, { value: "saved", label: "Tersimpan" },
-          ]}/></details>
+          ]}/></FilterSection>
           {hasFilters && <button type="button" className="catalog-reset" onClick={resetFilters}>Reset filter</button>}
         </aside>
 
@@ -107,7 +114,12 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
           : catalogError ? <div className="catalog-feedback" role="alert"><h2>Katalog belum tersedia.</h2><p>Silakan coba lagi sebentar lagi.</p><button type="button" onClick={retryCatalog}>Coba lagi</button></div>
           : filteredCompetitions.length ? <>
             <p className="sr-only" role="status">{filteredCompetitions.length} lomba ditemukan</p>
-            <SharedElementGallery competitions={filteredCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition}/>
+            <SharedElementGallery competitions={visibleCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition}/>
+            {pageCount > 1 && <nav className="catalog-pagination" aria-label="Halaman lomba">
+              <button type="button" disabled={page === 0} onClick={() => setPagination({ key: filterKey, page: page - 1 })}>Sebelumnya</button>
+              <span role="status">Halaman {page + 1} dari {pageCount}</span>
+              <button type="button" disabled={page === pageCount - 1} onClick={() => setPagination({ key: filterKey, page: page + 1 })}>Berikutnya</button>
+            </nav>}
           </> : <div className="catalog-feedback" role="status"><h2>{hasFilters ? "Belum ada yang cocok." : "Belum ada lomba."}</h2><p>{hasFilters ? "Coba kata kunci atau filter lain." : "Lomba yang tersedia akan muncul di sini."}</p></div>}
       </section>
       </div>

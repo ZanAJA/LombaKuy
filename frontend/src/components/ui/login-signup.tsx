@@ -1,7 +1,6 @@
 import { OAuthSignIn } from "./oauth-sign-in";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
-import { Emblem } from "../Brand";
 import "../../auth.css";
 
 type Props = {
@@ -15,7 +14,6 @@ export function LoginSignup(props: Props) {
   return <div className="auth-card">
     <button type="button" className="auth-close" aria-label="Tutup" onClick={props.onClose}><X size={20} /></button>
     <header className="auth-header">
-      <div className="auth-brand"><Emblem /><span>LombaKuy</span></div>
       <h2 id="auth-heading">{props.register ? "Buat akunmu." : "Selamat datang kembali."}</h2>
       {props.register && <p>Temukan lomba dan bangun tim pertamamu.</p>}
     </header>
