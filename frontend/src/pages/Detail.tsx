@@ -3,13 +3,17 @@ import { Bookmark, CheckCircle2, GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { ChatPanel } from "../components/ChatPanel";
 import { CompetitionPoster } from "../components/CompetitionPoster";
-import type { Competition, View } from "../types";
+import { CalendarButton } from "../components/CalendarButton";
+import "../calendar.css";
+import type { Competition, UserProfile, View } from "../types";
 
 interface DetailProps {
   competition: Competition;
   go: (view: View) => void;
   isSaved: boolean;
   onToggleSave: (id: string) => void;
+  user: UserProfile | null;
+  onSignIn: () => void;
 }
 
 export function Detail({
@@ -17,6 +21,8 @@ export function Detail({
   go,
   isSaved,
   onToggleSave,
+  user,
+  onSignIn,
 }: DetailProps) {
   const [activeTab, setActiveTab] = useState<
     "overview" | "requirements" | "timeline" | "files" | "discussions"
@@ -127,6 +133,8 @@ export function Detail({
               <span>Sumber resmi</span>
             </a>
           </div>
+
+          <CalendarButton competition={competition} user={user} onSignIn={onSignIn} onOpenCalendar={() => go("calendar")} />
 
           <div className="detail-tabs" role="tablist" aria-label="Informasi lomba">
             {([

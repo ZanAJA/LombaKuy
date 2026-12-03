@@ -1,4 +1,4 @@
-export type View = "home" | "explore" | "detail" | "teams" | "dashboard" | "drafts" | "admin";
+export type View = "home" | "explore" | "detail" | "teams" | "dashboard" | "drafts" | "admin" | "calendar";
 
 export type UniversityPolicy = "cross_university" | "same_university" | "unknown";
 
@@ -163,3 +163,28 @@ export interface WorkspaceSnapshot {
   teams: TeamGroup[];
   invitations: TeamInvitation[];
 }
+
+export interface CalendarEvent {
+  kind: "registration_start" | "registration_deadline" | "timeline";
+  title: string;
+  start?: string;
+  end?: string;
+  time?: string;
+  label?: string;
+}
+export interface CalendarItem {
+  competitionId: string;
+  title: string;
+  organizer?: string;
+  source: "manual" | "team" | "both";
+  teamName?: string;
+  missing?: boolean;
+  datesKnown: boolean;
+  events: CalendarEvent[];
+  undated: CalendarEvent[];
+}
+export interface ClashSide { competitionId: string; title: string; event: string; start: string; end: string }
+export interface CalendarClash { first: ClashSide; second: ClashSide; start: string; end: string }
+export interface CalendarView { timezone: string; items: CalendarItem[]; clashes: CalendarClash[] }
+export interface CalendarSaveResult { saved: boolean; needsConfirmation: boolean; clashes: CalendarClash[]; calendar: CalendarView }
+export interface CalendarRemoveResult { removed: boolean; stillListedByTeam: boolean; calendar: CalendarView }

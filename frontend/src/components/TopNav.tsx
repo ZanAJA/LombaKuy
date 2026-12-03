@@ -126,6 +126,18 @@ export function TopNav({
               <span>Dashboard</span>
             </button>
           )}
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => navigate("calendar")}
+              aria-current={active === "calendar" ? "page" : undefined}
+              className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
+                active === "calendar" ? "text-[var(--color-primary)] font-extrabold" : ""
+              }`}
+            >
+              <span>Kalender</span>
+            </button>
+          )}
           {currentUser?.isAdmin && <button type="button" onClick={() => navigate("admin")}>Admin</button>}
         </nav>
 
@@ -244,6 +256,15 @@ export function TopNav({
               className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
             >
               Dashboard
+            </button>
+          )}
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => navigate("calendar")}
+              className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
+            >
+              Kalender saya
             </button>
           )}
           {!currentUser && <button type="button" onClick={() => { setMobileOpen(false); onOpenAuth(); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]">Masuk</button>}

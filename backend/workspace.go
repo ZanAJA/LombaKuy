@@ -60,6 +60,7 @@ type workspaceData struct {
 	Accounts        map[string]Account          `json:"accounts"`
 	Teams           map[string]Team             `json:"teams"`
 	Invitations     map[string]Invitation       `json:"invitations"`
+	Registrations   map[string][]string         `json:"registrations,omitempty"` // user ID -> competition IDs
 }
 type session struct {
 	UserID  string
@@ -180,6 +181,10 @@ func (workspace *Workspace) routes(api *gin.RouterGroup) {
 	api.GET("/auth/me", workspace.auth, workspace.me)
 	api.PATCH("/profile/me", workspace.auth, workspace.updateProfile)
 	api.POST("/bookmarks/:id", workspace.auth, workspace.bookmark)
+	api.GET("/calendar", workspace.auth, workspace.getCalendar)
+	api.POST("/calendar", workspace.auth, workspace.addToCalendar)
+	api.DELETE("/calendar/:competitionId", workspace.auth, workspace.removeFromCalendar)
+	api.GET("/calendar.ics", workspace.auth, workspace.calendarFile)
 	api.GET("/workspace", workspace.auth, workspace.snapshot)
 	api.POST("/teams", workspace.auth, workspace.createTeam)
 	api.POST("/teams/:id/manage", workspace.auth, workspace.manageTeam)

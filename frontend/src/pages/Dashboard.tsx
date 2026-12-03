@@ -32,7 +32,7 @@ export function Dashboard({user, go, selectCompetition, savedCompetitions, onTog
   }
   return <main className="workspace-page">
     <header><h1>Your dashboard</h1><p className="workspace-note">Manage your profile, saved competitions, invitations, and team groups.</p></header>
-    <button className="workspace-button" onClick={() => go("drafts")}>Manage private competition drafts</button>
+    <div className="workspace-actions"><button className="workspace-button" onClick={() => go("drafts")}>Manage private competition drafts</button><button type="button" className="workspace-button secondary" onClick={() => go("calendar")}>Kalender saya</button></div>
     <form className="workspace-panel" onSubmit={save}>
       <h2>Edit profile</h2>
       <p className="workspace-note">{user.email} · University is self-reported, not verified.</p>

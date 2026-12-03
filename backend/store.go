@@ -48,6 +48,9 @@ type Repo interface {
 	Published(id string) (CompetitionDraft, bool, error)
 	AllPublished() ([]CompetitionDraft, error)
 	Publish(snapshot CompetitionDraft, owner string) error
+	// Registrations lists the competitions a user marked as registered, oldest first.
+	Registrations(userID string) ([]string, error)
+	SetRegistration(userID, competitionID string, registered bool) error
 }
 
 // apiError carries an HTTP status out of a transaction; the transaction is rolled back.
@@ -308,6 +311,27 @@ func (m memRepo) PendingDrafts() ([]CompetitionDraft, error) {
 }
 func (m memRepo) SaveDraft(d CompetitionDraft) error {
 	m.w.data.Drafts[d.ID] = d
+	return nil
+}
+func (m memRepo) Registrations(userID string) ([]string, error) {
+	return append([]string{}, m.w.data.Registrations[userID]...), nil
+}
+func (m memRepo) SetRegistration(userID, competitionID string, registered bool) error {
+	current := m.w.data.Registrations[userID]
+	next := []string{}
+	for _, id := range current {
+		if id != competitionID {
+			next = append(next, id)
+		}
+	}
+	if registered {
+		next = append(next, competitionID)
+	}
+	if len(next) == 0 {
+		delete(m.w.data.Registrations, userID)
+	} else {
+		m.w.data.Registrations[userID] = next
+	}
 	return nil
 }
 func (m memRepo) Published(id string) (CompetitionDraft, bool, error) {

@@ -18,6 +18,7 @@ import { Explore } from "./pages/Explore";
 import { HomeEditorial } from "./pages/HomeEditorial";
 import { Teams } from "./pages/Teams";
 import { Drafts } from "./pages/Drafts";
+import { Calendar } from "./pages/Calendar";
 import { navigate, readRoute } from "./lib/navigation";
 import type { UserProfile, View } from "./types";
 
@@ -27,6 +28,7 @@ const pageTitles: Record<Exclude<View, "home" | "detail">, string> = {
   dashboard: "Dashboard",
   drafts: "Draf Lomba Saya",
   admin: "Admin",
+  calendar: "Kalender Saya",
 };
 
 export default function App() {
@@ -92,7 +94,7 @@ export default function App() {
   const blueprintGridActive = false;
 
   const go = (to: View) => {
-    if ((to === "dashboard" || to === "drafts") && !currentUser) { setAuthModalOpen(true); return; }
+    if ((to === "dashboard" || to === "drafts" || to === "calendar") && !currentUser) { setAuthModalOpen(true); return; }
     changeRoute({ view: to, competitionId: nextRoute.current.competitionId });
   };
 
@@ -168,7 +170,7 @@ export default function App() {
       {actionError && <p role="alert" className="workspace-error">{actionError}</p>}
 
       <div key={`${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
-        {(view === "dashboard" || view === "drafts") && !currentUser && <main className="workspace-page"><h1>Private workspace</h1><p>Sign in to access your saved information.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Sign in</button></main>}
+        {(view === "dashboard" || view === "drafts" || view === "calendar") && !currentUser && <main className="workspace-page"><h1>Private workspace</h1><p>Sign in to access your saved information.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Sign in</button></main>}
         {view === "admin" && <Admin user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
         {view === "drafts" && currentUser && <Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/>}
         {view === "home" && (
@@ -196,8 +198,12 @@ export default function App() {
             go={go}
             isSaved={savedCompetitions.includes(currentCompetition.id)}
             onToggleSave={toggleSaveCompetition}
+            user={currentUser}
+            onSignIn={() => setAuthModalOpen(true)}
           />
         )}
+
+        {view === "calendar" && currentUser && <Calendar key={currentUser.id} go={go} selectCompetition={selectCompetition} />}
 
         {view === "teams" && <Teams competitionId={competitionId} user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
 
@@ -227,7 +233,7 @@ export default function App() {
         isOpen={authModalOpen}
         initialError={oauthError}
         onClose={() => { setAuthModalOpen(false); setOauthError(""); }}
-        onLoginSuccess={(user) => { setCurrentUser(user); if (pendingUpload.current) { pendingUpload.current = false; setPosterModalOpen(true); } else changeRoute({ view: view === "drafts" ? "drafts" : "dashboard", competitionId }); }}
+        onLoginSuccess={(user) => { setCurrentUser(user); if (pendingUpload.current) { pendingUpload.current = false; setPosterModalOpen(true); } else changeRoute({ view: view === "drafts" || view === "calendar" || view === "detail" ? view : "dashboard", competitionId }); }}
       />
 
       <PosterExtractionModal

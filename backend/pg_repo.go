@@ -326,6 +326,21 @@ func (r *pgRepo) Published(id string) (CompetitionDraft, bool, error) {
 func (r *pgRepo) AllPublished() ([]CompetitionDraft, error) {
 	return r.published("ORDER BY id")
 }
+func (r *pgRepo) Registrations(userID string) ([]string, error) {
+	rows, err := r.tx.Query(r.ctx, "SELECT competition_id FROM competition_registrations WHERE user_id = $1 ORDER BY created_at, competition_id", userID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+func (r *pgRepo) SetRegistration(userID, competitionID string, registered bool) error {
+	if !registered {
+		_, err := r.tx.Exec(r.ctx, "DELETE FROM competition_registrations WHERE user_id = $1 AND competition_id = $2", userID, competitionID)
+		return err
+	}
+	_, err := r.tx.Exec(r.ctx, "INSERT INTO competition_registrations (user_id, competition_id) VALUES ($1, $2) ON CONFLICT (user_id, competition_id) DO NOTHING", userID, competitionID)
+	return err
+}
 func (r *pgRepo) Publish(snapshot CompetitionDraft, owner string) error {
 	return syncPublished(r.ctx, r.tx, snapshot, owner)
 }

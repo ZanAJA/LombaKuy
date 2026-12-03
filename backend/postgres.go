@@ -245,6 +245,9 @@ func normalizeWorkspace(data *workspaceData) {
 	if data.Published == nil {
 		data.Published = map[string]CompetitionDraft{}
 	}
+	if data.Registrations == nil {
+		data.Registrations = map[string][]string{}
+	}
 	if data.OAuthIdentities == nil {
 		data.OAuthIdentities = map[string]string{}
 	}
@@ -296,6 +299,20 @@ func syncWorkspace(ctx context.Context, tx pgx.Tx, before, after workspaceData) 
 		if old, ok := before.Accounts[id]; !ok || changed(old.Profile.SavedCompetitions, account.Profile.SavedCompetitions) {
 			if err := syncBookmarks(ctx, tx, id, account.Profile.SavedCompetitions); err != nil {
 				return fmt.Errorf("bookmarks %s: %w", id, err)
+			}
+		}
+	}
+	for id, saved := range after.Registrations {
+		if !changed(before.Registrations[id], saved) {
+			continue
+		}
+		if _, err := tx.Exec(ctx, "DELETE FROM competition_registrations WHERE user_id=$1", id); err != nil {
+			return err
+		}
+		for _, competition := range saved {
+			if _, err := tx.Exec(ctx, `INSERT INTO competition_registrations (user_id, competition_id)
+SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM competitions WHERE id=$2) ON CONFLICT DO NOTHING`, id, competition); err != nil {
+				return fmt.Errorf("registrations %s: %w", id, err)
 			}
 		}
 	}
@@ -579,6 +596,20 @@ FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.status = 'active'`)
 	if err = appendTags("SELECT user_id, competition_id FROM bookmarks ORDER BY user_id, position", func(p *Profile, v string) { p.SavedCompetitions = append(p.SavedCompetitions, v) }); err != nil {
 		return data, err
 	}
+
+	rows, err = db.Query(ctx, "SELECT user_id, competition_id FROM competition_registrations ORDER BY user_id, created_at, competition_id")
+	if err != nil {
+		return data, err
+	}
+	for rows.Next() {
+		var user, competition string
+		if err = rows.Scan(&user, &competition); err != nil {
+			rows.Close()
+			return data, err
+		}
+		data.Registrations[user] = append(data.Registrations[user], competition)
+	}
+	rows.Close()
 
 	rows, err = db.Query(ctx, "SELECT provider, subject, user_id FROM oauth_identities")
 	if err != nil {
