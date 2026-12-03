@@ -73,13 +73,6 @@ func (workspace *Workspace) uploadDraftPoster(ctx *gin.Context) {
 		fail(ctx, 400, err.Error())
 		return
 	}
-	workspace.mutex.Lock()
-	defer workspace.mutex.Unlock()
-	draft, exists := workspace.data.Drafts[ctx.Param("id")]
-	if !exists || draft.Owner != ctx.GetString("userID") {
-		fail(ctx, 404, "Draft not found")
-		return
-	}
 	key := newID()
 	path := workspace.posterPath(key)
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -90,23 +83,39 @@ func (workspace *Workspace) uploadDraftPoster(ctx *gin.Context) {
 		fail(ctx, 500, "Poster could not be saved")
 		return
 	}
-	draft.ReviewStatus = "draft"
-	draft.Sources = []DraftSource{{Key: key, Media: media}}
-	draft.Version++
-	draft.Evidence = nil
-	draft.PosterKey, draft.PosterMedia = key, media
-	if err := workspace.commit(func() error { workspace.data.Drafts[draft.ID] = draft; return nil }); err != nil {
+	var draft CompetitionDraft
+	if !workspace.write(ctx, "Poster could not be linked to the draft", func(r Repo) error {
+		var exists bool
+		var err error
+		draft, exists, err = r.Draft(ctx.Param("id"), true)
+		if err != nil {
+			return err
+		}
+		if !exists || draft.Owner != ctx.GetString("userID") {
+			return reject(404, "Draft not found")
+		}
+		draft.ReviewStatus = "draft"
+		draft.Sources = []DraftSource{{Key: key, Media: media}}
+		draft.Version++
+		draft.Evidence = nil
+		draft.PosterKey, draft.PosterMedia = key, media
+		return r.SaveDraft(draft)
+	}) {
 		_ = os.Remove(path)
-		fail(ctx, 500, "Poster could not be linked to the draft")
 		return
 	}
 	ctx.JSON(200, draft)
 }
 
 func (workspace *Workspace) getDraftPoster(ctx *gin.Context) {
-	workspace.mutex.Lock()
-	draft, exists := workspace.data.Drafts[ctx.Param("id")]
-	workspace.mutex.Unlock()
+	var draft CompetitionDraft
+	var exists bool
+	if !workspace.read(ctx, func(r Repo) (err error) {
+		draft, exists, err = r.Draft(ctx.Param("id"), false)
+		return err
+	}) {
+		return
+	}
 	if !exists || draft.Owner != ctx.GetString("userID") || draft.PosterKey == "" {
 		fail(ctx, 404, "Poster not found")
 		return
@@ -135,13 +144,12 @@ func (workspace *Workspace) getDraftPoster(ctx *gin.Context) {
 }
 
 func (workspace *Workspace) listDrafts(ctx *gin.Context) {
-	workspace.mutex.Lock()
-	defer workspace.mutex.Unlock()
-	result := []CompetitionDraft{}
-	for _, draft := range workspace.data.Drafts {
-		if draft.Owner == ctx.GetString("userID") {
-			result = append(result, draft)
-		}
+	var result []CompetitionDraft
+	if !workspace.read(ctx, func(r Repo) (err error) {
+		result, err = r.DraftsByOwner(ctx.GetString("userID"))
+		return err
+	}) {
+		return
 	}
 	sort.Slice(result, func(first, second int) bool { return result[first].SavedAt.After(result[second].SavedAt) })
 	ctx.JSON(200, result)
@@ -195,35 +203,34 @@ func (workspace *Workspace) saveDraft(ctx *gin.Context) {
 		return
 	}
 	input.Evidence = cleanEvidence(input.Evidence, input.Caption, 10)
-	workspace.mutex.Lock()
-	defer workspace.mutex.Unlock()
 	draft := CompetitionDraft{ID: newID(), Owner: ctx.GetString("userID"), History: []DraftRevision{}}
-	if ctx.Param("id") != "" {
-		existing, found := workspace.data.Drafts[ctx.Param("id")]
-		if !found || existing.Owner != ctx.GetString("userID") {
-			fail(ctx, 404, "Draft not found")
-			return
+	if !workspace.write(ctx, "Draft could not be saved", func(r Repo) error {
+		if ctx.Param("id") != "" {
+			existing, found, err := r.Draft(ctx.Param("id"), true)
+			if err != nil {
+				return err
+			}
+			if !found || existing.Owner != ctx.GetString("userID") {
+				return reject(404, "Draft not found")
+			}
+			draft = existing
 		}
-		draft = existing
-	}
-	if input.Version != draft.Version {
-		fail(ctx, 409, "This draft changed elsewhere. Reload drafts before editing again.")
-		return
-	}
-	if draft.Version >= 100 {
-		fail(ctx, 409, "This local draft reached its 100-revision limit.")
-		return
-	}
-	if draft.Version > 0 {
-		draft.History = append(append([]DraftRevision{}, draft.History...), draft.DraftRevision)
-	}
-	input.Version = draft.Version + 1
-	input.SavedAt = time.Now().UTC()
-	draft.DraftRevision = input
-	draft.ReviewStatus = "draft"
-	draft.ReviewNote = ""
-	if err := workspace.commit(func() error { workspace.data.Drafts[draft.ID] = draft; return nil }); err != nil {
-		fail(ctx, 500, "Draft could not be saved")
+		if input.Version != draft.Version {
+			return reject(409, "This draft changed elsewhere. Reload drafts before editing again.")
+		}
+		if draft.Version >= 100 {
+			return reject(409, "This local draft reached its 100-revision limit.")
+		}
+		if draft.Version > 0 {
+			draft.History = append(append([]DraftRevision{}, draft.History...), draft.DraftRevision)
+		}
+		input.Version = draft.Version + 1
+		input.SavedAt = time.Now().UTC()
+		draft.DraftRevision = input
+		draft.ReviewStatus = "draft"
+		draft.ReviewNote = ""
+		return r.SaveDraft(draft)
+	}) {
 		return
 	}
 	ctx.JSON(200, draft)

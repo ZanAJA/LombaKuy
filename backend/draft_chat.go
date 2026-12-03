@@ -17,9 +17,14 @@ func draftCompetition(d CompetitionDraft) Competition {
 	return c
 }
 func (w *Workspace) askDraft(c *gin.Context) {
-	w.mutex.Lock()
-	d, ok := w.data.Drafts[c.Param("id")]
-	w.mutex.Unlock()
+	var d CompetitionDraft
+	var ok bool
+	if !w.read(c, func(r Repo) (err error) {
+		d, ok, err = r.Draft(c.Param("id"), false)
+		return err
+	}) {
+		return
+	}
 	if !ok || d.Owner != c.GetString("userID") {
 		fail(c, 404, "Draft not found")
 		return

@@ -48,7 +48,7 @@ approximate the supplied lettering reference.
 | Animation | GSAP and Lenis (disabled for reduced motion) |
 | API | Golang 1.23+, Gin |
 | AI (optional) | Google Gemini / OpenAI Responses API (server-side only) |
-| Persistence | Local-development file store for accounts, profiles, bookmarks, teams and invitations; PostgreSQL not yet integrated |
+| Persistence | Normalized PostgreSQL tables (`backend/migrations/003_relational.sql`) when `DATABASE_URL` is set; local JSON file store otherwise (development only) |
 
 No handwritten JavaScript files are required in this project. Vite compiles
 TypeScript to JavaScript for browsers automatically.
@@ -65,8 +65,10 @@ The bounded timeout prevents the intro from blocking access if WebGL fails.
 The shader component retains its supplied MIT source attribution and loads lazily.
 
 On Windows, run `./start-local.ps1` from the repository root in your own PowerShell
-terminal. It starts the Go API from source with local development storage and Vite on
-ports 8080 and 5173, then checks both endpoints. Logs are written to your temp folder.
+terminal. It starts the Go API from source and Vite on ports 8080 and 5173, then checks
+both endpoints. The API uses PostgreSQL when `DATABASE_URL` in `backend/.env` points at a
+reachable server; otherwise the launcher sets `LOMBAKUY_STORAGE=local` and warns that data
+goes to the development file store instead. Logs are written to your temp folder.
 The in-app browser may not be able to reach servers started inside an automated tool
 session; use this launcher from your desktop terminal and open the URL it prints.
 
@@ -603,3 +605,30 @@ Explore now starts with a compact search field and one Filter button. Category, 
 CI/CD is consolidated in .github/workflows/ci.yml in the private [ZanAJA/LombaKuy](https://github.com/ZanAJA/LombaKuy) repository: pull requests run frontend builds and Go tests; passing main builds deploy the exact static artifact to the existing LombaKuy Vercel project. Action commits and CLI version are pinned, and the token is scoped to deployment through the `production` environment secret; see docs/VERCEL_DEPLOYMENT.md.
 
 The production frontend shows the bundled, source-linked 2025 competition archive when `/api/competitions` returns 404. Those entries are marked closed and are read-only; the Go API and live catalog still need production hosting.
+
+### Normalized PostgreSQL schema (December 2026)
+
+Migration `backend/migrations/003_relational.sql` replaces the single `workspace_state` JSONB document with tables following spec section 7: `users`, `oauth_identities`, `universities`, `profiles`, `skills`/`profile_skills`, `profile_interests`, `competitions` (catalog fixtures, published submissions and `legacy` placeholders), `competition_sources`, `competition_drafts` with `competition_draft_revisions`/`competition_draft_sources`, `bookmarks`, `teams`, `team_members` and `team_invitations`. Migrations are tracked in `schema_migrations` and applied once each, in file order, at API start.
+
+Hard rules enforced by the database as well as by Go:
+- one team per user per competition (`team_members_one_team_per_competition`); the owner must be a member (deferred foreign key);
+- a trigger on `team_members` locks the team row and rejects joins when the team is full, when the competition's university policy is `unknown`/`conflicting`, when the member has no university, or when a `same_university` team would mix universities;
+- one pending invitation per team and invitee (partial unique index `team_invitations_one_pending`);
+- a member of a same-university team cannot change university; a competition rule change sets `teams.needs_revalidation` instead of removing anyone.
+
+Universities are still self-reported: case/spacing variants share one `universities` row, the user's own spelling is kept in `profiles.university_label`, and `verified` stays false. Skill and interest tags now de-duplicate case-insensitively.
+
+**One-time import.** On the first start against a database without relational users, the API copies the legacy `workspace_state` blob (or, for an empty database, the local JSON file) into the tables in one transaction and stamps `workspace_state.imported_at`; the blob is kept, never deleted. Run it explicitly with `go run . -migrate` (applies migrations, imports, exits). During this import only, an existing membership that breaks a rule is kept and its team is flagged `needs_revalidation` rather than dropped; a team whose competition is no longer in the catalog gets an archived `legacy` placeholder with unknown rules, so nobody new can join it. Bookmarks to competitions that exist nowhere are skipped and logged. Back up first: `docker exec lombakuy-postgres-1 pg_dump -U lombakuy -d lombakuy -Fc -f /tmp/backup.dump`.
+
+**Still single-writer.** The API keeps an in-memory copy and writes only the changed rows per request in one transaction, guarded by the existing advisory lock; it is not yet safe to run several API instances. Moving handlers to direct per-request SQL queries (sqlc) is the next step, along with S3/MinIO for source files and `source_chunks`/pgvector for RAG. Text IDs are kept instead of UUIDs so existing sessions and links keep working.
+
+Verification: `go test ./...` and, with Docker Postgres running, `RUN_POSTGRES_TEST=1 go test -run Postgres ./...` (isolated throwaway schemas covering the HTTP team workflow, trigger violations, the legacy import and draft/publication round-trips).
+### Per-request SQL transactions (multi-instance)
+
+Handlers now read and write PostgreSQL directly through a small repository layer (`backend/store.go`, `backend/pg_repo.go`): each request runs in its own transaction, rows that will change are locked with `SELECT ... FOR UPDATE` (invitation, then team), and the API keeps no in-memory copy of accounts, teams, invitations or drafts. Sessions are read from the `sessions` table on every authenticated request, so a login on one API instance is valid on another. The startup advisory lock is now blocking and held only while migrations, the catalog fixture sync and the one-time import run, so several instances can start and run together. Constraint violations from the database (full team, same-university rule, duplicate email or pending invitation) are answered as HTTP 409 with the same messages as the Go checks; deadlocks and serialization failures are retried.
+
+Without `DATABASE_URL` (or with `LOMBAKUY_STORAGE=local`) the same handlers run against the development JSON file under a process mutex, exactly as before.
+
+Still per process: login/Instagram rate limits, OAuth `state` records and the admin request log. Behind a load balancer, OAuth sign-in needs sticky sessions until those move to the database. Connections use a small built-in pool (10 per instance) because `pgxpool` is not available offline; queries are hand-written with pgx (sqlc not yet introduced).
+
+Verification: `RUN_POSTGRES_TEST=1 go test -run Postgres ./...` includes `TestPostgresTwoInstancesShareDatabase`, which runs two API stores against one schema and checks shared sessions, a single winner for concurrent registration of one email, exactly one join when six invitees accept a one-seat team at once through alternating instances, and one pending invitation after concurrent duplicate invites.

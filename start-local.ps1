@@ -6,6 +6,7 @@ $frontend = Join-Path $root 'frontend'
 $viteScript = Join-Path $frontend 'node_modules\vite\bin\vite.js'
 
 if (-not (Test-Path -LiteralPath $viteScript)) {
+    throw 'Frontend dependencies are missing. Run "npm install" in the frontend folder first.'
 }
 
 $node = (Get-Command node.exe -ErrorAction Stop).Source
@@ -31,15 +32,57 @@ function Test-Endpoint($url) {
     }
 }
 
-if (-not (Test-Endpoint $apiUrl)) {
-    # Local development can run without PostgreSQL when DATABASE_URL is unset.
-    $originalDatabaseUrl = [Environment]::GetEnvironmentVariable('DATABASE_URL', 'Process')
-    [Environment]::SetEnvironmentVariable('DATABASE_URL', '', 'Process')
+# Reads only the host and port of DATABASE_URL from backend/.env; the value is never printed.
+function Get-DatabaseEndpoint {
+    $envFile = Join-Path $backend '.env'
+    $url = [Environment]::GetEnvironmentVariable('DATABASE_URL', 'Process')
+    if (-not $url -and (Test-Path -LiteralPath $envFile)) {
+        $line = Select-String -LiteralPath $envFile -Pattern '^\s*DATABASE_URL\s*=\s*(.+)$' | Select-Object -First 1
+        if ($line) { $url = $line.Matches[0].Groups[1].Value.Trim().Trim('"', "'") }
+    }
+    if (-not $url) { return $null }
     try {
-        Start-Process -FilePath $go -ArgumentList @('run', '.') -WorkingDirectory $backend -WindowStyle Hidden `
-            -RedirectStandardOutput $apiLog -RedirectStandardError $apiErrorLog | Out-Null
+        $uri = [Uri]$url
+        $port = if ($uri.Port -gt 0) { $uri.Port } else { 5432 }
+        return @{ Host = $uri.Host; Port = $port }
+    } catch {
+        return $null
+    }
+}
+
+function Test-Tcp($hostName, $port) {
+    $client = New-Object Net.Sockets.TcpClient
+    try {
+        $attempt = $client.BeginConnect($hostName, $port, $null, $null)
+        return $attempt.AsyncWaitHandle.WaitOne(1500) -and $client.Connected
+    } catch {
+        return $false
     } finally {
-        [Environment]::SetEnvironmentVariable('DATABASE_URL', $originalDatabaseUrl, 'Process')
+        $client.Close()
+    }
+}
+
+if (-not (Test-Endpoint $apiUrl)) {
+    # Use PostgreSQL when it is configured and reachable. Otherwise fall back to the development
+    # file store explicitly: on Windows an empty DATABASE_URL is deleted rather than blanked, so
+    # the API would still read it from backend/.env and exit when the database is down.
+    $database = Get-DatabaseEndpoint
+    $useLocal = $true
+    if ($database -and (Test-Tcp $database.Host $database.Port)) {
+        $useLocal = $false
+        Write-Host "Using PostgreSQL at $($database.Host):$($database.Port)."
+    } elseif ($database) {
+        Write-Warning "PostgreSQL at $($database.Host):$($database.Port) is not reachable; using the local development file store (backend/data/workspace.json). Data saved now will NOT be in PostgreSQL. Start it with: docker compose --env-file backend/.env up -d postgres"
+    }
+    $previousStorage = [Environment]::GetEnvironmentVariable('LOMBAKUY_STORAGE', 'Process')
+    if ($useLocal) {
+        [Environment]::SetEnvironmentVariable('LOMBAKUY_STORAGE', 'local', 'Process')
+    }
+    try {
+        $apiProcess = Start-Process -FilePath $go -ArgumentList @('run', '.') -WorkingDirectory $backend -WindowStyle Hidden `
+            -RedirectStandardOutput $apiLog -RedirectStandardError $apiErrorLog -PassThru
+    } finally {
+        [Environment]::SetEnvironmentVariable('LOMBAKUY_STORAGE', $previousStorage, 'Process')
     }
 }
 
@@ -49,9 +92,14 @@ if (-not (Test-Endpoint $webUrl)) {
         -RedirectStandardOutput $webLog -RedirectStandardError $webErrorLog | Out-Null
 }
 
-Start-Sleep -Seconds 2
-$apiReady = Test-Endpoint $apiUrl
-$webReady = Test-Endpoint $webUrl
+# `go run` compiles first, which can take a minute on a cold cache.
+$deadline = (Get-Date).AddSeconds(120)
+do {
+    Start-Sleep -Seconds 2
+    $apiReady = Test-Endpoint $apiUrl
+    $webReady = Test-Endpoint $webUrl
+    $apiExited = $apiProcess -and $apiProcess.HasExited
+} until (($apiReady -and $webReady) -or $apiExited -or (Get-Date) -gt $deadline)
 
 if (-not $apiReady -or -not $webReady) {
     Write-Host "API log: $apiErrorLog"
@@ -59,5 +107,6 @@ if (-not $apiReady -or -not $webReady) {
     throw "Local startup incomplete. API ready: $apiReady; frontend ready: $webReady"
 }
 
+$storage = (Invoke-RestMethod -Uri $apiUrl -TimeoutSec 3).storage
 Write-Host "LombaKuy is ready: $webUrl"
-Write-Host "API health: $apiUrl"
+Write-Host "API health: $apiUrl (storage: $storage)"

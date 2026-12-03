@@ -88,7 +88,10 @@ func TestOAuthProvidersEndToEnd(t *testing.T) {
 			if err != nil || len(reopened.data.OAuthIdentities) != 1 {
 				t.Fatal("identity not persisted", err)
 			}
-			if _, err := w.oauthAccount("other", oauthIdentity{"different", "oauth@example.test", "Other"}); err != errOAuthEmailExists {
+			if err := w.withRepo(context.Background(), true, func(r Repo) error {
+				_, err := oauthAccount(r, "other", oauthIdentity{"different", "oauth@example.test", "Other"})
+				return err
+			}); err != errOAuthEmailExists {
 				t.Fatal("email silently linked")
 			}
 		})

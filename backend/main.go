@@ -75,10 +75,22 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if url := os.Getenv("DATABASE_URL"); url != "" {
+	// LOMBAKUY_STORAGE=local forces the development file store even when backend/.env sets
+	// DATABASE_URL (an empty variable cannot override .env on Windows: it is deleted, not blanked).
+	if os.Getenv("LOMBAKUY_STORAGE") == "local" {
+		log.Printf("LOMBAKUY_STORAGE=local: using the development file store %s, not PostgreSQL", path)
+	} else if url := os.Getenv("DATABASE_URL"); url != "" {
 		if err := workspace.connectPostgres(url); err != nil {
 			log.Fatal(err)
 		}
+	}
+	// `go run . -migrate` applies migrations and the one-time legacy import, then exits.
+	if len(os.Args) > 1 && os.Args[1] == "-migrate" {
+		if workspace.pool == nil {
+			log.Fatal("-migrate needs DATABASE_URL")
+		}
+		log.Printf("Migrations and legacy import complete")
+		return
 	}
 	router := gin.New()
 	router.Use(gin.Recovery()) // Request logs below use route templates and omit OAuth codes.
@@ -108,7 +120,7 @@ func main() {
 	workspace.routes(api)
 	api.GET("/health", func(ctx *gin.Context) {
 		ctx.JSON(200, gin.H{"status": "ok", "aiConfigured": aiConfigured(), "storage": func() string {
-			if workspace.db != nil {
+			if workspace.pool != nil {
 				return "postgresql"
 			}
 			return "local-development"
