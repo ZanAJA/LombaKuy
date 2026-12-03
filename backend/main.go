@@ -75,7 +75,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if url := os.Getenv("DATABASE_URL"); url != "" {
+	// LOMBAKUY_STORAGE=local forces the development file store even when backend/.env sets
+	// DATABASE_URL (an empty variable cannot override .env on Windows: it is deleted, not blanked).
+	if os.Getenv("LOMBAKUY_STORAGE") == "local" {
+		log.Printf("LOMBAKUY_STORAGE=local: using the development file store %s, not PostgreSQL", path)
+	} else if url := os.Getenv("DATABASE_URL"); url != "" {
 		if err := workspace.connectPostgres(url); err != nil {
 			log.Fatal(err)
 		}

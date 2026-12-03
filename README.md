@@ -65,8 +65,10 @@ The bounded timeout prevents the intro from blocking access if WebGL fails.
 The shader component retains its supplied MIT source attribution and loads lazily.
 
 On Windows, run `./start-local.ps1` from the repository root in your own PowerShell
-terminal. It starts the Go API from source with local development storage and Vite on
-ports 8080 and 5173, then checks both endpoints. Logs are written to your temp folder.
+terminal. It starts the Go API from source and Vite on ports 8080 and 5173, then checks
+both endpoints. The API uses PostgreSQL when `DATABASE_URL` in `backend/.env` points at a
+reachable server; otherwise the launcher sets `LOMBAKUY_STORAGE=local` and warns that data
+goes to the development file store instead. Logs are written to your temp folder.
 The in-app browser may not be able to reach servers started inside an automated tool
 session; use this launcher from your desktop terminal and open the URL it prints.
 
