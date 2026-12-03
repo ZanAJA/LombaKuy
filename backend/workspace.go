@@ -139,7 +139,10 @@ func (workspace *Workspace) commit(change func() error) error {
 		var data []byte
 		data, err = json.Marshal(workspace.data)
 		if err == nil && workspace.db != nil {
-			err = workspace.savePostgres(data)
+			previous := workspaceData{}
+			if err = json.Unmarshal(before, &previous); err == nil {
+				err = workspace.savePostgres(previous, workspace.data)
+			}
 		} else if err == nil {
 			err = os.MkdirAll(filepath.Dir(workspace.path), 0700)
 		}
@@ -326,12 +329,15 @@ func cleanTags(tags []string) ([]string, error) {
 		return nil, errors.New("Maximum 20 tags")
 	}
 	result := []string{}
+	seen := map[string]bool{}
 	for _, tag := range tags {
 		tag = strings.TrimSpace(tag)
 		if len(tag) > 60 {
 			return nil, errors.New("Tags must be shorter than 60 characters")
 		}
-		if tag != "" && !contains(result, tag) {
+		// Case variants ("Go", "go") are one skill in the normalized skills table.
+		if key := strings.ToLower(tag); tag != "" && !seen[key] {
+			seen[key] = true
 			result = append(result, tag)
 		}
 	}

@@ -80,6 +80,14 @@ func main() {
 			log.Fatal(err)
 		}
 	}
+	// `go run . -migrate` applies migrations and the one-time legacy import, then exits.
+	if len(os.Args) > 1 && os.Args[1] == "-migrate" {
+		if workspace.db == nil {
+			log.Fatal("-migrate needs DATABASE_URL")
+		}
+		log.Printf("Migrations and legacy import complete: %d accounts, %d teams, %d invitations, %d drafts", len(workspace.data.Accounts), len(workspace.data.Teams), len(workspace.data.Invitations), len(workspace.data.Drafts))
+		return
+	}
 	router := gin.New()
 	router.Use(gin.Recovery()) // Request logs below use route templates and omit OAuth codes.
 	router.Use(func(ctx *gin.Context) {
