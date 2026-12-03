@@ -100,13 +100,18 @@ func publishedCompetition(d CompetitionDraft) Competition {
 	return catalogState(c)
 }
 func (w *Workspace) publicCatalog(c *gin.Context) {
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
+	var published []CompetitionDraft
+	if !w.read(c, func(r Repo) (err error) {
+		published, err = r.AllPublished()
+		return err
+	}) {
+		return
+	}
 	items := []Competition{}
 	for _, base := range competitions {
 		items = append(items, catalogState(base))
 	}
-	for _, d := range w.data.Published {
+	for _, d := range published {
 		items = append(items, publishedCompetition(d))
 	}
 	rank := map[string]int{"open": 0, "upcoming": 1, "unknown": 2, "closed": 3}
@@ -118,17 +123,29 @@ func (w *Workspace) publicCatalog(c *gin.Context) {
 	})
 	c.JSON(200, items)
 }
-func (w *Workspace) lookupCompetition(id string) (Competition, bool) {
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	if d, ok := w.data.Published[id]; ok {
+
+// lookupCompetition finds a published submission or a catalog fixture. On a storage error it
+// answers the request (c.IsAborted() is then true) and reports not found.
+func (w *Workspace) lookupCompetition(c *gin.Context, id string) (Competition, bool) {
+	var d CompetitionDraft
+	var found bool
+	if !w.read(c, func(r Repo) (err error) {
+		d, found, err = r.Published(id)
+		return err
+	}) {
+		return Competition{}, false
+	}
+	if found {
 		return publishedCompetition(d), true
 	}
-	c, ok := getCompetition(id)
-	return catalogState(c), ok
+	item, ok := getCompetition(id)
+	return catalogState(item), ok
 }
 func (w *Workspace) publicCompetition(c *gin.Context) {
-	item, ok := w.lookupCompetition(c.Param("id"))
+	item, ok := w.lookupCompetition(c, c.Param("id"))
+	if c.IsAborted() {
+		return
+	}
 	if !ok {
 		fail(c, 404, "Competition not found")
 		return
@@ -144,38 +161,39 @@ func (w *Workspace) submitDraft(c *gin.Context) {
 		fail(c, 400, "Confirm that the draft text and all source files may be published")
 		return
 	}
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	d, ok := w.data.Drafts[c.Param("id")]
-	if !ok || d.Owner != c.GetString("userID") {
-		fail(c, 404, "Draft not found")
-		return
-	}
-	if input.Version != d.Version {
-		fail(c, 409, "Save and reload the latest draft before submitting")
-		return
-	}
-	if d.SourceURL == "" && d.RegistrationURL == "" {
-		fail(c, 400, "Add an official source URL before submitting")
-		return
-	}
-	d.ReviewStatus = "pending"
-	d.SubmittedVersion = d.Version
-	d.ReviewNote = ""
-	if err := w.commit(func() error { w.data.Drafts[d.ID] = d; return nil }); err != nil {
-		fail(c, 500, "Submission could not be saved")
+	var d CompetitionDraft
+	if !w.write(c, "Submission could not be saved", func(r Repo) error {
+		var ok bool
+		var err error
+		d, ok, err = r.Draft(c.Param("id"), true)
+		if err != nil {
+			return err
+		}
+		if !ok || d.Owner != c.GetString("userID") {
+			return reject(404, "Draft not found")
+		}
+		if input.Version != d.Version {
+			return reject(409, "Save and reload the latest draft before submitting")
+		}
+		if d.SourceURL == "" && d.RegistrationURL == "" {
+			return reject(400, "Add an official source URL before submitting")
+		}
+		d.ReviewStatus = "pending"
+		d.SubmittedVersion = d.Version
+		d.ReviewNote = ""
+		return r.SaveDraft(d)
+	}) {
 		return
 	}
 	c.JSON(200, d)
 }
 func (w *Workspace) listReviews(c *gin.Context) {
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	items := []CompetitionDraft{}
-	for _, d := range w.data.Drafts {
-		if d.ReviewStatus == "pending" {
-			items = append(items, d)
-		}
+	var items []CompetitionDraft
+	if !w.read(c, func(r Repo) (err error) {
+		items, err = r.PendingDrafts()
+		return err
+	}) {
+		return
 	}
 	sort.Slice(items, func(i, j int) bool { return items[i].SavedAt.Before(items[j].SavedAt) })
 	c.JSON(200, items)
@@ -194,46 +212,49 @@ func (w *Workspace) reviewDraft(c *gin.Context) {
 		fail(c, 400, "Explain the correction needed")
 		return
 	}
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	d, ok := w.data.Drafts[c.Param("id")]
-	if !ok {
-		fail(c, 404, "Draft not found")
-		return
-	}
-	if d.ReviewStatus != "pending" || d.Version != input.Version || d.SubmittedVersion != input.Version {
-		fail(c, 409, "Review is stale; refresh the queue")
-		return
-	}
-	d.ReviewNote = input.Note
-	if input.Action == "approve" {
-		d.ReviewStatus = "published"
-	} else {
-		d.ReviewStatus = "changes_requested"
-	}
-	if err := w.commit(func() error {
-		w.data.Drafts[d.ID] = d
-		if input.Action == "approve" {
-			if w.data.Published == nil {
-				w.data.Published = map[string]CompetitionDraft{}
-			}
-			// JSON copy prevents later edits to slices from altering the public snapshot.
-			data, _ := json.Marshal(d)
-			var snapshot CompetitionDraft
-			json.Unmarshal(data, &snapshot)
-			snapshot.History = nil
-			snapshot.Owner = ""
-			w.data.Published[d.ID] = snapshot
+	var d CompetitionDraft
+	if !w.write(c, "Review could not be saved", func(r Repo) error {
+		var ok bool
+		var err error
+		d, ok, err = r.Draft(c.Param("id"), true)
+		if err != nil {
+			return err
 		}
-		return nil
-	}); err != nil {
-		fail(c, 500, "Review could not be saved")
+		if !ok {
+			return reject(404, "Draft not found")
+		}
+		if d.ReviewStatus != "pending" || d.Version != input.Version || d.SubmittedVersion != input.Version {
+			return reject(409, "Review is stale; refresh the queue")
+		}
+		d.ReviewNote = input.Note
+		if input.Action == "approve" {
+			d.ReviewStatus = "published"
+		} else {
+			d.ReviewStatus = "changes_requested"
+		}
+		if err = r.SaveDraft(d); err != nil {
+			return err
+		}
+		if input.Action != "approve" {
+			return nil
+		}
+		// JSON copy prevents later edits to slices from altering the public snapshot.
+		data, _ := json.Marshal(d)
+		var snapshot CompetitionDraft
+		json.Unmarshal(data, &snapshot)
+		snapshot.History = nil
+		snapshot.Owner = ""
+		return r.Publish(snapshot, d.Owner)
+	}) {
 		return
 	}
 	c.JSON(200, d)
 }
 func (w *Workspace) askPublished(c *gin.Context) {
-	item, ok := w.lookupCompetition(c.Param("id"))
+	item, ok := w.lookupCompetition(c, c.Param("id"))
+	if c.IsAborted() {
+		return
+	}
 	if !ok {
 		fail(c, 404, "Competition not found")
 		return
@@ -282,9 +303,14 @@ func (w *Workspace) serveSource(c *gin.Context, d CompetitionDraft, key string) 
 	fail(c, 404, "Source not found")
 }
 func (w *Workspace) readSource(c *gin.Context) {
-	w.mutex.Lock()
-	d, ok := w.data.Drafts[c.Param("id")]
-	w.mutex.Unlock()
+	var d CompetitionDraft
+	var ok bool
+	if !w.read(c, func(r Repo) (err error) {
+		d, ok, err = r.Draft(c.Param("id"), false)
+		return err
+	}) {
+		return
+	}
 	if !ok || (d.Owner != c.GetString("userID") && !(w.isAdmin(c.GetString("userID")) && d.ReviewStatus == "pending")) {
 		fail(c, 404, "Source not found")
 		return
@@ -292,9 +318,14 @@ func (w *Workspace) readSource(c *gin.Context) {
 	w.serveSource(c, d, c.Param("key"))
 }
 func (w *Workspace) publicSource(c *gin.Context) {
-	w.mutex.Lock()
-	d, ok := w.data.Published[c.Param("id")]
-	w.mutex.Unlock()
+	var d CompetitionDraft
+	var ok bool
+	if !w.read(c, func(r Repo) (err error) {
+		d, ok, err = r.Published(c.Param("id"))
+		return err
+	}) {
+		return
+	}
 	if !ok {
 		fail(c, 404, "Source not found")
 		return

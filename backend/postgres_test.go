@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"net/http"
 	"net/url"
 	"os"
-	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,7 +18,8 @@ import (
 )
 
 // postgresSchema creates an isolated schema in the local development database and returns a
-// connection URL scoped to it. Opt-in: RUN_POSTGRES_TEST=1 with DATABASE_URL in backend/.env.
+// connection URL scoped to it plus a direct connection for assertions.
+// Opt-in: RUN_POSTGRES_TEST=1 with DATABASE_URL in backend/.env.
 func postgresSchema(t *testing.T) (string, *pgx.Conn) {
 	t.Helper()
 	if os.Getenv("RUN_POSTGRES_TEST") != "1" {
@@ -51,18 +54,25 @@ func postgresSchema(t *testing.T) (string, *pgx.Conn) {
 	return u.String(), scoped
 }
 
-func reopenPostgres(t *testing.T, w *Workspace, dsn string) *Workspace {
+// postgresWorkspace opens an API store on the schema with the test catalog and its own router,
+// as a separate API instance would.
+func postgresWorkspace(t *testing.T, dsn string) (*Workspace, *gin.Engine) {
 	t.Helper()
-	w.db.Close(context.Background())
-	next, err := openWorkspace(filepath.Join(t.TempDir(), "workspace.json"))
+	workspace, router := setupWorkspace(t)
+	if err := workspace.connectPostgres(dsn); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(workspace.closeStore)
+	return workspace, router
+}
+
+func dump(t *testing.T, db *pgx.Conn) workspaceData {
+	t.Helper()
+	data, err := loadRelational(context.Background(), db)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = next.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { next.db.Close(context.Background()) })
-	return next
+	return data
 }
 
 func requireViolation(t *testing.T, err error, message string) {
@@ -73,49 +83,52 @@ func requireViolation(t *testing.T, err error, message string) {
 }
 
 func TestPostgresPersistence(t *testing.T) {
-	dsn, _ := postgresSchema(t)
-	w, err := openWorkspace(filepath.Join(t.TempDir(), "workspace.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = w.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
-	}
-	if err = w.commit(func() error {
-		w.data.Accounts["fixture"] = Account{Profile: Profile{ID: "fixture", Name: "Persistent fixture", Email: "fixture@example.test", Skills: []string{}, Interests: []string{}, SavedCompetitions: []string{}}}
-		return nil
+	dsn, db := postgresSchema(t)
+	w, _ := postgresWorkspace(t, dsn)
+	ctx := context.Background()
+	if err := w.withRepo(ctx, true, func(r Repo) error {
+		if err := r.SaveAccount(Account{Profile: Profile{ID: "fixture", Name: "Persistent fixture", Email: "fixture@example.test"}}); err != nil {
+			return err
+		}
+		return r.SaveSession("hashed-fixture", session{"fixture", time.Now().Add(time.Hour)}, "")
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err = w.persistSession("hashed-fixture", session{"fixture", time.Now().Add(time.Hour)}, ""); err != nil {
-		t.Fatal(err)
+	w.closeStore()
+	next, _ := postgresWorkspace(t, dsn)
+	var user string
+	var found bool
+	if err := next.withRepo(ctx, false, func(r Repo) (err error) {
+		user, found, err = r.Session("hashed-fixture")
+		return err
+	}); err != nil || !found || user != "fixture" {
+		t.Fatal("session lost after restart", err)
 	}
-	next := reopenPostgres(t, w, dsn)
-	if next.data.Accounts["fixture"].Profile.Name != "Persistent fixture" || next.sessions["hashed-fixture"].UserID != "fixture" {
-		t.Fatal("data/session lost after restart")
+	if dump(t, db).Accounts["fixture"].Profile.Name != "Persistent fixture" {
+		t.Fatal("account lost after restart")
 	}
-	if err = next.deleteSession("hashed-fixture"); err != nil {
+	if err := next.withRepo(ctx, true, func(r Repo) error { return r.DeleteSession("hashed-fixture") }); err != nil {
 		t.Fatal(err)
 	}
 	var count int
-	if err = next.db.QueryRow(context.Background(), "SELECT count(*) FROM sessions").Scan(&count); err != nil || count != 0 {
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM sessions").Scan(&count); err != nil || count != 0 {
 		t.Fatal("logout not persisted", err)
 	}
 }
 
-// The full HTTP team workflow persists into normalized rows and survives a restart.
+// The full HTTP team workflow persists into normalized rows and is read back per request.
 func TestPostgresRelationalTeamWorkflow(t *testing.T) {
 	dsn, db := postgresSchema(t)
-	workspace, router := setupWorkspace(t)
-	if err := workspace.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
-	}
+	_, router := postgresWorkspace(t, dsn)
 	owner, _ := registerClient(t, router, "Owner", "Campus A", false)
 	recipient, recipientProfile := registerClient(t, router, "Recipient", "campus a", true)
 	_, outsider := registerClient(t, router, "Outsider", "Campus B", true)
 	requireStatus(t, owner.request("POST", "/api/bookmarks/same", gin.H{"saved": true}), 200)
 	team := createTestTeam(t, owner, "same")
 	invitation := sendTestInvite(t, owner, team, recipientProfile)
+	// A repeated invite returns the existing pending invitation.
+	requireStatus(t, owner.request("POST", "/api/teams/"+team.ID+"/invitations", gin.H{"recipientId": recipientProfile.ID}), 200)
+	requireStatus(t, recipient.request("POST", "/api/invitations/"+invitation.ID+"/respond", gin.H{"status": "accepted"}), 200)
 	requireStatus(t, recipient.request("POST", "/api/invitations/"+invitation.ID+"/respond", gin.H{"status": "accepted"}), 200)
 	requireStatus(t, owner.request("POST", "/api/teams/"+team.ID+"/manage", gin.H{"action": "rename", "name": "Renamed group"}), 200)
 
@@ -133,53 +146,71 @@ func TestPostgresRelationalTeamWorkflow(t *testing.T) {
 		t.Fatalf("invitation row %s %s %v %v", status, inviter, responded, err)
 	}
 
-	next := reopenPostgres(t, workspace, dsn)
-	reloaded := next.data.Teams[team.ID]
-	if reloaded.Name != "Renamed group" || len(reloaded.Members) != 2 || reloaded.Members[0] != team.OwnerID || reloaded.OwnerID != team.OwnerID {
-		t.Fatalf("team not restored: %+v", reloaded)
+	// The roster API reads straight from the tables.
+	response := recipient.request("GET", "/api/workspace", nil)
+	requireStatus(t, response, 200)
+	var view struct {
+		Teams []struct {
+			Name    string    `json:"name"`
+			Members []Profile `json:"members"`
+		} `json:"teams"`
+		Invitations []struct {
+			Status   string `json:"status"`
+			FromUser string `json:"fromUser"`
+		} `json:"invitations"`
 	}
-	if next.data.Invitations[invitation.ID].Status != "accepted" {
-		t.Fatal("invitation status not restored")
+	_ = json.Unmarshal(response.Body.Bytes(), &view)
+	if len(view.Teams) != 1 || view.Teams[0].Name != "Renamed group" || len(view.Teams[0].Members) != 2 || len(view.Invitations) != 1 || view.Invitations[0].FromUser != "Owner" {
+		t.Fatalf("workspace view: %s", response.Body.String())
 	}
-	ownerAccount := next.data.Accounts[team.OwnerID].Profile
+	loaded := dump(t, db)
+	ownerAccount := loaded.Accounts[team.OwnerID].Profile
 	if !contains(ownerAccount.SavedCompetitions, "same") || len(ownerAccount.Skills) != 2 || ownerAccount.University != "Campus A" {
-		t.Fatalf("profile not restored: %+v", ownerAccount)
+		t.Fatalf("profile not stored: %+v", ownerAccount)
 	}
-	if next.data.Accounts[recipientProfile.ID].Profile.University != "campus a" {
+	if loaded.Accounts[recipientProfile.ID].Profile.University != "campus a" {
 		t.Fatal("the user's own university spelling must be kept")
 	}
+	// Changing university while in a same-university team is refused by Go and the database.
+	recipientProfile.University = "Campus B"
+	requireStatus(t, recipient.request("PATCH", "/api/profile/me", recipientProfile), 409)
 
 	// Database constraints hold even if Go checks were bypassed.
-	_, err := next.db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'same', $2, 9)", team.ID, outsider.ID)
+	_, err := db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'same', $2, 9)", team.ID, outsider.ID)
 	requireViolation(t, err, "same university")
-	_, err = next.db.Exec(ctx, "UPDATE profiles SET university_id = (SELECT id FROM universities WHERE normalized_name='campus b') WHERE user_id=$1", recipientProfile.ID)
+	_, err = db.Exec(ctx, "UPDATE profiles SET university_id = (SELECT id FROM universities WHERE normalized_name='campus b') WHERE user_id=$1", recipientProfile.ID)
 	requireViolation(t, err, "University cannot change")
-	_, err = next.db.Exec(ctx, "INSERT INTO team_invitations (id, team_id, inviter_id, invitee_id, status, created_at) VALUES ('p1', $1, $2, $3, 'pending', now()), ('p2', $1, $2, $3, 'pending', now())", team.ID, team.OwnerID, outsider.ID)
+	_, err = db.Exec(ctx, "INSERT INTO team_invitations (id, team_id, inviter_id, invitee_id, status, created_at) VALUES ('p1', $1, $2, $3, 'pending', now()), ('p2', $1, $2, $3, 'pending', now())", team.ID, team.OwnerID, outsider.ID)
 	requireViolation(t, err, "team_invitations_one_pending")
-	_, err = next.db.Exec(ctx, "UPDATE teams SET competition_id='unknown' WHERE id=$1", team.ID)
+	_, err = db.Exec(ctx, "UPDATE teams SET competition_id='unknown' WHERE id=$1", team.ID)
 	if err == nil {
 		t.Fatal("team must stay bound to its members' competition")
+	}
+
+	// Leaving as the sole remaining member deletes the team and its invitations.
+	requireStatus(t, owner.request("POST", "/api/teams/"+team.ID+"/manage", gin.H{"action": "remove", "memberId": recipientProfile.ID}), 200)
+	requireStatus(t, owner.request("POST", "/api/teams/"+team.ID+"/manage", gin.H{"action": "leave"}), 200)
+	var teams, invitations int
+	if err = db.QueryRow(ctx, "SELECT (SELECT count(*) FROM teams), (SELECT count(*) FROM team_invitations)").Scan(&teams, &invitations); err != nil || teams != 0 || invitations != 0 {
+		t.Fatalf("team cleanup: %d teams %d invitations %v", teams, invitations, err)
 	}
 }
 
 func TestPostgresTriggersBlockCapacityAndUnknownPolicy(t *testing.T) {
-	dsn, _ := postgresSchema(t)
-	workspace, router := setupWorkspace(t)
-	if err := workspace.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
-	}
+	dsn, db := postgresSchema(t)
+	_, router := postgresWorkspace(t, dsn)
 	owner, _ := registerClient(t, router, "CapOwner", "Campus A", false)
 	_, second := registerClient(t, router, "Second", "Campus B", true)
 	_, third := registerClient(t, router, "Third", "Campus C", true)
 	team := createTestTeam(t, owner, "cross") // capacity 2
 	ctx := context.Background()
-	if _, err := workspace.db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'cross', $2, 1)", team.ID, second.ID); err != nil {
+	if _, err := db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'cross', $2, 1)", team.ID, second.ID); err != nil {
 		t.Fatal(err)
 	}
-	_, err := workspace.db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'cross', $2, 2)", team.ID, third.ID)
+	_, err := db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ($1, 'cross', $2, 2)", team.ID, third.ID)
 	requireViolation(t, err, "Team is full")
 
-	tx, err := workspace.db.Begin(ctx)
+	tx, err := db.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,49 +244,45 @@ func TestPostgresLegacyBlobImport(t *testing.T) {
 	if _, err := db.Exec(ctx, "INSERT INTO workspace_state(id, data) VALUES (1, $1)", blob); err != nil {
 		t.Fatal(err)
 	}
-	setupWorkspace(t) // installs the test catalog (cross/same/unknown)
-	w, err := openWorkspace(filepath.Join(t.TempDir(), "workspace.json"))
-	if err != nil {
-		t.Fatal(err)
+	w, _ := postgresWorkspace(t, dsn)
+	if len(w.data.Accounts) != 0 {
+		t.Fatal("PostgreSQL mode must not keep an in-memory copy")
 	}
-	if err = w.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
+	loaded := dump(t, db)
+	if len(loaded.Accounts) != 2 || len(loaded.Teams["t1"].Members) != 2 || loaded.Invitations["i1"].Status != "accepted" || loaded.OAuthIdentities["google:sub-1"] != "u2" {
+		t.Fatalf("legacy data not imported: %+v", loaded)
 	}
-	if len(w.data.Accounts) != 2 || len(w.data.Teams["t1"].Members) != 2 || w.data.Invitations["i1"].Status != "accepted" || w.data.OAuthIdentities["google:sub-1"] != "u2" {
-		t.Fatalf("legacy data not imported: %+v", w.data)
-	}
-	if skills := w.data.Accounts["u1"].Profile.Skills; len(skills) != 2 || skills[0] != "Go" || skills[1] != "SQL" {
+	if skills := loaded.Accounts["u1"].Profile.Skills; len(skills) != 2 || skills[0] != "Go" || skills[1] != "SQL" {
 		t.Fatalf("skills %v", skills)
 	}
-	if saved := w.data.Accounts["u1"].Profile.SavedCompetitions; len(saved) != 1 || saved[0] != "cross" {
+	if saved := loaded.Accounts["u1"].Profile.SavedCompetitions; len(saved) != 1 || saved[0] != "cross" {
 		t.Fatalf("bookmarks %v", saved)
 	}
-	if w.data.Drafts["d1"].ReviewStatus != "draft" || w.data.Drafts["d1"].Title != "Old draft" {
-		t.Fatalf("draft %+v", w.data.Drafts["d1"])
+	if loaded.Drafts["d1"].ReviewStatus != "draft" || loaded.Drafts["d1"].Title != "Old draft" {
+		t.Fatalf("draft %+v", loaded.Drafts["d1"])
 	}
 	var flagged bool
 	var origin, state string
 	var importedAt *time.Time
-	if err = db.QueryRow(ctx, "SELECT needs_revalidation FROM teams WHERE id='t1'").Scan(&flagged); err != nil || !flagged {
+	if err := db.QueryRow(ctx, "SELECT needs_revalidation FROM teams WHERE id='t1'").Scan(&flagged); err != nil || !flagged {
 		t.Fatal("team on unverified rules must be kept and flagged for revalidation", err)
 	}
-	if err = db.QueryRow(ctx, "SELECT origin, status FROM competitions WHERE id='removed-competition'").Scan(&origin, &state); err != nil || origin != "legacy" || state != "archived" {
+	if err := db.QueryRow(ctx, "SELECT origin, status FROM competitions WHERE id='removed-competition'").Scan(&origin, &state); err != nil || origin != "legacy" || state != "archived" {
 		t.Fatal("missing competition placeholder", origin, state, err)
 	}
-	if err = db.QueryRow(ctx, "SELECT imported_at FROM workspace_state WHERE id=1").Scan(&importedAt); err != nil || importedAt == nil {
+	if err := db.QueryRow(ctx, "SELECT imported_at FROM workspace_state WHERE id=1").Scan(&importedAt); err != nil || importedAt == nil {
 		t.Fatal("legacy blob must be stamped as imported", err)
 	}
 	// Normal writes after import still enforce the rules: nobody new may join the legacy team.
-	_, err = w.db.Exec(ctx, "INSERT INTO users (id, email) VALUES ('u3', 'u3@example.test')")
-	if err != nil {
+	if _, err := db.Exec(ctx, "INSERT INTO users (id, email) VALUES ('u3', 'u3@example.test')"); err != nil {
 		t.Fatal(err)
 	}
-	_, err = w.db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ('t1', 'removed-competition', 'u3', 2)")
+	_, err := db.Exec(ctx, "INSERT INTO team_members (team_id, competition_id, user_id, position) VALUES ('t1', 'removed-competition', 'u3', 2)")
 	requireViolation(t, err, "University rules are unconfirmed")
 
-	next := reopenPostgres(t, w, dsn)
+	postgresWorkspace(t, dsn) // a second start must not import again
 	var users int
-	if err = next.db.QueryRow(ctx, "SELECT count(*) FROM users").Scan(&users); err != nil || users != 3 {
+	if err = db.QueryRow(ctx, "SELECT count(*) FROM users").Scan(&users); err != nil || users != 3 {
 		t.Fatalf("import must run once: %d users %v", users, err)
 	}
 }
@@ -263,14 +290,7 @@ func TestPostgresLegacyBlobImport(t *testing.T) {
 // Drafts, revision history, sources and published snapshots round-trip through the tables unchanged.
 func TestPostgresDraftAndPublicationRoundTrip(t *testing.T) {
 	dsn, _ := postgresSchema(t)
-	setupWorkspace(t)
-	w, err := openWorkspace(filepath.Join(t.TempDir(), "workspace.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = w.connectPostgres(dsn); err != nil {
-		t.Fatal(err)
-	}
+	w, _ := postgresWorkspace(t, dsn)
 	two, four := 2, 4
 	key := strings.Repeat("ab", 24)
 	saved := time.Date(2026, 11, 1, 8, 30, 0, 0, time.UTC)
@@ -283,23 +303,144 @@ func TestPostgresDraftAndPublicationRoundTrip(t *testing.T) {
 	}
 	snapshot := draft
 	snapshot.History, snapshot.Owner = nil, ""
-	if err = w.commit(func() error {
-		w.data.Accounts["author"] = Account{Profile: Profile{ID: "author", Name: "Author", Email: "author@example.test", Skills: []string{}, Interests: []string{}, SavedCompetitions: []string{"d1"}}}
-		w.data.Drafts["d1"] = draft
-		w.data.Published["d1"] = snapshot
-		return nil
+	ctx := context.Background()
+	if err := w.withRepo(ctx, true, func(r Repo) error {
+		if err := r.SaveAccount(Account{Profile: Profile{ID: "author", Name: "Author", Email: "author@example.test"}}); err != nil {
+			return err
+		}
+		if err := r.SaveDraft(draft); err != nil {
+			return err
+		}
+		if err := r.Publish(snapshot, draft.Owner); err != nil {
+			return err
+		}
+		account, _, err := r.Account("author", true)
+		account.Profile.SavedCompetitions = []string{"d1"}
+		if err == nil {
+			err = r.SaveAccount(account)
+		}
+		return err
 	}); err != nil {
 		t.Fatal(err)
 	}
-	next := reopenPostgres(t, w, dsn)
-	if changed(next.data.Drafts["d1"], draft) || changed(next.data.Published["d1"], snapshot) {
-		got, _ := json.Marshal(next.data.Drafts["d1"])
+	other, router := postgresWorkspace(t, dsn)
+	var gotDraft, gotPublished CompetitionDraft
+	var account Account
+	if err := other.withRepo(ctx, false, func(r Repo) (err error) {
+		if gotDraft, _, err = r.Draft("d1", false); err != nil {
+			return err
+		}
+		if gotPublished, _, err = r.Published("d1"); err != nil {
+			return err
+		}
+		account, _, err = r.Account("author", false)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if changed(gotDraft, draft) || changed(gotPublished, snapshot) {
+		got, _ := json.Marshal(gotDraft)
 		t.Fatalf("draft changed on reload: %s", got)
 	}
-	if !contains(next.data.Accounts["author"].Profile.SavedCompetitions, "d1") {
+	if !contains(account.Profile.SavedCompetitions, "d1") {
 		t.Fatal("bookmark to a published submission lost")
 	}
-	if item, ok := next.lookupCompetition("d1"); !ok || item.UniversityPolicy != "unknown" || item.PosterImage == "" {
-		t.Fatalf("published competition not served: %+v", item)
+	client := &testClient{router: router}
+	response := client.request("GET", "/api/competitions/d1", nil)
+	requireStatus(t, response, 200)
+	var item Competition
+	_ = json.Unmarshal(response.Body.Bytes(), &item)
+	if item.UniversityPolicy != "unknown" || item.PosterImage == "" {
+		t.Fatalf("published competition not served: %s", response.Body.String())
 	}
+}
+
+// Two API instances on one database: sessions are shared, and concurrent writes through
+// different instances cannot overfill a team, duplicate an invitation or an email.
+func TestPostgresTwoInstancesShareDatabase(t *testing.T) {
+	dsn, db := postgresSchema(t)
+	_, first := postgresWorkspace(t, dsn)
+	_, second := postgresWorkspace(t, dsn)
+	routers := []*gin.Engine{first, second}
+	ctx := context.Background()
+
+	// A session created on one instance is valid on the other.
+	owner, _ := registerClient(t, first, "Owner", "Campus A", false)
+	elsewhere := &testClient{router: second, cookie: owner.cookie}
+	requireStatus(t, elsewhere.request("GET", "/api/auth/me", nil), 200)
+
+	// Concurrent registration of one email through both instances: exactly one succeeds.
+	var wait sync.WaitGroup
+	codes := make([]int, 8)
+	for i := range codes {
+		wait.Add(1)
+		go func(i int) {
+			defer wait.Done()
+			client := &testClient{router: routers[i%2]}
+			codes[i] = client.request("POST", "/api/auth/register", gin.H{"name": "Racer", "email": "racer@example.test", "password": "test-only-long-password"}).Code
+		}(i)
+	}
+	wait.Wait()
+	if created := count(codes, 201); created != 1 || count(codes, 409) != len(codes)-1 {
+		t.Fatalf("duplicate registration codes %v", codes)
+	}
+
+	// Six candidates, a team with one free seat ("cross" holds 2), everyone invited.
+	team := createTestTeam(t, owner, "cross")
+	candidates := []*testClient{}
+	invitations := []Invitation{}
+	for i := 0; i < 6; i++ {
+		client, profile := registerClient(t, routers[i%2], fmt.Sprintf("Candidate%d", i), fmt.Sprintf("Campus %d", i), true)
+		candidates = append(candidates, client)
+		invitations = append(invitations, sendTestInvite(t, owner, team, profile))
+	}
+	// All accept at once, alternating instances: exactly one joins.
+	codes = make([]int, len(candidates))
+	for i := range candidates {
+		wait.Add(1)
+		go func(i int) {
+			defer wait.Done()
+			client := &testClient{router: routers[(i+1)%2], cookie: candidates[i].cookie}
+			codes[i] = client.request("POST", "/api/invitations/"+invitations[i].ID+"/respond", gin.H{"status": "accepted"}).Code
+		}(i)
+	}
+	wait.Wait()
+	var members int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM team_members WHERE team_id=$1", team.ID).Scan(&members); err != nil || members != 2 || count(codes, 200) != 1 || count(codes, 409) != len(codes)-1 {
+		t.Fatalf("capacity race: %d members, codes %v, %v", members, codes, err)
+	}
+
+	// Concurrent duplicate invitations from both instances leave one pending invitation.
+	_, late := registerClient(t, second, "Late", "Campus Z", true)
+	ownerClient, _ := registerClient(t, second, "Owner3", "Campus Z", false)
+	team3 := createTestTeam(t, ownerClient, "same")
+	codes = make([]int, 8)
+	for i := range codes {
+		wait.Add(1)
+		go func(i int) {
+			defer wait.Done()
+			client := &testClient{router: routers[i%2], cookie: ownerClient.cookie}
+			codes[i] = client.request("POST", "/api/teams/"+team3.ID+"/invitations", gin.H{"recipientId": late.ID}).Code
+		}(i)
+	}
+	wait.Wait()
+	var pending int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM team_invitations WHERE team_id=$1 AND status='pending'", team3.ID).Scan(&pending); err != nil || pending != 1 {
+		t.Fatalf("duplicate invitations: %d pending, codes %v, %v", pending, codes, err)
+	}
+	for _, code := range codes {
+		if code != http.StatusCreated && code != http.StatusOK && code != http.StatusConflict {
+			t.Fatalf("unexpected invitation status codes %v", codes)
+		}
+	}
+}
+
+func count(values []int, want int) int {
+	total := 0
+	for _, value := range values {
+		if value == want {
+			total++
+		}
+	}
+	return total
 }

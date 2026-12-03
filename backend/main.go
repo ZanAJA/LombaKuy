@@ -86,10 +86,10 @@ func main() {
 	}
 	// `go run . -migrate` applies migrations and the one-time legacy import, then exits.
 	if len(os.Args) > 1 && os.Args[1] == "-migrate" {
-		if workspace.db == nil {
+		if workspace.pool == nil {
 			log.Fatal("-migrate needs DATABASE_URL")
 		}
-		log.Printf("Migrations and legacy import complete: %d accounts, %d teams, %d invitations, %d drafts", len(workspace.data.Accounts), len(workspace.data.Teams), len(workspace.data.Invitations), len(workspace.data.Drafts))
+		log.Printf("Migrations and legacy import complete")
 		return
 	}
 	router := gin.New()
@@ -120,7 +120,7 @@ func main() {
 	workspace.routes(api)
 	api.GET("/health", func(ctx *gin.Context) {
 		ctx.JSON(200, gin.H{"status": "ok", "aiConfigured": aiConfigured(), "storage": func() string {
-			if workspace.db != nil {
+			if workspace.pool != nil {
 				return "postgresql"
 			}
 			return "local-development"

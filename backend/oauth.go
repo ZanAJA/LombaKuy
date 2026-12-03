@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"net/mail"
 	"net/url"
@@ -140,20 +141,25 @@ func (w *Workspace) oauthCallback(c *gin.Context) {
 		w.oauthError(c, "verified_email_required")
 		return
 	}
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	id, err := w.oauthAccount(name, identity)
+	var sessionToken string
+	err = w.withRepo(c.Request.Context(), true, func(r Repo) error {
+		id, err := oauthAccount(r, name, identity)
+		if err != nil {
+			return err
+		}
+		sessionToken, err = newSession(r, c, id)
+		return err
+	})
 	if err != nil {
 		if errors.Is(err, errOAuthEmailExists) {
 			w.oauthError(c, "email_exists")
 		} else {
+			log.Printf("OAuth sign-in failed: %v", err)
 			w.oauthError(c, "failed")
 		}
 		return
 	}
-	if !w.setSession(c, id) {
-		return
-	}
+	w.setCookie(c, sessionToken, 86400)
 	c.Header("Referrer-Policy", "no-referrer")
 	c.Redirect(http.StatusSeeOther, w.oauthOrigin+"/#/dashboard")
 }
@@ -240,26 +246,26 @@ func (w *Workspace) providerIdentity(ctx context.Context, name string, provider 
 
 var errOAuthEmailExists = errors.New("email already belongs to another account")
 
-// Called with the workspace lock. Never link accounts solely by email.
-func (w *Workspace) oauthAccount(provider string, identity oauthIdentity) (string, error) {
+// Runs inside the caller's transaction. Never link accounts solely by email.
+func oauthAccount(r Repo, provider string, identity oauthIdentity) (string, error) {
 	key := provider + ":" + identity.Subject
-	if id, ok := w.data.OAuthIdentities[key]; ok {
-		if _, exists := w.data.Accounts[id]; exists {
-			return id, nil
+	if id, ok, err := r.OAuthUser(key); err != nil {
+		return "", err
+	} else if ok {
+		if _, exists, err := r.Account(id, false); err != nil || !exists {
+			return "", errors.Join(errors.New("missing account"), err)
 		}
-		return "", errors.New("missing account")
+		return id, nil
 	}
-	for _, account := range w.data.Accounts {
-		if strings.EqualFold(account.Profile.Email, identity.Email) {
-			return "", errOAuthEmailExists
-		}
+	if _, exists, err := r.AccountByEmail(identity.Email); err != nil {
+		return "", err
+	} else if exists {
+		return "", errOAuthEmailExists
 	}
 	id := newID()
 	profile := Profile{ID: id, Name: identity.Name, Email: identity.Email, Avatar: strings.ToUpper(string([]rune(identity.Name)[0])), Skills: []string{}, Interests: []string{}, SavedCompetitions: []string{}}
-	err := w.commit(func() error {
-		w.data.Accounts[id] = Account{Profile: profile}
-		w.data.OAuthIdentities[key] = id
-		return nil
-	})
-	return id, err
+	if err := r.SaveAccount(Account{Profile: profile}); err != nil {
+		return "", err
+	}
+	return id, r.LinkOAuth(key, id)
 }

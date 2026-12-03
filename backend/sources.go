@@ -43,21 +43,11 @@ func (w *Workspace) uploadSources(c *gin.Context) {
 		bodies = append(bodies, b)
 		sources = append(sources, DraftSource{Key: newID(), Media: media})
 	}
-	w.mutex.Lock()
-	defer w.mutex.Unlock()
-	d, ok := w.data.Drafts[c.Param("id")]
-	if !ok || d.Owner != c.GetString("userID") {
-		fail(c, 404, "Draft not found")
-		return
-	}
-	if d.Version != version {
-		fail(c, 409, "Draft changed; reload before uploading")
-		return
-	}
 	if err := os.MkdirAll(filepath.Dir(w.posterPath("unused")), 0700); err != nil {
 		fail(c, 500, "Could not prepare source storage")
 		return
 	}
+	// Files are written before the transaction and removed again if it does not commit.
 	written := []string{}
 	success := false
 	defer func() {
@@ -79,18 +69,31 @@ func (w *Workspace) uploadSources(c *gin.Context) {
 	if cover < 0 || cover >= len(sources) {
 		cover = 0
 	}
-	d.Sources = sources
-	d.PosterKey = sources[cover].Key
-	d.PosterMedia = sources[cover].Media
-	d.ReviewStatus = "draft"
-	d.Version++
-	d.SavedAt = time.Now().UTC()
-	d.Evidence = cleanEvidence(d.Evidence, d.Caption, len(sources))
-	if err := w.commit(func() error { w.data.Drafts[d.ID] = d; return nil }); err != nil {
-		fail(c, 500, "Could not save source references")
+	var d CompetitionDraft
+	if !w.write(c, "Could not save source references", func(r Repo) error {
+		var ok bool
+		var err error
+		d, ok, err = r.Draft(c.Param("id"), true)
+		if err != nil {
+			return err
+		}
+		if !ok || d.Owner != c.GetString("userID") {
+			return reject(404, "Draft not found")
+		}
+		if d.Version != version {
+			return reject(409, "Draft changed; reload before uploading")
+		}
+		d.Sources = sources
+		d.PosterKey = sources[cover].Key
+		d.PosterMedia = sources[cover].Media
+		d.ReviewStatus = "draft"
+		d.Version++
+		d.SavedAt = time.Now().UTC()
+		d.Evidence = cleanEvidence(d.Evidence, d.Caption, len(sources))
+		return r.SaveDraft(d)
+	}) {
 		return
-	}
-	// Retain old files: published snapshots may still reference them.
+	} // Retain old files: published snapshots may still reference them.
 	success = true
 	c.JSON(200, d)
 }

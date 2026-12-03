@@ -18,26 +18,22 @@ import (
 var migrationFiles embed.FS
 
 // Storage model: PostgreSQL tables (migrations/003_relational.sql) are the source of truth.
-// The API still keeps an in-memory copy guarded by the workspace mutex and a session-scoped
-// advisory lock, so only one API process may write at a time. Every commit writes the changed
-// rows in one transaction; database constraints and triggers re-check team capacity,
-// university rules and duplicate pending invitations behind the Go checks.
+// Storage model: PostgreSQL tables (migrations/003_relational.sql) are the source of truth and
+// every request reads and writes them in its own transaction (see Repo/pgRepo); the API keeps
+// no in-memory copy, so several API instances may share one database. A blocking advisory lock
+// is held only while migrations, the fixture sync and the one-time legacy import run at startup.
 func (w *Workspace) connectPostgres(url string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	db, err := pgx.Connect(ctx, url)
 	if err != nil {
 		return errors.New("PostgreSQL connection failed")
 	}
-	success := false
-	defer func() {
-		if !success {
-			db.Close(context.Background())
-		}
-	}()
-	var locked bool
-	if err = db.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtextextended(current_schema(),72841832))").Scan(&locked); err != nil || !locked {
-		return errors.New("PostgreSQL workspace already has an active API writer")
+	defer db.Close(context.Background())
+	// Session-level lock: released when this setup connection closes, so instances starting
+	// together run migrations one after another instead of racing.
+	if _, err = db.Exec(ctx, "SELECT pg_advisory_lock(hashtextextended(current_schema(),72841832))"); err != nil {
+		return err
 	}
 	if err = runMigrations(ctx, db); err != nil {
 		return err
@@ -48,34 +44,18 @@ func (w *Workspace) connectPostgres(url string) error {
 	if err = importLegacyWorkspace(ctx, db, w.data); err != nil {
 		return fmt.Errorf("legacy workspace import: %w", err)
 	}
-	loaded, err := loadRelational(ctx, db)
-	if err != nil {
-		return fmt.Errorf("load workspace: %w", err)
-	}
-	w.data = loaded
-	rows, err := db.Query(ctx, "SELECT token_hash,user_id,expires_at FROM sessions WHERE expires_at > now()")
-	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var key string
-		var s session
-		if err = rows.Scan(&key, &s.UserID, &s.Expires); err != nil {
-			rows.Close()
-			return err
-		}
-		if _, ok := w.data.Accounts[s.UserID]; ok {
-			w.sessions[key] = s
-		}
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return err
-	}
-	w.db = db
-	success = true
+	w.pool = newConnPool(url, 10)
+	// The file-store copy only seeded an empty database; drop it so nothing reads stale data.
+	w.data = workspaceData{}
+	normalizeWorkspace(&w.data)
 	return nil
+}
+
+// closeStore releases database connections (tests and shutdown).
+func (w *Workspace) closeStore() {
+	if w.pool != nil {
+		w.pool.close()
+	}
 }
 
 // runMigrations applies embedded migrations in file-name order, each once, each in a transaction.
@@ -268,23 +248,6 @@ func normalizeWorkspace(data *workspaceData) {
 	if data.OAuthIdentities == nil {
 		data.OAuthIdentities = map[string]string{}
 	}
-}
-
-// savePostgres writes only rows that changed between two in-memory states, in one transaction.
-func (w *Workspace) savePostgres(before, after workspaceData) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	tx, err := w.db.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-	normalizeWorkspace(&before)
-	normalizeWorkspace(&after)
-	if err = syncWorkspace(ctx, tx, before, after); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
 }
 
 func changed(before, after any) bool {
@@ -759,33 +722,4 @@ FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.status = 'active'`)
 	}
 	rows.Close()
 	return data, rows.Err()
-}
-
-func (w *Workspace) persistSession(key string, s session, old string) error {
-	if w.db == nil {
-		return nil
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	tx, err := w.db.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, "DELETE FROM sessions WHERE token_hash=$1 OR expires_at <= now()", old); err != nil {
-		return err
-	}
-	if _, err = tx.Exec(ctx, "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)", key, s.UserID, s.Expires); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
-}
-func (w *Workspace) deleteSession(key string) error {
-	if w.db == nil {
-		return nil
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	_, err := w.db.Exec(ctx, "DELETE FROM sessions WHERE token_hash=$1", key)
-	return err
 }
