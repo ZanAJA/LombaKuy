@@ -92,6 +92,7 @@ func main() {
 		log.Printf("Migrations and legacy import complete")
 		return
 	}
+	workspace.seedDevAccount()
 	router := gin.New()
 	router.Use(gin.Recovery()) // Request logs below use route templates and omit OAuth codes.
 	router.Use(func(ctx *gin.Context) {

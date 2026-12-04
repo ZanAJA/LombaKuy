@@ -18,22 +18,22 @@ type FooterSection = { title: string; links: FooterLink[] };
 const sections: FooterSection[] = [
   { title: "Temukan", links: [{ name: "Jelajahi lomba", href: "#/explore" }, { name: "Cari tim", href: "#/teams" }] },
   { title: "Akun", links: [{ name: "Dashboard", href: "#/dashboard" }, { name: "Draf lomba", href: "#/drafts" }] },
-  { title: "LombaKuy", links: [{ name: "Beranda", href: "#/home" }, { name: "Cara kerja", href: "#how-it-works" }] },
+  { title: "Kompekan", links: [{ name: "Beranda", href: "#/home" }, { name: "Cara kerja", href: "#how-it-works" }] },
 ];
 
 export function Footer7({ onShowHowItWorks }: { onShowHowItWorks: () => void }) {
-  return <footer className="footer-seven" aria-label="Footer LombaKuy">
+  return <footer className="footer-seven" aria-label="Footer Kompekan">
     <div className="footer-seven-main">
       <div className="footer-seven-brand">
-        <a className="footer-seven-logo" href="#/home" aria-label="LombaKuy, beranda">
-          <img src="/lombakuy-megaphone.svg" alt="" width="42" height="42"/>
-          <span>LombaKuy</span>
+        <a className="footer-seven-logo" href="#/home" aria-label="Kompekan, beranda">
+          <img className="brand-logo brand-logo-light" src="/kompekan-wordmark.svg" alt="" aria-hidden="true"/>
+          <img className="brand-logo brand-logo-dark" src="/kompekan-wordmark-dark.svg" alt="" aria-hidden="true"/>
         </a>
         <p>Temukan lombamu. Pahami aturannya. Bangun tim terbaikmu.</p>
-        {socialLinks.length > 0 && <nav className="footer-seven-socials" aria-label="Media sosial LombaKuy">
+        {socialLinks.length > 0 && <nav className="footer-seven-socials" aria-label="Media sosial Kompekan">
           {socialLinks.map(({ platform, href }) => {
             const { label, Icon } = socialPlatforms[platform];
-            return <a key={platform} href={href} target="_blank" rel="noopener noreferrer" aria-label={`LombaKuy di ${label} (tab baru)`} title={label}><Icon size={21} strokeWidth={1.8} aria-hidden="true"/></a>;
+            return <a key={platform} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Kompekan di ${label} (tab baru)`} title={label}><Icon size={21} strokeWidth={1.8} aria-hidden="true"/></a>;
           })}
         </nav>}
       </div>
@@ -45,7 +45,7 @@ export function Footer7({ onShowHowItWorks }: { onShowHowItWorks: () => void }) 
       </nav>
     </div>
     <div className="footer-seven-bottom">
-      <small>© {new Date().getFullYear()} LombaKuy</small>
+      <small>© {new Date().getFullYear()} Kompekan</small>
       <span>Peluang berikutnya dimulai dari kamu.</span>
     </div>
   </footer>;

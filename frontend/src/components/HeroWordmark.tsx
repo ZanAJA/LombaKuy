@@ -12,6 +12,6 @@ export function HeroWordmark() {
         <feComposite in="rough" in2="scratches" operator="out"/>
       </filter>
     </defs>
-    <text x="26" y="190" textLength="1148" lengthAdjust="spacingAndGlyphs" fontFamily="Patrick Hand" fontSize="222" fontWeight="400" fill="currentColor" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" filter={`url(#${ink})`}>LOMBAKUY.</text>
+    <text x="26" y="190" textLength="1148" lengthAdjust="spacingAndGlyphs" fontFamily="Outfit, system-ui, sans-serif" fontSize="222" fontWeight="800" fill="currentColor" stroke="currentColor" strokeWidth="7" strokeLinejoin="round" filter={`url(#${ink})`}>KOMPEKAN.</text>
   </svg>;
 }

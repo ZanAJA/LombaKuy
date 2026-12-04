@@ -46,7 +46,7 @@ export function DemoTourModal({ isOpen, onClose, onStartExploring }: DemoTourMod
               <Play size={14} className="fill-current ml-0.5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[var(--color-primary)]">LombaKuy Feature Tour</h3>
+              <h3 className="text-sm font-bold text-[var(--color-primary)]">Kompekan Feature Tour</h3>
               <p className="text-[11px] text-[var(--color-indigo)]">How our AI platform powers your competition journey</p>
             </div>
           </div>

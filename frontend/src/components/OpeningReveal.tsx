@@ -4,7 +4,7 @@ import "./opening-reveal.css";
 const GlassIconReveal = lazy(() => import("./ui/liquid-glass-logo-reveal").then(module => ({ default: module.GlassIconReveal })));
 const sessionKey = "lombakuy-opening-seen";
 let seenInMemory = false;
-const fallback = <img className="opening-reveal-fallback" src="/lombakuy-megaphone.svg" alt="LombaKuy" />;
+const fallback = <img className="opening-reveal-fallback" src="/kompekan-favicon.svg" alt="Kompekan" />;
 class RevealBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -50,9 +50,9 @@ export function OpeningReveal() {
   }, [leaving, visible]);
 
   if (!visible) return null;
-  return <div ref={container} tabIndex={-1} className={`opening-reveal${leaving ? " opening-reveal-leaving" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka LombaKuy" onKeyDown={event => { if (event.key === "Tab") { event.preventDefault(); container.current?.focus(); } }}>
+  return <div ref={container} tabIndex={-1} className={`opening-reveal${leaving ? " opening-reveal-leaving" : ""}`} role="dialog" aria-modal="true" aria-label="Pembuka Kompekan" onKeyDown={event => { if (event.key === "Tab") { event.preventDefault(); container.current?.focus(); } }}>
     <RevealBoundary><Suspense fallback={fallback}>
-      <GlassIconReveal logo="/lombakuy-megaphone.svg" label="LombaKuy" className="opening-reveal-canvas"
+      <GlassIconReveal logo="/kompekan-favicon.svg" label="Kompekan" className="opening-reveal-canvas"
         background="#000000" logoColor="#FFFFFF" plateColor="#222222" originalColors loop={false} speed={1.6}
         tuning={{ dispersion: 0, colorBleed: 0 }} />
     </Suspense></RevealBoundary>

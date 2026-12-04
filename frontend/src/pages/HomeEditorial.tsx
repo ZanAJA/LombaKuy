@@ -28,19 +28,19 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
 
  return <main className="lab-home mosa-home">
   <section className="mosa-hero" aria-labelledby="lk-title">
-    <h1 id="lk-title" className="mosa-hero-heading">LombaKuy</h1>
+    <h1 id="lk-title" className="mosa-hero-heading">Kompekan</h1>
   <DoodleCrewFooter asHero
-    wordmark="LOMBAKUY" brand="LombaKuy"
+    wordmark="KOMPEKAN" logoLetterIndex={1} brand="Kompekan"
     blurb="Temukan lombamu. Pahami aturannya. Bangun tim terbaikmu."
     tagline="Peluang berikutnya dimulai dari kamu."
     palette={{ background: "var(--palette-paper)", ink: "var(--palette-navy)", accent: "var(--color-indigo)" }}
-    fontFamily="Patrick Hand" serifFamily="Nunito" height="640px"
+    fontFamily="Outfit, system-ui, sans-serif" serifFamily="DM Sans, system-ui, sans-serif" height="640px"
     columns={[
       { title: "Temukan", links: [{ label: "Jelajahi lomba", href: "#/explore" }, { label: "Cari tim", href: "#/teams" }] },
       { title: "Mulai", links: [{ label: "Beranda", href: "#/home" }, { label: "Cara kerja", href: "#how-it-works", onClick: event => { event.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); } }] },
     ]}
     actions={[{ label: "Unggah poster", onClick: onOpenUpload, variant: "solid" }, { label: "Jelajahi lomba", onClick: () => go("explore"), variant: "outline" }]}
-    legal={[]} socials={[]} copyright={`© ${new Date().getFullYear()} LombaKuy`}
+    legal={[]} socials={[]} copyright={`© ${new Date().getFullYear()} Kompekan`}
     crew={[
       { kind: "yeti", letter: 0, seat: "front", offset: -1, name: "Penjelajah", says: "Mulai dari satu peluang." },
       { kind: "bird", letter: 1, seat: "top", offsetY: 18, name: "Pencari", says: "Sudah menemukan lombamu?" },
@@ -59,7 +59,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
       <article><div className="mosa-feature-visual"><OverviewSketch kind="team"/></div><h3>Temukan rekan seperjalanan.</h3><p>Mulai dari kebutuhan tim dan ketentuan peserta. Pastikan aturan kampusnya sebelum membentuk tim.</p></article>
     </div>
   </section>
-  <section className="lk-process" id="how-it-works" aria-label="Cara kerja LombaKuy">
+  <section className="lk-process" id="how-it-works" aria-label="Cara kerja Kompekan">
    <div className="lk-process-body"><div className="lk-process-art"><SketchArtwork kind="process"/></div><div className="lk-process-content"><div id="step-panel" className="lk-step-panel" role="region" aria-label={`Langkah ${activeStep + 1}: ${step.title}`}><h3>{step.title}</h3><p>{step.detail}</p></div><MorphingPageDots total={steps.length} activeIndex={activeStep} onChange={setActiveStep} labels={steps.map(item => item.title)} controls="step-panel"/></div></div>
   </section>
   <section className="lk-together" aria-labelledby="lk-team-title"><div className="lk-together-copy"><h2 id="lk-team-title">Maju.<br/>Bersama.</h2><p>Keahlian saling melengkapi. Aturan tetap jadi pegangan. Temukan rekan untuk lomba yang ingin kamu perjuangkan.</p></div><div className="lk-together-art"><SketchArtwork kind="team"/></div></section>

@@ -39,7 +39,7 @@ export function SketchArtwork({ kind }: { kind: "hero" | "process" | "team" }) {
         <circle cx="287" cy="57" r="7" fill="#FFFFFF"/>
         <path d="m257 78 7-5m-7 11 8-7m-6 13 9-8m2 8 9-9m0 10 10-11m1 10 10-11m0 11 11-11m1 11 7-8M273 55q4-14 17-11" strokeWidth=".8" opacity=".65"/>
         <path d="M190 99l10-9m-8 17 13-12m202 190 9-11m-7 18 12-15" strokeWidth="1"/>
-        <text className="catatan-title" x="205" y="145" fill="currentColor" stroke="none" fontFamily="Patrick Hand" fontSize="48" fontWeight="700" filter={`url(#${id}-ink)`}>CATATAN</text>
+        <text className="catatan-title" x="205" y="145" fill="currentColor" stroke="none" fontFamily="Outfit, system-ui, sans-serif" fontSize="48" fontWeight="700" filter={`url(#${id}-ink)`}>CATATAN</text>
         {[184, 231, 278].map((y, index) => <g className="catatan-row" key={y} style={{ "--row-delay": `${550 + index * 180}ms` } as CSSProperties}>
           <path d={`M207 ${y-14} l23 -1 1 24 -24 1 Z`}/>
           <path className="catatan-check" pathLength="1" d={`m211 ${y-4} 7 7 18 -22`} strokeWidth="3"/>
@@ -76,7 +76,7 @@ export function SketchArtwork({ kind }: { kind: "hero" | "process" | "team" }) {
           <path d="M193 62Q300 58 411 65L407 312Q294 317 190 309Z" fill="#FFFFFF"/>
           <path d="M202 72 401 75 397 302 201 300Z" strokeWidth="1"/>
           <path d="m269 55 64 1-2 22-64-3Z" fill="#CCCCCC"/>
-          <text x="221" y="127" fill="currentColor" stroke="none" fontFamily="Patrick Hand" fontSize="36">{kind === "hero" ? "LOMBA!" : "CATATAN"}</text>
+          <text x="221" y="127" fill="currentColor" stroke="none" fontFamily="Outfit, system-ui, sans-serif" fontSize="36" fontWeight="700">{kind === "hero" ? "LOMBA!" : "CATATAN"}</text>
           {kind === "hero" ? <><path d="M276 159h59v26q-3 29-29 29-27-1-30-29ZM276 164h-17q-1 31 24 29m52-29h17q1 31-23 29m-23 21v24m-20 0h40" fill="#D9D9D9"/><path d="M224 263q67-4 149 0m-149 15h108"/></> : <>{[164, 207, 250].map(y => <g key={y}><path d={`M222 ${y-10}h20v20h-20z`}/><path d={`m226 ${y} 5 5 14-17M258 ${y-3}h113m-113 12h82`}/></g>)}</>}
         </g></g>
         <SketchCharacter kind={kind === "hero" ? "yeti" : "cat"} x={142} y={325} scale={1.05}/>

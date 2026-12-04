@@ -187,7 +187,7 @@ export function Home({ go, selectCompetition, onOpenUpload, onOpenDemo }: HomePr
               <div className="relative w-full h-full overflow-hidden flex items-center justify-center p-2">
                 <img
                   src="/images/hero-capsule.jpg"
-                  alt="LombaKuy 3D Glass Capsule"
+                  alt="Kompekan 3D Glass Capsule"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
@@ -378,7 +378,7 @@ export function Home({ go, selectCompetition, onOpenUpload, onOpenDemo }: HomePr
             </h2>
 
             <p className="text-sm text-[var(--color-ice)] leading-relaxed font-medium">
-              LombaKuy uses AI to make the competition journey easier, smarter, and more collaborative.
+              Kompekan uses AI to make the competition journey easier, smarter, and more collaborative.
             </p>
 
             <button

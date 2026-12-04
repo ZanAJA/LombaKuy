@@ -61,3 +61,8 @@ html.theme-colors-changing *::after { transition: none !important; }
 .sketch-art [fill="#FFFFFF"] { fill: var(--palette-paper); }
 .sketch-art [fill="#000000"] { fill: var(--palette-navy); }
 .sketch-art [fill="#CCCCCC"] { fill: var(--color-silver); }
+
+/* Kompekan wordmark: swap the light and dark files with the theme. */
+.brand-logo-dark { display: none; }
+.dark .brand-logo-light { display: none; }
+.dark .brand-logo-dark { display: inline-block; }

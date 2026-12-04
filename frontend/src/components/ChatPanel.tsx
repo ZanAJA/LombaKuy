@@ -27,7 +27,7 @@ export function ChatPanel({ competition, onFindTeammates, className = "" }: Chat
       const answer = await askCompetition(competition.id, question);
       if (version === requestVersion.current) setMessages(previous => [...previous, { sender: "ai", text: answer.answer, source: answer.source }]);
     } catch (failure) {
-      if (version === requestVersion.current) { setError(failure instanceof Error ? failure.message : "Request failed"); setInput(question); }
+      if (version === requestVersion.current) { setError(failure instanceof Error ? failure.message : "Asisten belum bisa menjawab."); setInput(question); }
     } finally { if (version === requestVersion.current) setBusy(false); }
   }
   return <section className={`workspace-panel chat-panel flex flex-col ${className}`} aria-label="Asisten lomba">
@@ -38,7 +38,7 @@ export function ChatPanel({ competition, onFindTeammates, className = "" }: Chat
       {busy && <p role="status">Memeriksa informasi lomba...</p>}
     </div>
     {error && <p role="alert" className="workspace-error">{error} Pertanyaan Anda siap dikirim ulang.</p>}
-    <div className="workspace-actions"><button className="workspace-button secondary" disabled={busy} onClick={() => void send("What are the university rules?")}>Aturan kampus</button>{onFindTeammates && <button className="workspace-button secondary" onClick={onFindTeammates}>Cari rekan</button>}</div>
+    <div className="workspace-actions"><button className="workspace-button secondary" disabled={busy} onClick={() => void send("Apa aturan kampus untuk lomba ini? Boleh lintas kampus?")}>Aturan kampus</button>{onFindTeammates && <button className="workspace-button secondary" onClick={onFindTeammates}>Cari rekan</button>}</div>
     <form className="flex gap-2" onSubmit={event => { event.preventDefault(); void send(input); }}>
       <label className="workspace-field flex-1">Pertanyaan Anda<input placeholder="Apa syarat mengikuti lomba ini?" maxLength={1000} value={input} onChange={event => setInput(event.target.value)} /></label>
       <button className="workspace-button self-end" disabled={busy || !input.trim()}>{busy ? "Memeriksa…" : "Kirim"}</button>

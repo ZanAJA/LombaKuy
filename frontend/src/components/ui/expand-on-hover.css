@@ -1,11 +1,12 @@
 .competition-expand { width: 100%; min-width: 0; container-type: inline-size; }
 .competition-expand-track { display: flex; gap: 12px; padding: 6px 0; width: 100%; }
-.competition-expand .competition-expand-poster { position: relative; flex: var(--panel-weight) 1 0%; min-width: 0; height: clamp(320px, 36cqw, 480px); padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--color-surface-soft, #eee); cursor: pointer; transition: flex-grow 420ms cubic-bezier(.22,1,.36,1), flex-basis 420ms cubic-bezier(.22,1,.36,1); color: inherit; }
-.competition-expand-art { display: block; width: 100%; height: 100%; overflow: hidden; }
-.competition-expand-art img,.competition-sample-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.competition-expand .competition-expand-poster[data-active="true"]:has(img) { flex: 0 0 calc(clamp(320px, 36cqw, 480px) * var(--poster-ratio)); background: transparent; }
-.competition-expand-poster[data-active="true"] .competition-expand-art:has(img) { display: flex; align-items: center; justify-content: center; }
-.competition-expand .competition-expand-poster[data-active="true"] img { width: 100%; height: 100%; object-fit: contain; border-radius: 16px; }
+.competition-expand .competition-expand-poster { position: relative; flex: 1 1 0px; min-width: 0; height: clamp(320px, 36cqw, 480px); padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--color-surface-soft, #eee); cursor: pointer; transition: flex-grow 420ms cubic-bezier(.22,1,.36,1), flex-basis 420ms cubic-bezier(.22,1,.36,1); color: inherit; }
+.competition-expand-art { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; }
+/* Real posters and sample art share one behaviour: the art keeps its own full-height size and the panel widens to reveal it. */
+.competition-expand-art img,.competition-sample-art { display: block; flex: 0 0 auto; width: auto; height: 100%; max-width: none; object-fit: cover; }
+.competition-expand-art img { aspect-ratio: var(--poster-ratio, .75); }
+.competition-expand .competition-expand-poster[data-active="true"] { flex: 0 1 calc(clamp(320px, 36cqw, 480px) * var(--poster-ratio)); }
+.competition-expand .competition-expand-poster[data-active="true"]:has(img) { background: transparent; }
 .competition-expand-poster:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 3px; }
 .competition-expand-caption { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; min-height: 140px; }
 .competition-expand-kind { font-size: 10px; letter-spacing: .16em; color: var(--color-muted); }
@@ -27,3 +28,5 @@
 @media (prefers-reduced-motion: reduce) {
   .competition-expand .competition-expand-poster { transition: none; }
 }
+
+.competition-sample-art { flex: 0 0 auto; width: auto; height: 100%; aspect-ratio: 3 / 4; }

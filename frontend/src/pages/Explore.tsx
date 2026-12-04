@@ -1,7 +1,6 @@
 import { FilterSection } from "../components/ui/filter-section";
-import { ComboBox } from "../components/ui/combo-box";
 import { AppSearchField } from "../components/ui/heroui-search-field";
-import { Upload } from "lucide-react";
+import { Check, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SharedElementGallery } from "../components/ui/shared-element-gallery";
 import { useCatalog } from "../lib/catalog";
@@ -13,6 +12,7 @@ interface ExploreProps {
   selectCompetition: (id: string) => void;
   savedCompetitions: string[];
   onToggleSave: (id: string) => void;
+  onFindTeam?: (id: string) => void;
 }
 
 const categories: Category[] = ["All", "Technology", "Business", "Design", "Science", "Social", "Essay", "Other"];
@@ -34,44 +34,74 @@ function deadlineTime(value: string) {
 
 type SortMode = "all" | "featured" | "deadline" | "saved";
 
+const categoryOptions = categories.filter((category): category is Exclude<Category, "All"> => category !== "All");
+const statusOptions = [
+  { value: "open", label: "Sedang berlangsung" },
+  { value: "upcoming", label: "Akan datang" },
+  { value: "closed", label: "Selesai" },
+  { value: "unknown", label: "Belum pasti" },
+];
+const sortOptions: { value: SortMode; label: string }[] = [
+  { value: "all", label: "Semua lomba" }, { value: "featured", label: "Pilihan" },
+  { value: "deadline", label: "Deadline terdekat" }, { value: "saved", label: "Tersimpan" },
+];
+const CATEGORY_PREVIEW = 5;
+const toggleValue = <T,>(list: T[], value: T) => list.includes(value) ? list.filter(item => item !== value) : [...list, value];
+
+function FilterOption({ type, checked, label, count, onChange }: {
+  type: "checkbox" | "radio"; checked: boolean; label: string; count?: number; onChange: () => void;
+}) {
+  return <label className="catalog-option" data-empty={count === 0 || undefined}>
+    <input type={type} checked={checked} onChange={onChange}/>
+    <span className={`catalog-mark catalog-mark-${type}`} aria-hidden="true">{type === "checkbox" ? <Check size={14} strokeWidth={3}/> : <span/>}</span>
+    <span>{label}{count !== undefined && <span className="catalog-count"> ({count})</span>}</span>
+  </label>;
+}
 
 
-export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, onToggleSave }: ExploreProps) {
+
+export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, onToggleSave, onFindTeam }: ExploreProps) {
   const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
-  const [registration, setRegistration] = useState("all");
+  const [registrations, setRegistrations] = useState<string[]>([]);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<Category>("All");
+  const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("all");
 
-  const filteredCompetitions = useMemo(() => {
+  const { filteredCompetitions, categoryCounts, statusCounts } = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("id-ID");
-    return competitions.filter((competition) => {
-      if (!competition.posterImage) return false;
-      if (registration !== "all" && (competition.registrationState || "unknown") !== registration) return false;
-      if (selectedCategory !== "All" && competition.category !== selectedCategory) return false;
+    const matches = (competition: (typeof competitions)[number], skip?: "category" | "status") => {
+      if (skip !== "status" && registrations.length && !registrations.includes(competition.registrationState || "unknown")) return false;
+      if (skip !== "category" && selectedCategories.length && !selectedCategories.includes(competition.category)) return false;
       if (sortMode === "featured" && !competition.featured) return false;
       if (sortMode === "saved" && !savedCompetitions.includes(competition.id)) return false;
       if (!query) return true;
       return [competition.title, competition.organizer, competition.category, competition.tag, ...(competition.themes ?? [])]
         .some((value) => value.toLocaleLowerCase("id-ID").includes(query));
-    }).sort((a, b) => sortMode === "deadline"
+    };
+    // Each count assumes the other filters stay as they are, so a number shows what ticking it would add.
+    const categoryCounts = new Map<string, number>();
+    const statusCounts = new Map<string, number>();
+    for (const competition of competitions) {
+      if (matches(competition, "category")) categoryCounts.set(competition.category, (categoryCounts.get(competition.category) ?? 0) + 1);
+      const state = competition.registrationState || "unknown";
+      if (matches(competition, "status")) statusCounts.set(state, (statusCounts.get(state) ?? 0) + 1);
+    }
+    const filteredCompetitions = competitions.filter((competition) => matches(competition)).sort((a, b) => sortMode === "deadline"
       ? deadlineTime(a.deadlineLong) - deadlineTime(b.deadlineLong)
       : 0);
-  }, [competitions, registration, search, selectedCategory, sortMode, savedCompetitions]);
+    return { filteredCompetitions, categoryCounts, statusCounts };
+  }, [competitions, registrations, search, selectedCategories, sortMode, savedCompetitions]);
 
-  const filterKey = JSON.stringify([search, registration, selectedCategory, sortMode]);
+  const filterKey = JSON.stringify([search, registrations, selectedCategories, sortMode]);
   const [pagination, setPagination] = useState({ key: "", page: 0 });
   const pageCount = Math.max(1, Math.ceil(filteredCompetitions.length / 9));
   const page = pagination.key === filterKey ? Math.min(pagination.page, pageCount - 1) : 0;
   const visibleCompetitions = filteredCompetitions.slice(page * 9, page * 9 + 9);
 
-  const resetFilters = () => {
-    setSearch("");
-    setSelectedCategory("All");
-    setSortMode("all"); setRegistration("all");
-  };
-
-  const filterCount = Number(selectedCategory !== "All") + Number(sortMode !== "all") + Number(registration !== "all");
+  const filterCount = selectedCategories.length + registrations.length + Number(sortMode !== "all");
+  const hiddenSelected = selectedCategories.some(category => categoryOptions.indexOf(category as Exclude<Category, "All">) >= CATEGORY_PREVIEW);
+  const visibleCategories = showAllCategories || hiddenSelected ? categoryOptions : categoryOptions.slice(0, CATEGORY_PREVIEW);
   const hasFilters = Boolean(search.trim()) || filterCount > 0;
   return (
     <main className="explore-page explore-simple">
@@ -86,27 +116,35 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
       </section>
       <div className="catalog-layout">
         <aside id="catalog-filters" className="catalog-filter-panel" aria-label="Filter lomba">
-          <FilterSection title="Bidang"><ComboBox label="Bidang lomba" value={selectedCategory} onChange={setSelectedCategory} options={categories.map(category => ({ value: category, label: categoryLabels[category] }))}/></FilterSection>
+          <div className="catalog-filter-head">
+            <h2>Filter lomba</h2>
+          </div>
+          <FilterSection title="Bidang" defaultOpen>
+            <fieldset className="catalog-option-list">
+              <legend className="sr-only">Bidang lomba</legend>
+              {visibleCategories.map(category => <FilterOption key={category} type="checkbox" label={categoryLabels[category]}
+                count={categoryCounts.get(category) ?? 0} checked={selectedCategories.includes(category)}
+                onChange={() => setSelectedCategories(list => toggleValue(list, category))}/>)}
+            </fieldset>
+            {!hiddenSelected && <button type="button" className="catalog-text-button" aria-expanded={showAllCategories} onClick={() => setShowAllCategories(value => !value)}>
+              {showAllCategories ? "Tampilkan lebih sedikit" : `Tampilkan semua (${categoryOptions.length})`}
+            </button>}
+          </FilterSection>
           <FilterSection title="Status" defaultOpen>
-            <fieldset className="catalog-status-options">
+            <fieldset className="catalog-option-list">
               <legend className="sr-only">Status pendaftaran</legend>
-              {[
-                { value: "all", label: "Semua status" },
-                { value: "open", label: "Sedang berlangsung" },
-                { value: "upcoming", label: "Akan datang" },
-                { value: "closed", label: "Selesai" },
-                { value: "unknown", label: "Belum pasti" },
-              ].map(option => <label key={option.value}>
-                <input type="radio" name="registration-status" value={option.value} checked={registration === option.value} onChange={() => setRegistration(option.value)}/>
-                {option.label}
-              </label>)}
+              {statusOptions.map(option => <FilterOption key={option.value} type="checkbox" label={option.label}
+                count={statusCounts.get(option.value) ?? 0} checked={registrations.includes(option.value)}
+                onChange={() => setRegistrations(list => toggleValue(list, option.value))}/>)}
             </fieldset>
           </FilterSection>
-          <FilterSection title="Tampilan"><ComboBox<SortMode> label="Tampilan hasil" value={sortMode} onChange={setSortMode} options={[
-            { value: "all", label: "Semua lomba" }, { value: "featured", label: "Pilihan" },
-            { value: "deadline", label: "Deadline terdekat" }, { value: "saved", label: "Tersimpan" },
-          ]}/></FilterSection>
-          {hasFilters && <button type="button" className="catalog-reset" onClick={resetFilters}>Reset filter</button>}
+          <FilterSection title="Tampilan" defaultOpen>
+            <fieldset className="catalog-option-list">
+              <legend className="sr-only">Tampilan hasil</legend>
+              {sortOptions.map(option => <FilterOption key={option.value} type="radio" label={option.label}
+                checked={sortMode === option.value} onChange={() => setSortMode(option.value)}/>)}
+            </fieldset>
+          </FilterSection>
         </aside>
 
       <section className="explore-results" aria-label="Hasil pencarian lomba" aria-busy={catalogLoading}>
@@ -114,7 +152,10 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
           : catalogError ? <div className="catalog-feedback" role="alert"><h2>Katalog belum tersedia.</h2><p>Silakan coba lagi sebentar lagi.</p><button type="button" onClick={retryCatalog}>Coba lagi</button></div>
           : filteredCompetitions.length ? <>
             <p className="sr-only" role="status">{filteredCompetitions.length} lomba ditemukan</p>
-            <SharedElementGallery competitions={visibleCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition}/>
+            {/* Re-keyed on every filter or page change so the result tiles replay their entrance. */}
+            <div key={`${filterKey}-${page}`} className="catalog-results-enter">
+              <SharedElementGallery competitions={visibleCompetitions} saved={savedCompetitions} onSave={onToggleSave} onOpen={selectCompetition} onFindTeam={onFindTeam}/>
+            </div>
             {pageCount > 1 && <nav className="catalog-pagination" aria-label="Halaman lomba">
               <button type="button" disabled={page === 0} onClick={() => setPagination({ key: filterKey, page: page - 1 })}>Sebelumnya</button>
               <span role="status">Halaman {page + 1} dari {pageCount}</span>
