@@ -174,3 +174,20 @@
 .auth-foot { padding-block: clamp(8px, 2vh, 24px); }
 @media (max-height: 640px) { .auth-foot { display: none; } .auth-sub { display: none; } }
 @media (max-height: 560px) { .auth-mark { display: none; } #root .auth-dialog .auth-portal { height: auto; min-height: 100dvh; } }
+
+/* Custom form validation (replaces the browser's native tooltips). */
+.auth-dialog { --auth-danger: #d93036; }
+.dark .auth-dialog, .dark.auth-dialog { --auth-danger: #ff6369; }
+.auth-field { display: grid; gap: 6px; }
+.auth-input[data-invalid] { border-color: var(--auth-danger); color: var(--auth-danger); }
+.auth-input[data-invalid]:focus-within { border-color: var(--auth-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--auth-danger) 16%, transparent); }
+.auth-field-error { display: flex; align-items: flex-start; gap: 6px; margin: 0 4px; color: var(--auth-danger); font: 500 13px/1.4 var(--font-reading); text-align: left; animation: auth-error-in .22s cubic-bezier(.16,1,.3,1); }
+.auth-field-error svg { flex: none; margin-top: 1px; }
+#root .auth-dialog .auth-error-banner { display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid color-mix(in srgb, var(--auth-danger) 45%, transparent); border-left-width: 1.5px; border-radius: 14px; background: color-mix(in srgb, var(--auth-danger) 9%, transparent); color: var(--color-primary); font-size: 14px; text-align: left; animation: auth-error-in .22s cubic-bezier(.16,1,.3,1); }
+.auth-error-banner svg { flex: none; color: var(--auth-danger); margin-top: 2px; }
+.auth-form[data-shake="a"] fieldset { animation: auth-shake-a .38s cubic-bezier(.36,.07,.19,.97); }
+.auth-form[data-shake="b"] fieldset { animation: auth-shake-b .38s cubic-bezier(.36,.07,.19,.97); }
+@keyframes auth-error-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes auth-shake-a { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes auth-shake-b { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media(prefers-reduced-motion:reduce) { .auth-field-error, #root .auth-dialog .auth-error-banner, .auth-form[data-shake] fieldset { animation: none; } }

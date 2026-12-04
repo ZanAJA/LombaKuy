@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { UserProfile } from "../types";
-import { workspaceRequest } from "../lib/workspace";
+import { workspaceRequest, WorkspaceRequestError } from "../lib/workspace";
 import { LoginSignup } from "./ui/login-signup";
 
 interface AuthModalProps {
@@ -26,7 +26,7 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess, initialError = "" }
     try {
       const profile = await workspaceRequest<UserProfile>(register ? "/auth/register" : "/auth/login", "POST", { name, email, password });
       onLoginSuccess(profile); onClose();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Sign in failed"); }
+    } catch (failure) { setError(authErrorMessage(failure, register)); }
     finally { setBusy(false); }
   }
   return <dialog ref={dialog} className="auth-dialog" aria-labelledby="auth-heading" onCancel={onClose}>
@@ -34,4 +34,25 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess, initialError = "" }
       onName={setName} onEmail={setEmail} onPassword={setPassword} onSubmit={submit} onClose={onClose}
       onSwitch={() => { setRegister(value => !value); setError(""); setPassword(""); }} />
   </dialog>;
+}
+
+// Turns API and network failures into short, actionable Indonesian messages.
+function authErrorMessage(failure: unknown, register: boolean): string {
+  if (!(failure instanceof WorkspaceRequestError)) {
+    return "Tidak bisa terhubung ke server. Periksa koneksi internetmu, lalu coba lagi.";
+  }
+  switch (failure.status) {
+    case 401: return "Email atau kata sandi salah. Periksa lagi, ya.";
+    case 409: return "Email ini sudah terdaftar. Coba masuk dengan email tersebut.";
+    case 429: return "Terlalu banyak percobaan. Tunggu sekitar satu menit, lalu coba lagi.";
+    case 400: return register
+      ? "Data belum valid. Pastikan nama 2–80 karakter, email benar, dan kata sandi 12–72 karakter."
+      : "Email atau kata sandi belum valid.";
+    case 404: case 502: case 503: case 504:
+      return "Server sedang tidak tersedia. Coba lagi beberapa saat lagi.";
+    default:
+      return failure.status >= 500
+        ? "Terjadi gangguan di server. Coba lagi beberapa saat lagi."
+        : "Permintaan gagal. Silakan coba lagi.";
+  }
 }

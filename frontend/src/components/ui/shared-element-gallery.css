@@ -48,3 +48,59 @@
 #root .competition-gallery-deadline { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; }
 #root .competition-gallery-deadline > span { overflow: hidden; text-overflow: ellipsis; }
 #root .competition-gallery-deadline svg { flex: none; }
+/* Detail dialog tabs (2026-12-05): Ringkasan (poster info) and Tanya AI (full chat).
+   The right column takes the poster's height so switching tabs never makes the dialog jump;
+   long content scrolls inside the panel. */
+.poster-gallery-dialog { padding: 32px; }
+.poster-gallery-expanded { grid-template-rows: minmax(480px, auto); align-items: stretch; }
+.poster-gallery-expanded > img { align-self: start; }
+.poster-gallery-info { display: flex; flex-direction: column; height: 0; min-height: 100%; padding-top: 0; }
+.poster-gallery-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.poster-gallery-tabs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)); }
+.poster-gallery-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font: 600 15px var(--font-display); cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.poster-gallery-tabs [role="tab"]:hover { color: var(--color-primary); }
+.poster-gallery-tabs [role="tab"][aria-selected="true"] { background: var(--color-bg); color: var(--color-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.dark .poster-gallery-tabs [role="tab"][aria-selected="true"] { background: var(--color-primary); color: var(--color-bg); box-shadow: none; }
+.poster-gallery-tabs [role="tab"][data-tab="ai"][aria-selected="true"] { background: #F5B301; color: #2A1A0E; }
+.poster-gallery-close { position: static; flex: none; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)); cursor: pointer; }
+.poster-gallery-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.poster-gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.poster-gallery-scroll .poster-gallery-rule { margin-bottom: 0; }
+.poster-gallery-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 18px; }
+.poster-gallery-foot .poster-gallery-actions { margin: 0; }
+.poster-gallery-foot .poster-gallery-links { margin-left: auto; }
+
+/* Tanya AI tab */
+.poster-ai { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.poster-ai-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.poster-ai-intro { margin: 0; font-size: 14px; color: var(--color-muted); }
+.poster-ai-question { align-self: flex-end; max-width: 80%; margin: 0; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg)); line-height: 1.5; overflow-wrap: anywhere; }
+.poster-ai-answer { max-width: 92%; line-height: 1.6; }
+.poster-ai-answer p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.poster-ai-answer .poster-ai-source { margin-top: 6px; font-size: 13px; color: var(--color-muted); }
+.poster-ai-source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.poster-ai-busy { margin: 0; font-size: 14px; color: var(--color-muted); }
+.poster-ai-compose { padding-top: 14px; }
+.poster-ai-error { margin: 0 0 10px; font-size: 14px; color: #D7263D; }
+.dark .poster-ai-error { color: #FF8A8A; }
+.poster-ai-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.poster-ai-suggestions button { padding: 7px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent); background: transparent; color: var(--color-primary); font: inherit; font-size: 14px; cursor: pointer; }
+.poster-ai-suggestions button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.poster-ai-suggestions button:disabled { opacity: .5; cursor: default; }
+.poster-ai-form { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent); background: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg)); }
+.poster-ai-form:focus-within { border-color: var(--color-primary); }
+.poster-ai-form input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; color: var(--color-primary); font: inherit; font-size: 15px; outline: none; }
+.poster-ai-form input::placeholder { color: var(--color-muted); }
+.poster-ai-form button { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: #F5B301; color: #2A1A0E; cursor: pointer; }
+.poster-ai-form button:disabled { opacity: .45; cursor: default; }
+.poster-gallery-dialog .poster-ai-form :is(input,button):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .poster-gallery-tabs [role="tab"] { transition: none; } }
+@media (max-width: 767px) {
+  .poster-gallery-dialog { padding: 20px 16px 20px; }
+  .poster-gallery-expanded { grid-template-rows: none; }
+  .poster-gallery-info { order: -1; height: auto; min-height: 0; }
+  .poster-gallery-bar { margin-bottom: 16px; }
+  .poster-gallery-panel#poster-panel-ai { height: 62dvh; }
+  .poster-gallery-foot .poster-gallery-links { margin-left: 0; }
+}
