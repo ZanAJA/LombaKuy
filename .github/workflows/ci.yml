@@ -67,7 +67,14 @@ jobs:
       - name: Prepare the tested static build
         run: |
           test -f .vercel/output/static/index.html
-          printf '%s\n' '{"version":3}' > .vercel/output/config.json
+          if [ -n "$API_ORIGIN" ]; then
+            # Same-origin /api: Vercel proxies to the hosted Go API so session cookies stay first-party.
+            printf '{"version":3,"routes":[{"src":"/api/(.*)","dest":"%s/api/$1"}]}\n' "${API_ORIGIN%/}" > .vercel/output/config.json
+          else
+            printf '%s\n' '{"version":3}' > .vercel/output/config.json
+          fi
+        env:
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
       - name: Install pinned deployment CLI
         run: npm install --global vercel@65.14.0
       - name: Verify Vercel project access

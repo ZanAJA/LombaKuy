@@ -57,8 +57,9 @@ func getCompetition(id string) (Competition, bool) {
 }
 func main() {
 	_ = godotenv.Load()
-	if os.Getenv("APP_ENV") == "production" {
-		log.Fatal("Local workspace storage is development-only; configure PostgreSQL before production deployment")
+	production := os.Getenv("APP_ENV") == "production"
+	if production && (os.Getenv("DATABASE_URL") == "" || os.Getenv("LOMBAKUY_STORAGE") == "local") {
+		log.Fatal("Local workspace storage is development-only; configure PostgreSQL (DATABASE_URL) before production deployment")
 	}
 	catalog, err := os.ReadFile("catalog.json")
 	if err != nil {
@@ -135,6 +136,12 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	log.Printf("Local development API ready at http://127.0.0.1:%s", port)
-	log.Fatal(router.Run("127.0.0.1:" + port))
+	// Production containers (Cloud Run) must listen on every interface; local development stays on loopback.
+	host := "127.0.0.1"
+	if production {
+		host = "0.0.0.0"
+		gin.SetMode(gin.ReleaseMode)
+	}
+	log.Printf("API ready at http://%s:%s", host, port)
+	log.Fatal(router.Run(host + ":" + port))
 }
