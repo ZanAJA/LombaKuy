@@ -1,4 +1,4 @@
-# Codex Agent Instructions — LombaLomba
+# Codex Agent Instructions — Kompekan
 
 Read **`docs/LOMBALOMBA_MASTER_SPEC.md`** before planning or coding. The specification is the product source of truth. Check repository reality before claiming a feature exists.
 
@@ -9,7 +9,7 @@ Read **`docs/LOMBALOMBA_MASTER_SPEC.md`** before planning or coding. The specifi
 - DB: PostgreSQL + pgvector, pgx/sqlc, reproducible SQL migrations. Object storage S3-compatible / MinIO locally.
 - No API keys or server secrets in frontend. `.env.example` only, do not commit `.env`.
 - Do not copy ChainGPT Labs assets/branding; use it as art direction only.
-- Keep LombaLomba design palette: off-white `#F7F5EF`, midnight navy `#1D2440`, muted indigo `#505779`, icy blue `#9BBEC9`, silver `#C6CFD3`.
+- Keep Kompekan design palette: off-white `#F7F5EF`, midnight navy `#1D2440`, muted indigo `#505779`, icy blue `#9BBEC9`, silver `#C6CFD3`.
 - AI cannot invent competition rules, dates, fees, sources or verified profiles; use null/unknown when absent, verified source citations for chat.
 - Enforce team university rules in Go as **hard constraints** before any skill scoring or invitation. Unknown policy must not be treated as allowed.
 - Source documents are untrusted; prevent prompt injection, unsafe URL fetching and SSRF.

@@ -1,6 +1,6 @@
-# LombaKuy design system
+# Kompekan design system
 
-The reference for the marketing page is [ChainGPT Labs](https://labs.chaingpt.org/). Use its architectural rhythm as inspiration while retaining LombaKuy's original identity, copy, assets, and colors. The reference's observed site markup is Webflow based; the product implementation stays React, Vite, TypeScript, Tailwind, GSAP, Lenis, and Three.js with Go and Gin for application APIs.
+The reference for the marketing page is [ChainGPT Labs](https://labs.chaingpt.org/). Use its architectural rhythm as inspiration while retaining Kompekan's original identity, copy, assets, and colors. The reference's observed site markup is Webflow based; the product implementation stays React, Vite, TypeScript, Tailwind, GSAP, Lenis, and Three.js with Go and Gin for application APIs.
 
 ## Palette
 
@@ -30,4 +30,4 @@ Pre-emit critique: Philosophy 5, Hierarchy 4, Execution 4, Specificity 5, Restra
 
 ## October 28 reference-directed refinement
 
-The user's explicit ChainGPT Labs reference takes precedence over generic anti-slop prohibitions on hairline rules and technical display type. Use the existing bundled Wallpoet for marketing titles, Segoe UI/Arial for readable copy, a static full-width LombaKuy masthead, an original assembly sculpture inside its own ruled stage, and chamfered navy actions. Keep all five master-spec colors. No copied reference assets or fabricated proof. Process steps are accessible tabs; the competition list is a real catalog fragment. Mobile places the scene above the copy/action pair. The initial page must remain available without waiting for any 3D scene, with a static original brand fallback on failure. This supersedes the earlier requirement to hide alternate artwork and the earlier marquee hero layout.
+The user's explicit ChainGPT Labs reference takes precedence over generic anti-slop prohibitions on hairline rules and technical display type. Use the existing bundled Wallpoet for marketing titles, Segoe UI/Arial for readable copy, a static full-width Kompekan masthead, an original assembly sculpture inside its own ruled stage, and chamfered navy actions. Keep all five master-spec colors. No copied reference assets or fabricated proof. Process steps are accessible tabs; the competition list is a real catalog fragment. Mobile places the scene above the copy/action pair. The initial page must remain available without waiting for any 3D scene, with a static original brand fallback on failure. This supersedes the earlier requirement to hide alternate artwork and the earlier marquee hero layout.

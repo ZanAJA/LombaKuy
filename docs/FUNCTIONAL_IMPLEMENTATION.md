@@ -46,7 +46,7 @@ This is a tested **local-development checkpoint**, not a claim that the entire m
 Commands from `backend` using the restored local Go toolchain:
 
 ```powershell
-$env:GOROOT='C:/Users/izyan/LombaKuy/.tools/go'
+$env:GOROOT='C:/Users/izyan/Kompekan/.tools/go'
 & "$env:GOROOT/bin/gofmt.exe" -w workspace.go ai_test.go
 & "$env:GOROOT/bin/go.exe" test -v ./...
 & "$env:GOROOT/bin/go.exe" vet ./...
@@ -147,8 +147,8 @@ Exact files for this increment:
 
 Commands run (PowerShell):
 ```powershell
-cd C:\Users\izyan\LombaKuy\backend
-$env:GOROOT='C:/Users/izyan/LombaKuy/.tools/go'
+cd C:\Users\izyan\Kompekan\backend
+$env:GOROOT='C:/Users/izyan/Kompekan/.tools/go'
 & "$env:GOROOT/bin/gofmt.exe" -w drafts.go drafts_test.go workspace.go
 & "$env:GOROOT/bin/go.exe" test -v ./...
 & "$env:GOROOT/bin/go.exe" vet ./...

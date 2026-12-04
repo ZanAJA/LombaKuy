@@ -16,7 +16,7 @@ const assert = require("node:assert/strict");
   await page.waitForFunction(() => document.querySelector('[data-artwork="hero"]')?.getAttribute("data-render-mode") === "webgl");
   // Let the entrance and fallback crossfade finish before judging appearance.
   await page.waitForTimeout(1600);
-  assert.match(await page.title(), /LombaKuy/);
+  assert.match(await page.title(), /Kompekan/);
   assert.equal(await page.locator('.artwork-fallback').count(), 0);
   assert.equal(await page.getByRole('button', { name: /mode ringan/i }).count(), 0);
   await page.screenshot({ path: "artifacts/3d-review/desktop.png" });

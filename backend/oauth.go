@@ -170,7 +170,7 @@ func (w *Workspace) providerJSON(ctx context.Context, target, accessToken string
 	}
 	request.Header.Set("Authorization", "Bearer "+accessToken)
 	request.Header.Set("Accept", "application/json")
-	request.Header.Set("User-Agent", "LombaKuy")
+	request.Header.Set("User-Agent", "Kompekan")
 	response, err := w.oauthHTTP.Do(request)
 	if err != nil {
 		return err

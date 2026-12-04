@@ -1,4 +1,4 @@
-# LombaLomba — editorial AI competition platform prototype
+# Kompekan — editorial AI competition platform prototype
 
 A high-fidelity, responsive **React + TypeScript** frontend with a **Go + Gin** API.
 Visual inspiration: bold editorial/grid layouts, an off-white canvas, midnight navy,
@@ -26,7 +26,7 @@ Application spacing follows [UI layout rules](docs/UI_LAYOUT_RULES.md), adapted
 from mbg-web's page shell, headers, and card components.
 The landing page uses ChainGPT Labs as a composition reference: a broad display
 heading, 1:2:1 hero grid, ruled section headings, and responsive stacked content.
-It retains LombaKuy colors, branding, original artwork, and functional navigation.
+It retains Kompekan colors, branding, original artwork, and functional navigation.
 The hero uses divided side panels, functional Explore/Team cells, and a four-by-four
 artwork grid, with a shorter central stage to reduce empty space on wide screens.
 The homepage competition section uses a searchable poster carousel adapted from
@@ -55,7 +55,7 @@ TypeScript to JavaScript for browsers automatically.
 
 ## Run locally
 
-The supplied liquid-glass reveal plays with the LombaKuy mark once per browser-tab
+The supplied liquid-glass reveal plays with the Kompekan mark once per browser-tab
 session, including direct page entry. Internal navigation is immediate and never
 replays the intro. After 5.5 seconds, a 900ms fade reveals the website smoothly.
 The opening canvas is black and preserves the megaphone SVG's white fill, black
@@ -170,7 +170,7 @@ Data lives in ignored `backend/data/workspace.json`; run only one API process ag
 
 These shared tokens live in `frontend/src/tokens.css`. The palette follows the supplied plum, storm-blue, cyan, and mint color reference without using its artwork or branding. The yellow bookmark fill remains a deliberate interaction accent.
 
-The current landing uses an inset ruled grid, oversized display type, a live pearl-white open-book totem, and a clear explore/upload choice. Redundant labels, the inert category strip, duplicate logo tile, and home side rail were removed. LombaKuy uses a plum/indigo/cyan/mint identity with a crisp geometric book-and-star mark shared by the navigation, footer, and SVG favicon; no reference brand assets or partner logos are used. It includes a process section, dark capability section, clearly labeled fictional competition examples, FAQ disclosures, and closing CTA. The earlier `Home.tsx` remains in the repository as an inactive prototype.
+The current landing uses an inset ruled grid, oversized display type, a live pearl-white open-book totem, and a clear explore/upload choice. Redundant labels, the inert category strip, duplicate logo tile, and home side rail were removed. Kompekan uses a plum/indigo/cyan/mint identity with a crisp geometric book-and-star mark shared by the navigation, footer, and SVG favicon; no reference brand assets or partner logos are used. It includes a process section, dark capability section, clearly labeled fictional competition examples, FAQ disclosures, and closing CTA. The earlier `Home.tsx` remains in the repository as an inactive prototype.
 
 Current desktop and mobile captures: [`docs/screenshots/landing-folio-desktop.png`](docs/screenshots/landing-folio-desktop.png) and [`docs/screenshots/landing-folio-mobile.png`](docs/screenshots/landing-folio-mobile.png). The oversized desktop headline intentionally runs behind the central sculpture; mobile wraps it into two readable lines.
 
@@ -214,7 +214,7 @@ Dashboard → **Manage private competition drafts** supports manual creation, co
 Verification: `go test -v ./...` (12 tests passed), `go vet ./...`, `npm run typecheck`, and `npm run build`. See `docs/FUNCTIONAL_IMPLEMENTATION.md` for commands, limitations, and browser evidence.
 
 
-The visible website brand is now LombaKuy, including the browser title, navigation wordmark, hero, footer, and accessible labels.
+The visible website brand is now Kompekan, including the browser title, navigation wordmark, hero, footer, and accessible labels.
 
 Explore copy was simplified: the intro sample-data label, competition-count badge, card DEMO tags, and global development banner were removed. Bookmark controls now sit in each card's description header. `scripts/verify-explore.cjs` checks the visible copy, placement, and unauthenticated save prompt. The catalog entries remain sample data; removing their badges does not verify their dates or rules.
 
@@ -224,7 +224,7 @@ Typography: bundled Roboto Mono is used for navigation, buttons, descriptions, f
 
 ### LK gradient logo
 
-The navigation and favicon use the approved LK monogram with a plum-to-blue-to-cyan-to-mint gradient and a solid plum LombaKuy wordmark. The mark is a resolution-independent SVG in `Brand.tsx`, with unique gradient IDs for multiple instances. The footer uses a brighter base for contrast.
+The navigation and favicon use the approved LK monogram with a plum-to-blue-to-cyan-to-mint gradient and a solid plum Kompekan wordmark. The mark is a resolution-independent SVG in `Brand.tsx`, with unique gradient IDs for multiple instances. The footer uses a brighter base for contrast.
 
 ### Continuous LK hero animation
 
@@ -447,7 +447,7 @@ Explore keeps one result count and one detail action per competition (the title 
 
 ## Reference-aligned landing refresh (28 October 2026)
 
-The landing now follows the architectural styling of https://labs.chaingpt.org/: an inset ruled frame, oversized technical masthead, dedicated original 3D stage, angular navy actions, and light/dark editorial sections. LombaKuy's off-white, navy, indigo, ice and silver palette is retained. No reference branding, imagery, fonts, partner logos, or performance claims were copied.
+The landing now follows the architectural styling of https://labs.chaingpt.org/: an inset ruled frame, oversized technical masthead, dedicated original 3D stage, angular navy actions, and light/dark editorial sections. Kompekan's off-white, navy, indigo, ice and silver palette is retained. No reference branding, imagery, fonts, partner logos, or performance claims were copied.
 
 Changed implementation: `frontend/src/pages/HomeEditorial.tsx`, `frontend/src/home-editorial.css`, `frontend/src/App.tsx`, `frontend/src/components/LiveArtwork.tsx`, and `frontend/src/components/three/ThreeArtwork.tsx`. The process tabs support arrow keys/Home/End, featured competitions include loading/error/empty states, and the animation can be paused. The initial page no longer waits for WebGL; original logo fallback remains visible if WebGL fails. Offscreen scenes prepare near the viewport, and narrower scenes frame their complete models.
 
@@ -455,7 +455,7 @@ Verification: `npm run build --prefix frontend`; `node scripts/verify-reference-
 
 ### Illustrated homepage footer (1 November 2026)
 
-The homepage uses the supplied Doodle Crew footer, adapted in `frontend/src/components/ui/doodle-crew-footer.tsx` with LOMBAKUY lettering, the existing palette, Wallpoet/Roboto Mono typography, Indonesian copy, and catalog/team/upload navigation. The back-to-top control is text only. The Cara kerja link scrolls within the homepage without changing the hash route. Responsive column styling is in `frontend/src/labs-reference.css`; reduced-motion styles are included in the component. No database migration is needed for this presentation change.
+The homepage uses the supplied Doodle Crew footer, adapted in `frontend/src/components/ui/doodle-crew-footer.tsx` with KOMPEKAN lettering, the existing palette, Wallpoet/Roboto Mono typography, Indonesian copy, and catalog/team/upload navigation. The back-to-top control is text only. The Cara kerja link scrolls within the homepage without changing the hash route. Responsive column styling is in `frontend/src/labs-reference.css`; reduced-motion styles are included in the component. No database migration is needed for this presentation change.
 
 Validation: `npm run build --prefix frontend` passed (TypeScript and Vite); the existing large-chunk warning remains. Browser visual verification was unavailable in this session.
 
@@ -565,7 +565,7 @@ Matched the Catatan characters to the hero's original ink styles: solid patch/no
 Removed the introductory Dari poster ke peluang heading and paragraph while retaining an accessible section label. Rebuilt the team podium with separate heights and wider platforms, aligned feet to each top surface, and added hatch shading, edge strokes and a medal detail. Validation: frontend production build.
 
 ### Shared Footer7
-Replaced the compact homepage footer with the supplied two-part footer layout across all routes. It uses the local LombaKuy logo, real route links, a working upload action and the existing monochrome theme. The supplied placeholder social/legal links and external logo were omitted because those destinations do not exist. `Cara kerja` returns to the homepage and scrolls to the process section. Validation: `npm run build --prefix frontend` passed.
+Replaced the compact homepage footer with the supplied two-part footer layout across all routes. It uses the local Kompekan logo, real route links, a working upload action and the existing monochrome theme. The supplied placeholder social/legal links and external logo were omitted because those destinations do not exist. `Cara kerja` returns to the homepage and scrolls to the process section. Validation: `npm run build --prefix frontend` passed.
 
 ### Homepage feature art
 Replaced the three generic feature tiles with original hand-drawn poster, reading, and team SVG illustrations. Removed the captions directly beneath the images, kept the feature headings and explanations, and added a shared ground line on desktop with individual baselines on mobile. The monochrome theme colors remain unchanged. Validation: frontend production build passed.
@@ -602,7 +602,7 @@ See docs/VERCEL_DEPLOYMENT.md for frontend build settings, the GitHub Actions ch
 Explore now starts with a compact search field and one Filter button. Category, registration status, and display options are in a collapsible panel with an active-filter count and reset. Upload is a quieter text action. Loading, request failures, and empty search results are mutually exclusive. Backend failures show a concise retry state, not a misleading empty-result message. Validation: frontend build and scripts/verify-explore-simple.mts passed (filter disclosure, retry, state exclusivity, mobile overflow).
 
 ### Automatic frontend releases
-CI/CD is consolidated in .github/workflows/ci.yml in the private [ZanAJA/LombaKuy](https://github.com/ZanAJA/LombaKuy) repository: pull requests run frontend builds and Go tests; passing main builds deploy the exact static artifact to the existing LombaKuy Vercel project. Action commits and CLI version are pinned, and the token is scoped to deployment through the `production` environment secret; see docs/VERCEL_DEPLOYMENT.md.
+CI/CD is consolidated in .github/workflows/ci.yml in the private [ZanAJA/LombaKuy](https://github.com/ZanAJA/LombaKuy) repository: pull requests run frontend builds and Go tests; passing main builds deploy the exact static artifact to the existing Kompekan Vercel project. Action commits and CLI version are pinned, and the token is scoped to deployment through the `production` environment secret; see docs/VERCEL_DEPLOYMENT.md.
 
 The production frontend shows the bundled, source-linked 2025 competition archive when `/api/competitions` returns 404. Those entries are marked closed and are read-only; the Go API and live catalog still need production hosting.
 

@@ -26,7 +26,7 @@ The hero uses a split LOMBA / LOMBA headline, a central original Three.js book, 
 
 ## Commands and actual results
 
-From `C:\Users\izyan\LombaKuy\frontend`:
+From `C:\Users\izyan\Kompekan\frontend`:
 
 ```text
 npm run typecheck

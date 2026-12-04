@@ -30,7 +30,7 @@ Sign in to the intended account, then open `/api/auth/me` on the same local orig
 
 Admins see an Admin navigation button. Direct URL: `http://127.0.0.1:5174/#/admin`. The API separately enforces authentication and the configured ID allowlist; hiding a button is not the access-control boundary.
 
-The attached interactive logs design is adapted to LombaKuy with search, multi-select level/service/status filters, expandable rows, refresh, and responsive table scrolling. It shows actual requests handled by workspace routes. It retains the newest 500 entries in memory; restart clears them. Admin-log reads are excluded. Entries record route templates, status and duration, never query strings, request bodies, email addresses or tokens. This is a request monitor, not a durable audit trail or a complete platform logging system.
+The attached interactive logs design is adapted to Kompekan with search, multi-select level/service/status filters, expandable rows, refresh, and responsive table scrolling. It shows actual requests handled by workspace routes. It retains the newest 500 entries in memory; restart clears them. Admin-log reads are excluded. Entries record route templates, status and duration, never query strings, request bodies, email addresses or tokens. This is a request monitor, not a durable audit trail or a complete platform logging system.
 
 ## Storage and verification
 

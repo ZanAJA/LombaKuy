@@ -108,5 +108,5 @@ if (-not $apiReady -or -not $webReady) {
 }
 
 $storage = (Invoke-RestMethod -Uri $apiUrl -TimeoutSec 3).storage
-Write-Host "LombaKuy is ready: $webUrl"
+Write-Host "Kompekan is ready: $webUrl"
 Write-Host "API health: $apiUrl (storage: $storage)"

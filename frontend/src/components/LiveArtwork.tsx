@@ -46,7 +46,7 @@ export function LiveArtwork({ kind, label, paused = false, onReadyChange }: {
   const handleReady = useCallback((result: ArtworkMetrics) => setMetrics(result), []);
   const handleFailure = useCallback(() => { setFailed(true); setMetrics(null); }, []);
   return <div ref={hostRef} className={`artwork-stage artwork-stage-${kind}`} role={kind === "hero" && ready ? "group" : "img"} aria-label={label} data-artwork={kind} data-render-mode={ready ? "webgl" : failed ? "unavailable" : "loading"} data-triangles={ready ? metrics?.triangles : undefined} data-draw-calls={ready ? metrics?.drawCalls : undefined}>
-    {!ready && <div className="artwork-fallback" aria-hidden="true"><img src="/lombakuy-mark.svg" alt="" width="220" height="220" /></div>}
+    {!ready && <div className="artwork-fallback" aria-hidden="true"><img src="/kompekan-mark.svg" alt="" width="220" height="220" /></div>}
     {shouldRender && <div className="artwork-scene" aria-hidden={kind === "hero" ? undefined : true}><ArtworkBoundary onFailure={handleFailure}><Suspense fallback={null}><ThreeArtwork kind={kind} paused={paused || reducedMotion || !visible} onReady={handleReady} onFailure={handleFailure} /></Suspense></ArtworkBoundary></div>}
   </div>;
 }

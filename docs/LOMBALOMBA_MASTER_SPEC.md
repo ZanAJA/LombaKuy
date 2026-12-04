@@ -1,4 +1,4 @@
-# LombaLomba — Master Product, UI/UX & Engineering Specification
+# Kompekan — Master Product, UI/UX & Engineering Specification
 
 **Dokumen handoff untuk Codex | Versi 1.0 | 19 Oktober 2026**  
 **Status:** Spesifikasi implementasi, bukan klaim bahwa semua fitur sudah selesai dibuat.  
@@ -7,13 +7,13 @@
 **Target desain Figma:** https://www.figma.com/design/vW95h2YVrhSJ3evZ9o5jYD/Untitled?node-id=0-1 (akses edit belum terverifikasi; implementasi tidak boleh tergantung Figma).  
 **Kode awal (jika tersedia):** `LombaLomba_ReactTS_Go_Prototype.zip` dari percakapan; perlakukan sebagai prototipe, bukan produk selesai.
 
-> **Instruksi inti kepada Codex:** Bangun LombaLomba sebagai aplikasi web nyata dan responsif. Frontend **React + Vite + TypeScript** (semua source `.ts` / `.tsx`, tanpa file JavaScript yang ditulis manual); backend **Go + Gin** untuk seluruh API, otorisasi, pemrosesan AI, dan matching; database **PostgreSQL + pgvector**. Estetika landing page terinspirasi ChainGPT Labs (editorial Swiss grid, oversized typography, dekorasi 3D pearl/navy/lavender), **bukan kloning**. Prioritaskan alur ekstraksi poster/guidebook → review data → tanya jawab AI dengan sitasi → pencarian teman lomba yang mengikuti aturan kompetisi. Berikan hasil berupa source yang berjalan, migrasi database, test, README, `.env.example`, dan bukti pengujian. Jangan mengklaim fitur berhasil sebelum benar-benar dites.
+> **Instruksi inti kepada Codex:** Bangun Kompekan sebagai aplikasi web nyata dan responsif. Frontend **React + Vite + TypeScript** (semua source `.ts` / `.tsx`, tanpa file JavaScript yang ditulis manual); backend **Go + Gin** untuk seluruh API, otorisasi, pemrosesan AI, dan matching; database **PostgreSQL + pgvector**. Estetika landing page terinspirasi ChainGPT Labs (editorial Swiss grid, oversized typography, dekorasi 3D pearl/navy/lavender), **bukan kloning**. Prioritaskan alur ekstraksi poster/guidebook → review data → tanya jawab AI dengan sitasi → pencarian teman lomba yang mengikuti aturan kompetisi. Berikan hasil berupa source yang berjalan, migrasi database, test, README, `.env.example`, dan bukti pengujian. Jangan mengklaim fitur berhasil sebelum benar-benar dites.
 
 ---
 
 ## 0. Ringkasan eksekutif
 
-**LombaLomba** adalah platform pencarian kompetisi dan pembentukan tim berbasis AI untuk mahasiswa dan peserta lomba. Pengguna mengunggah poster dan opsional guidebook (gambar/PDF), sistem melakukan **image extraction dengan multimodal LLM** untuk merangkum tanggal, biaya, hadiah, penyelenggara, kategori, link, dan aturan tim. Di halaman detail, pengguna dapat bertanya lewat **AI Chat di sidebar kanan** yang menjawab hanya berdasarkan bukti poster/guidebook, lengkap dengan sitasi halaman atau fragmen sumber. Terakhir, sistem merekomendasikan calon rekan tim berdasarkan skill, minat, ketersediaan, dan terutama **eligibility rules** (wajib satu universitas atau boleh beda universitas).
+**Kompekan** adalah platform pencarian kompetisi dan pembentukan tim berbasis AI untuk mahasiswa dan peserta lomba. Pengguna mengunggah poster dan opsional guidebook (gambar/PDF), sistem melakukan **image extraction dengan multimodal LLM** untuk merangkum tanggal, biaya, hadiah, penyelenggara, kategori, link, dan aturan tim. Di halaman detail, pengguna dapat bertanya lewat **AI Chat di sidebar kanan** yang menjawab hanya berdasarkan bukti poster/guidebook, lengkap dengan sitasi halaman atau fragmen sumber. Terakhir, sistem merekomendasikan calon rekan tim berdasarkan skill, minat, ketersediaan, dan terutama **eligibility rules** (wajib satu universitas atau boleh beda universitas).
 
 ### Prinsip produk
 
@@ -108,8 +108,8 @@
 
 **Style utama:** editorial, asimetris, border grid tipis, ruang kosong luas; referensi estetika ChainGPT Labs tanpa meniru aset/logo/struktur persis.
 
-- Header sederhana: logo asli **LombaLomba**, Explore, How it Works, Find a Team, Sign In, CTA "Get Started".
-- Hero desktop 1440 px, off-white, headline **"LombaLomba."** sangat besar dengan treatment navy + muted indigo.
+- Header sederhana: logo asli **Kompekan**, Explore, How it Works, Find a Team, Sign In, CTA "Get Started".
+- Hero desktop 1440 px, off-white, headline **"Kompekan."** sangat besar dengan treatment navy + muted indigo.
 - Subhead: “Temukan lombamu. Pahami aturannya. Bangun tim terbaikmu.”
 - Sebelah kanan: branded 3D hero mark (open-book/ribbon/abstract origami + star), pearl spheres dan orbit translucent.
 - Grid fitur: Poster Extraction, AI Competition Chat, Eligibility Rules, Team Matching, Deadline Tracking, Cross-campus Matching.
@@ -208,7 +208,7 @@ Wajib ada variant normal/hover/focus/disabled/loading untuk Button, TextInput, F
 
 ### 5.1 Konsep visual
 
-- Hero logo adalah **identitas asli LombaLomba**, metafora buku terbuka/poster/origami dengan aksen bintang (melambangkan peluang).
+- Hero logo adalah **identitas asli Kompekan**, metafora buku terbuka/poster/origami dengan aksen bintang (melambangkan peluang).
 - Material pearl white, frosted glass, brushed-silver, muted navy, translucent lilac; lighting soft studio dengan bayangan halus.
 - Ada 3–5 orbs transparan yang sebagian cropped di sudut komposisi, serta orbit lines tipis dan glints kecil.
 - Jangan memakai robot ChainGPT, aset/merk ChainGPT, atau menyalin komposisi mereka pixel-by-pixel.
@@ -793,7 +793,7 @@ go test ./...
 
 ## 17. Instruksi khusus untuk Codex (copy/paste sebagai prompt eksekusi)
 
-> Kamu adalah senior full-stack engineer dan product designer. Kerjakan repository LombaLomba berdasarkan `docs/LOMBALOMBA_MASTER_SPEC.md` sebagai source of truth. **Frontend React + Vite + TypeScript; backend Go + Gin; PostgreSQL + pgvector; Tailwind CSS/shadcn/ui; GSAP + Lenis; optional Three.js/R3F untuk 3D. Tidak boleh menulis kode aplikasi JavaScript biasa, tidak memakai Node backend/Next API.**
+> Kamu adalah senior full-stack engineer dan product designer. Kerjakan repository Kompekan berdasarkan `docs/LOMBALOMBA_MASTER_SPEC.md` sebagai source of truth. **Frontend React + Vite + TypeScript; backend Go + Gin; PostgreSQL + pgvector; Tailwind CSS/shadcn/ui; GSAP + Lenis; optional Three.js/R3F untuk 3D. Tidak boleh menulis kode aplikasi JavaScript biasa, tidak memakai Node backend/Next API.**
 >
 > Pertama, audit repo dan prototype yang tersedia. Tuliskan ringkasan fitur yang sudah ada, gap ke spec, serta langkah implementasi. Lanjutkan **Phase 0 kemudian Phase 1** sekarang; lakukan Phase berikutnya berurutan setelah jalur sebelumnya berjalan dan lolos test, jangan sekadar membuat mock. Pertahankan identitas broken white/navy/indigo/icy blue; gunakan landing editorial grid yang terinspirasi ChainGPT Labs (original implementation, not a clone); logo dan dekorasi 3D original dengan fallback accessible.
 >
@@ -816,7 +816,7 @@ go test ./...
 
 | Isu | Default MVP | Dapat diubah nanti |
 |---|---|---|
-| Nama brand | LombaLomba | Logo/wordmark dapat diperbarui |
+| Nama brand | Kompekan | Logo/wordmark dapat diperbarui |
 | Bahasa UI | Indonesia; struktur i18n | English pada P1 |
 | Public vs private extraction | Hasil draft private pemilik; dipublikasikan setelah konfirmasi/moderasi | Automated moderation pada P1 |
 | Verifikasi kampus | Self-claim + label unverified; moderator/edu email optional | SSO/email kampus di P1 |

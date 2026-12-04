@@ -2,7 +2,7 @@
 
 Reference: https://labs.chaingpt.org/residency
 
-The user explicitly retained the original off-white, navy, indigo, icy blue, and silver palette. The implementation follows the reference's composition and interaction patterns while retaining LombaLomba content and original assets. It is not a claim of pixel identity with the reference, whose colors, branding, copy, proprietary display font, and artwork differ.
+The user explicitly retained the original off-white, navy, indigo, icy blue, and silver palette. The implementation follows the reference's composition and interaction patterns while retaining Kompekan content and original assets. It is not a claim of pixel identity with the reference, whose colors, branding, copy, proprietary display font, and artwork differ.
 
 ## Implemented
 

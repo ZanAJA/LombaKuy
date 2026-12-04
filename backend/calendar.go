@@ -441,7 +441,7 @@ func calendarICS(view CalendarView, now time.Time) string {
 	write := func(line string) { out.WriteString(icsFold(line)) }
 	write("BEGIN:VCALENDAR")
 	write("VERSION:2.0")
-	write("PRODID:-//LombaLomba//Kalender Saya//ID")
+	write("PRODID:-//Kompekan//Kalender Saya//ID")
 	write("CALSCALE:GREGORIAN")
 	write("X-WR-CALNAME:Kalender Lomba Saya")
 	write("X-WR-TIMEZONE:Asia/Jakarta")
@@ -458,7 +458,7 @@ func calendarICS(view CalendarView, now time.Time) string {
 			}
 			digest := sha256.Sum256([]byte(fmt.Sprintf("%s|%s|%d|%s|%s", item.CompetitionID, event.Kind, index, event.Start, event.End)))
 			summary := event.Title + " — " + item.Title
-			description := "Tanggal dari data lomba di LombaLomba."
+			description := "Tanggal dari data lomba di Kompekan."
 			if event.Time != "" {
 				description = "Pukul " + event.Time + " WIB. " + description
 			}

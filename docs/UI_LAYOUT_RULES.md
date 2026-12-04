@@ -7,7 +7,7 @@ These are extracted implementation conventions, not a verbatim rules file.
 
 - Use a 4px spacing scale: 4, 8, 12, 16, 24, 32, 48px.
 - Application pages: 16px horizontal gutters on mobile; 32px from 768px.
-  Use 24px top padding. Keep LombaKuy's centered 1200px content maximum.
+  Use 24px top padding. Keep Kompekan's centered 1200px content maximum.
 - Page headers: 24px separation from content, 12px between title and action.
   Stack on small screens; align title and action horizontally from 640px.
 - Separate content groups by 16px. Use 12px gaps within panels and forms,
@@ -20,7 +20,7 @@ These are extracted implementation conventions, not a verbatim rules file.
   below content for the fixed mobile navigation.
 - Apply these density rules to application content. Marketing sections may
   use 48px or larger spacing to support artwork and display headings.
-- Preserve LombaKuy's palette, Wallpoet section headings, Roboto Mono body
+- Preserve Kompekan's palette, Wallpoet section headings, Roboto Mono body
   text, Lucide icons, and the user's request for no arrow icons.
 
 For future UI changes, follow these conventions rather than adding arbitrary
@@ -32,7 +32,7 @@ The landing page follows https://labs.chaingpt.org/ as the primary composition
 reference, superseding mbg-web density rules for marketing sections. Its public
 HTML/CSS was inspected: 44px container gutters, a 1:2:1 hero grid, ruled section
 headers, large geometric display typography and compact monospace descriptions.
-LombaKuy adapts these patterns in `frontend/src/labs-reference.css`, with 24px
+Kompekan adapts these patterns in `frontend/src/labs-reference.css`, with 24px
 tablet and 16px mobile gutters, stacked mobile content and original 3D artwork.
 Keep the existing off-white/navy/indigo/ice/silver colors. No reference logos,
 partner claims, testimonials, graphics or proprietary font files are copied.

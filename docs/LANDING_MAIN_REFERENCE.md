@@ -4,9 +4,9 @@
 
 The public [ChainGPT Labs main page](https://labs.chaingpt.org/) shows a broad ruled grid, oversized display type behind a central dimensional object, split information cells, numbered sections, restrained technical labels, and a narrow side rail. Browser inspection found a `Webflow` generator meta tag and public script references to GSAP/ScrollTrigger, Swiper, Lenis, and Unicorn Studio. This is evidence of client-side delivery only; it does not reveal the site's complete or backend stack.
 
-LombaLomba now uses those layout and motion principles with its own open-book/star sculpture, copy, content, and unchanged off-white/navy/indigo/icy-blue palette. The implementation honors the project's required React + Vite + TypeScript + Tailwind frontend and Go + Gin API. GSAP provides the entrance reveal, Lenis provides smooth scrolling when motion is allowed, and lazy Three.js renders original procedural models. Webflow, jQuery, the reference's canvas scene, fonts, logos, assets, and orange accent were not brought into the app.
+Kompekan now uses those layout and motion principles with its own open-book/star sculpture, copy, content, and unchanged off-white/navy/indigo/icy-blue palette. The implementation honors the project's required React + Vite + TypeScript + Tailwind frontend and Go + Gin API. GSAP provides the entrance reveal, Lenis provides smooth scrolling when motion is allowed, and lazy Three.js renders original procedural models. Webflow, jQuery, the reference's canvas scene, fonts, logos, assets, and orange accent were not brought into the app.
 
-The old `frontend/src/pages/Home.tsx` is retained as an inactive prototype; `HomeEditorial.tsx` is the active route. The former explorer concept PNG remains in `frontend/public/images` but is not loaded by the active landing. The active WebGL hero and fallback use the LombaLomba book/star mark.
+The old `frontend/src/pages/Home.tsx` is retained as an inactive prototype; `HomeEditorial.tsx` is the active route. The former explorer concept PNG remains in `frontend/public/images` but is not loaded by the active landing. The active WebGL hero and fallback use the Kompekan book/star mark.
 
 ## Changed files
 
@@ -16,7 +16,7 @@ The old `frontend/src/pages/Home.tsx` is retained as an inactive prototype; `Hom
 - `frontend/src/home-editorial.css` — full responsive ruled layout and controls.
 - `frontend/src/App.tsx` — active page route, grid control wiring, scoped GSAP reveal, and removal of the in-product device preview mockup.
 - `frontend/src/components/TopNav.tsx` — responsive navigation fit and demo labeling.
-- `frontend/src/components/SideDock.tsx` — original LombaLomba rail without placeholder social destinations.
+- `frontend/src/components/SideDock.tsx` — original Kompekan rail without placeholder social destinations.
 - `frontend/src/components/three/models.ts` — original hero book/star, orbit rings, and podium in place of the explorer bust.
 - `frontend/src/components/three/ThreeArtwork.tsx` — supported Three.js shadow map setting.
 - `frontend/src/styles.css` — clip horizontal overflow at the document root.
@@ -59,4 +59,4 @@ Vite still warns that the deferred Three.js chunk exceeds its default 500 kB unc
 
 ## Scope and limits
 
-All displayed competitions, the signed-in profile, notifications, and related examples remain fictional demo content. Upload, sourced chat, persisted auth, real invitations, and eligibility enforcement should be judged against their individual API status, not inferred from this landing. The responsive layout has been checked in the local browser; it is an original LombaLomba treatment inspired by the reference, not a pixel-identical copy or a claim about the reference's private implementation.
+All displayed competitions, the signed-in profile, notifications, and related examples remain fictional demo content. Upload, sourced chat, persisted auth, real invitations, and eligibility enforcement should be judged against their individual API status, not inferred from this landing. The responsive layout has been checked in the local browser; it is an original Kompekan treatment inspired by the reference, not a pixel-identical copy or a claim about the reference's private implementation.

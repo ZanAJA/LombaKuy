@@ -26,7 +26,7 @@ try {
  await page.locator('.lk-faq summary').first().click();if(!await page.locator('.lk-faq details').first().getAttribute('open').then((v:string|null)=>v!==null))throw Error('FAQ');checks.push('FAQ expands');
  await page.locator('.lk-hero-action button').click();await page.locator('dialog[open]').waitFor();await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'hidden'});checks.push('Upload opens sign-in; Escape closes');
  await page.getByRole('button',{name:'Lihat semua lomba',exact:true}).click();await page.locator('.explore-page').waitFor();checks.push('Explore navigation');
- await page.getByRole('button',{name:'Beranda LombaKuy',exact:true}).click();await page.locator('#lk-title').waitFor();
+ await page.getByRole('button',{name:'Beranda Kompekan',exact:true}).click();await page.locator('#lk-title').waitFor();
  await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:/menu/i}).click();await page.locator('.site-mobile-menu').waitFor();checks.push('Mobile menu opens');
  await page.getByRole('button',{name:/menu/i}).click();
  await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:1000});
