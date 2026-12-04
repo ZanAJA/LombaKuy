@@ -12,7 +12,8 @@
   background: transparent;
   color: var(--color-primary);
   text-align: left;
-  font: 400 23px/1.3 var(--font-display);
+  font: 700 20px/1.3 var(--font-display);
+  letter-spacing: -.01em;
   cursor: pointer;
 }
 .faq-item-heading button:hover { color: var(--color-indigo); }

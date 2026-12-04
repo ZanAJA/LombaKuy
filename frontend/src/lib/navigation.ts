@@ -5,10 +5,10 @@ export function readRoute(): { view: View; competitionId: string } {
   const allowed: View[] = ["home", "explore", "detail", "teams", "dashboard", "drafts", "admin", "calendar"];
   return {
     view: allowed.includes(path as View) ? path as View : "home",
-    competitionId: new URLSearchParams(query).get("competition") || "iisip-foto-2025",
+    competitionId: new URLSearchParams(query).get("competition") || "",
   };
 }
 
 export function navigate(view: View, competitionId: string) {
-  window.location.hash = `/${view}${view === "detail" || view === "teams" ? `?competition=${encodeURIComponent(competitionId)}` : ""}`;
+  window.location.hash = `/${view}${(view === "detail" || view === "teams") && competitionId ? `?competition=${encodeURIComponent(competitionId)}` : ""}`;
 }

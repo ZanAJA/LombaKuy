@@ -1,10 +1,10 @@
 /* The footer's sketchbook language, shared by public and workspace screens.
    Keep source posters and small reading text untextured. */
 :root {
-  --font-reading: 'Nunito', sans-serif;
-  --font-sans: 'Nunito', sans-serif;
-  --font-display: 'Patrick Hand', cursive;
-  --font-display-tech: 'Patrick Hand', cursive;
+  --font-reading: "DM Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-display-tech: "Outfit", system-ui, sans-serif;
   --sketch-radius: 18px 22px 17px 24px / 22px 17px 24px 18px;
   --color-stroke: var(--color-silver);
   --color-stroke-light: var(--color-silver);
@@ -14,22 +14,22 @@ body { background: var(--palette-paper); }
 #root .site-header { border-bottom: 2px solid var(--palette-navy); box-shadow: 0 3px 0 var(--palette-paper), 0 4px 0 var(--color-silver); }
 #root .site-header nav button { position: relative; }
 #root .site-header nav button:is(:hover,:focus-visible) { text-decoration: none; }
+/* Hover: a hand-drawn loop that is drawn around the word, not popped in.
+   The loop shape is a mask; a conic sweep (animated angle) reveals it stroke-like. */
+@property --nav-draw { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 #root .site-header nav button::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+  content: ""; position: absolute; left: -14px; right: -28px; top: -6px; bottom: -6px;
   background: currentColor; pointer-events: none;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q12 1 23 4 T45 4 T67 4 T89 4 Q104 1 119 3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  /* Erase from right to left with a straight vertical edge. */
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 280ms linear;
+  --nav-draw: 0deg;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M66 4 C108 1 119 40 66 46 C14 50 1 30 12 14 C22 3 52 1 90 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    conic-gradient(from 8deg at 55% 50%, #000 var(--nav-draw), transparent 0);
+  mask-composite: intersect; -webkit-mask-composite: source-in;
+  transition: --nav-draw 200ms linear;
 }
 #root .site-header nav button:is(:hover,:focus-visible)::after {
-  clip-path: inset(0);
-  animation: nav-underline-draw 380ms cubic-bezier(.25,.6,.35,1);
-  transition: none;
-}
-@keyframes nav-underline-draw {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+  --nav-draw: 360deg;
+  transition: --nav-draw 560ms cubic-bezier(.45,.05,.35,1);
 }
 @media (prefers-reduced-motion: reduce) {
   #root .site-header nav button::after { transition: none !important; animation: none !important; }
@@ -120,7 +120,7 @@ body { background: var(--palette-paper); }
 
 /* Open paper layout: whitespace separates content, not section rules. */
 #root :is(h1,h2,.lk-step-panel h3,.brand-wordmark,.dcf-brandname) {
-  font-family: var(--font-display); font-weight: 400; letter-spacing: 0; text-transform: none;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-transform: none;
 }
 #root .lk-hero .lk-hero-title { color: var(--palette-navy); background: none; -webkit-text-stroke: 0; }
 #root :is(.site-header,.mobile-bottom-nav,.lk-hero-foot,.lk-hero-cell,.lk-process-body,.lk-process-content,.lk-together,.lk-crew-footer,.dcf-bar,.lk-faq details,.poster-line,.poster-line-toolbar,.poster-line-controls,.poster-line-card dl) {
@@ -141,10 +141,10 @@ body { background: var(--palette-paper); }
 #root :is(.home-nav-inner,.lk-hero-art,.lk-faq > div,.lk-catalog-state) { border: 0; }
 #root .lk-hero-cell + .lk-hero-cell { border: 0; }
 .blueprint-grid-overlay { display: none; }
-#root .site-header button[aria-label="Beranda LombaKuy"] svg path {
+#root .site-header button[aria-label="Beranda Kompekan"] svg path {
   fill: var(--palette-paper); stroke: var(--palette-navy); stroke-width: 2.5; stroke-linejoin: round;
 }
-#root .lk-hero-label { font-family: var(--font-display); font-size: 18px; text-transform: none; letter-spacing: 0; }
+#root .lk-hero-label { font-family: var(--font-display); font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 #root .lk-hero-route { transition: background 180ms, transform 180ms; }
 #root .lk-hero-route:hover { transform: rotate(-.7deg) translateY(-2px); }
 #root .lk-hero-route:focus-visible { background: var(--palette-ice); }
@@ -179,17 +179,17 @@ body { background: var(--palette-paper); }
 @keyframes sketch-paper-hover { 40% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
 @keyframes sketch-drift { 0%,100% { transform: none; } 35% { transform: translateY(-7px) rotate(12deg); } 70% { transform: translateY(3px) rotate(-7deg); } }
 @keyframes sketch-note-in { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-/* Handwritten interface lettering, with calm readable copy underneath. */
+/* Display lettering on interface controls, with calm readable copy underneath. */
 #root .site-header nav button,
 #root :is(.lk-primary,.lk-text-link,.lk-step-tabs button,.lk-hero-route,.chamfer-btn,.workspace-button,.dcf-btn,.poster-line-controls button) {
-  font-family: var(--font-display); font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: .01em; text-transform: none;
+  font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none;
 }
-#root .site-header .brand-wordmark { font-size: 30px; }
-#root .lk-hero-label { font-size: 21px; }
+#root .site-header .brand-wordmark { font-size: 26px; }
+#root .lk-hero-label { font-size: 16px; }
 #root .lab-home :is(.lk-section-intro p,.lk-step-panel p,.lk-together p,.lk-faq p) { font-size: 17px; line-height: 1.7; }
 #root .lk-hero-route small { font-family: var(--font-reading); font-size: 13px; line-height: 1.5; }
-#root :is(.catalog-title-link,.poster-line-title,.lk-faq summary) { font-family: var(--font-display); font-size: 25px; font-weight: 400; line-height: 1.3; }
-#root .lk-step-tabs button { font-size: 19px; }
+#root :is(.catalog-title-link,.poster-line-title,.lk-faq summary) { font-family: var(--font-display); font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+#root .lk-step-tabs button { font-size: 15px; }
 .sketch-letter { display: inline-block; transform-origin: 50% 85%; }
 .sketch-lettering { display: inline-block; white-space: nowrap; }
 #root .lk-text-link { text-underline-offset: 8px; }

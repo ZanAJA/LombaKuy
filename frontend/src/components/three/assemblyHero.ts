@@ -2,7 +2,7 @@ import { Group, Mesh, MeshStandardMaterial, MeshPhysicalMaterial, CylinderGeomet
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-// Original LombaKuy assembly rig. All components are procedural, with no external assets.
+// Original Kompekan assembly rig. All components are procedural, with no external assets.
 export function assemblyHero() {
  const root = new Group();
  root.name = "robotic-assembly";

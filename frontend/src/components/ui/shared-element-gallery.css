@@ -5,18 +5,46 @@
 .poster-gallery-dialog { position: fixed; inset: 0; width: min(1120px,calc(100vw - 48px)); max-width: none; max-height: calc(100dvh - 48px); margin: auto; padding: 48px 32px 32px; border: 0; border-radius: 20px; color: var(--color-primary); background: var(--color-bg); overflow-y: auto; }
 .poster-gallery-dialog::backdrop { background: rgb(0 0 0 / .8); backdrop-filter: blur(14px); }
 .poster-gallery-close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-bg); color: var(--color-primary); z-index: 2; }
-.poster-gallery-expanded { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(260px,1fr); gap: 32px; align-items: center; }
-.poster-gallery-expanded > img { display: block; max-width: 100%; max-height: 75dvh; width: auto; height: auto; margin: auto; object-fit: contain; border-radius: 10px; touch-action: pan-x; }
-.poster-gallery-info { min-width: 0; }
-.poster-gallery-info h2 { font: 400 clamp(28px,3vw,40px)/1.15 var(--font-display); margin: 0 0 12px; }
-.poster-gallery-info p { color: var(--color-muted); margin: 0 0 24px; }
-.poster-gallery-info dl { display: grid; gap: 16px; margin: 0 0 32px; }
-.poster-gallery-info dt { font-size: 13px; color: var(--color-muted); }
-.poster-gallery-info dd { margin: 4px 0 0; font-size: 16px; }
-.poster-gallery-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-.poster-gallery-save { display: flex; align-items: center; gap: 8px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 24px; padding: 10px 16px; min-height: 44px; }
+/* Opened poster: the poster flies to the left column, details sit beside it (same layout as the transition demo, no back button). */
+.poster-gallery-expanded { display: grid; grid-template-columns: minmax(0,360px) minmax(0,1fr); gap: 36px; align-items: start; }
+.poster-gallery-expanded > img { display: block; width: 100%; height: auto; max-height: 72dvh; object-fit: contain; border-radius: 14px; touch-action: pan-x; }
+.poster-gallery-expanded > .competition-gallery-placeholder.large { max-width: none; margin: 0; }
+.poster-gallery-info { min-width: 0; padding-top: 4px; }
+.poster-gallery-organizer { font-size: 13px; color: var(--color-muted); margin: 0 0 8px; }
+.poster-gallery-info h2 { font: 700 clamp(28px,3vw,40px)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 0 18px; }
+.poster-gallery-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0 0 20px; }
+.poster-gallery-facts div { padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+.poster-gallery-facts dt { font-size: 12px; color: var(--color-muted); }
+.poster-gallery-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
+.poster-gallery-description { margin: 0 0 12px; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.poster-gallery-rule { margin: 0 0 24px; font-size: 14px; color: var(--color-muted); }
+.poster-gallery-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.poster-gallery-primary { min-height: 44px; padding: 10px 22px; border: 1px solid var(--color-primary); border-radius: 999px; background: var(--color-primary); color: var(--color-bg); font: inherit; font-weight: 700; cursor: pointer; }
+.poster-gallery-save { display: flex; align-items: center; gap: 8px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 10px 18px; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
+.poster-gallery-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; font-size: 14px; }
+.poster-gallery-links button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .poster-gallery-info a { text-decoration: underline; text-underline-offset: 4px; }
 .poster-gallery-dialog :is(button,a):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
 @media(min-width:1280px) { .competition-gallery { columns: 4; } }
-@media(max-width:767px) { .competition-gallery { columns: 2; column-gap: 16px; } .competition-gallery-tile { margin-bottom: 16px; } .poster-gallery-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 52px 20px 24px; } .poster-gallery-expanded { grid-template-columns: minmax(0,1fr); gap: 24px; } .poster-gallery-expanded > img { max-height: 60dvh; } }
+@media(max-width:767px) { .competition-gallery { columns: 2; column-gap: 16px; } .competition-gallery-tile { margin-bottom: 16px; } .poster-gallery-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 52px 20px 24px; } .poster-gallery-expanded { grid-template-columns: minmax(0,1fr); gap: 20px; } .poster-gallery-expanded > img { width: auto; max-width: 100%; max-height: 48dvh; margin: 0 auto; } .poster-gallery-facts { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .poster-gallery-facts div:last-child { grid-column: 1 / -1; } }
 @media(max-width:400px) { .competition-gallery { columns: 1; } }
+.competition-gallery-tile { text-align: left; color: var(--color-primary); }
+.competition-gallery-caption { display: grid; gap: 6px; padding: 10px 2px 0; }
+.competition-gallery-title { font-size: 15px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.competition-gallery-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--color-indigo); }
+.competition-gallery-status { padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; }
+.competition-gallery-placeholder { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; aspect-ratio: 4 / 5; padding: 18px; border: 1px solid var(--color-stroke); border-radius: 12px; background: var(--color-surface-soft); }
+.competition-gallery-placeholder span { font-size: 12px; color: var(--color-indigo); }
+.competition-gallery-placeholder strong { font: 700 20px/1.2 var(--font-display); letter-spacing: -.01em; }
+.competition-gallery-placeholder.large { width: 100%; max-width: 420px; margin: auto; }
+.competition-gallery-placeholder.large strong { font-size: 32px; }
+/* Tidy caption: organizer, two-line title (fixed height so rows line up), then status + deadline. */
+#root .competition-gallery-caption { display: grid; gap: 2px; padding: 12px 2px 0; }
+#root .competition-gallery-organizer { overflow: hidden; font-size: 12px; line-height: 1.4; color: var(--color-muted); text-overflow: ellipsis; white-space: nowrap; }
+#root .competition-gallery-title { min-height: calc(2 * 1.35em); font-size: 15px; font-weight: 600; line-height: 1.35; }
+#root .competition-gallery-meta { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 13px; color: var(--color-muted); }
+#root .competition-gallery-mode { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font-weight: 600; line-height: 1.5; color: var(--color-primary); }
+#root .competition-gallery-mode[data-mode="unknown"] { font-weight: 500; color: var(--color-muted); }
+#root .competition-gallery-deadline { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; }
+#root .competition-gallery-deadline > span { overflow: hidden; text-overflow: ellipsis; }
+#root .competition-gallery-deadline svg { flex: none; }

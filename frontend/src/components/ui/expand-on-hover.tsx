@@ -16,11 +16,11 @@ const samples = [
 ];
 type Poster = { id: string; title: string; organizer?: string; status?: string; src?: string; sample?: number };
 const PAGE_SIZE = 10;
-function SamplePoster({ index, active }: { index: number; active: boolean }) {
+function SamplePoster({ index }: { index: number }) {
   const sample = samples[index];
-  return <svg viewBox="0 0 360 480" preserveAspectRatio={active ? "xMidYMid meet" : "xMidYMid slice"} className="competition-sample-art" aria-hidden="true" style={{ background: sample[3], color: sample[4] }}>
+  return <svg viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet" className="competition-sample-art" aria-hidden="true" style={{ background: sample[3], color: sample[4] }}>
     <rect width="360" height="480" fill={sample[3]}/>
-    <text x="28" y="124" fill="currentColor" fontSize="68" fontFamily="Patrick Hand, sans-serif">{sample[2]}</text>
+    <text x="28" y="124" fill="currentColor" fontSize="68" fontFamily="Outfit, system-ui, sans-serif" fontWeight="700">{sample[2]}</text>
     <g fill="none" stroke="currentColor" strokeWidth="2" transform={`translate(180 265) rotate(${index * 17})`}>
       {Array.from({ length: 7 }, (_, i) => index % 3 === 0
         ? <ellipse key={i} rx={36 + i * 12} ry="96" transform={`rotate(${i * 25})`}/>
@@ -28,8 +28,8 @@ function SamplePoster({ index, active }: { index: number; active: boolean }) {
           ? <rect key={i} x={-84 + i * 9} y={-84 + i * 9} width={168 - i * 18} height={168 - i * 18} transform={`rotate(${i * 9})`}/>
           : <circle key={i} cx={-36 + i * 12} cy="0" r={70 + (i % 2) * 14}/>)}
     </g>
-    <text x="28" y="414" fill="currentColor" fontSize="18" fontFamily="Nunito, sans-serif" letterSpacing="3">{sample[1]}</text>
-    <text x="28" y="448" fill="currentColor" fontSize="12" fontFamily="Nunito, sans-serif">Eksplorasi visual · Bukan lomba aktif</text>
+    <text x="28" y="414" fill="currentColor" fontSize="18" fontFamily="DM Sans, system-ui, sans-serif" letterSpacing="3">{sample[1]}</text>
+    <text x="28" y="448" fill="currentColor" fontSize="12" fontFamily="DM Sans, system-ui, sans-serif">Eksplorasi visual · Bukan lomba aktif</text>
   </svg>;
 }
 export function CompetitionPosterGallery({ competitions, onSelect }: { competitions: Competition[]; onSelect: (id: string) => void }) {
@@ -63,7 +63,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
   return <div className="competition-expand" role="region" aria-label="Pilihan poster kompetisi">
     <div className="competition-expand-track" ref={trackRef}>
       {items.map((item, index) => <button key={item.id} type="button" className="competition-expand-poster" data-active={active.id === item.id}
-        style={{ "--panel-weight": active.id === item.id ? 3.4 : 1, "--poster-ratio": item.src ? imageRatios[item.src] ?? 0.75 : 0.75 } as CSSProperties}
+        style={{ "--poster-ratio": item.src ? imageRatios[item.src] ?? 0.75 : 0.75 } as CSSProperties}
         aria-label={`Pratinjau ${item.sample !== undefined ? "contoh poster: " : ""}${item.title}`} aria-pressed={active.id === item.id}
         onPointerEnter={event => { if (event.pointerType === "mouse") setActiveId(item.id); }}
         onFocus={() => setActiveId(item.id)} onClick={() => setActiveId(item.id)}
@@ -72,7 +72,7 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
           if (next < 0) return;
           event.preventDefault(); (event.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus();
         }}>
-        <span className="competition-expand-art">{item.sample !== undefined ? <SamplePoster index={item.sample} active={active.id === item.id}/> : <img src={item.src} alt={`Poster ${item.title}`} loading="lazy" draggable={false} onLoad={event => { const img = event.currentTarget; if (img.naturalHeight > 0) setImageRatios(previous => ({ ...previous, [item.src!]: img.naturalWidth / img.naturalHeight })); }} onError={() => setFailed(previous => new Set(previous).add(item.src!))}/>}</span>
+        <span className="competition-expand-art">{item.sample !== undefined ? <SamplePoster index={item.sample}/> : <img src={item.src} alt={`Poster ${item.title}`} loading="lazy" draggable={false} onLoad={event => { const img = event.currentTarget; if (img.naturalHeight > 0) setImageRatios(previous => ({ ...previous, [item.src!]: img.naturalWidth / img.naturalHeight })); }} onError={() => setFailed(previous => new Set(previous).add(item.src!))}/>}</span>
       </button>)}
     </div>
     <div className="competition-expand-caption" aria-hidden={active.sample !== undefined ? true : undefined}>

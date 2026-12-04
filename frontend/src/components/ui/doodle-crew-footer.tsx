@@ -230,6 +230,8 @@ export interface DoodleCrewFooterProps {
   wordmark?: string
   /** Omit selected glyphs while preserving the artwork's layout. */
   hiddenLetterIndices?: readonly number[]
+  /** Draws the brand rosette, in the same ink, in place of the letter at this index. */
+  logoLetterIndex?: number
   /** Render the illustrated stage as a hero without footer navigation. */
   asHero?: boolean
   /** Brand name, top left. */
@@ -582,6 +584,35 @@ const measure = (word: string, family: string): Metrics | null => {
   return { advances, cap }
 }
 
+// The brand rosette (a scalloped medal with "1" and two ribbon tails) in a 100 x 112 box,
+// in the logo's own colours; the shared ink filter gives it the same scratchy texture as the letters.
+const ROSETTE_SCALLOPS = Array.from({ length: 14 }, (_, k) => {
+  const a = -Math.PI / 2 + (k * Math.PI * 2) / 14
+  return [50 + 40 * Math.cos(a), 50 + 40 * Math.sin(a)] as const
+})
+const RosetteGlyph = ({ x, width, cap }: { x: number; width: number; cap: number }) => {
+  const s = cap / 112
+  const tx = x + (width - 100 * s) / 2
+  const gold = "#F5B301"
+  return (
+    <g transform={"translate(" + tx.toFixed(2) + " " + (-cap + s).toFixed(2) + ") scale(" + s.toFixed(4) + ")"}>
+      <g style={{ fill: "var(--dcf-ink)", stroke: "var(--dcf-ink)" }} strokeWidth="6" strokeLinejoin="round">
+        <path d="M40 80 30 103 16 105 16 112 38 110 52 86Z" />
+        <path d="M60 80 76 95 72 112 82 112 86 93 66 76Z" />
+        {ROSETTE_SCALLOPS.map(([cx, cy], k) => <circle key={k} cx={cx.toFixed(2)} cy={cy.toFixed(2)} r="11" />)}
+        <circle cx="50" cy="50" r="40" />
+      </g>
+      <path d="M40 80 30 103 16 105 16 112 38 110 52 86Z" fill="#D7263D" />
+      <path d="M60 80 76 95 72 112 82 112 86 93 66 76Z" fill="#B81D31" />
+      {ROSETTE_SCALLOPS.map(([cx, cy], k) => <circle key={k} cx={cx.toFixed(2)} cy={cy.toFixed(2)} r="11" fill={gold} />)}
+      <circle cx="50" cy="50" r="40" fill={gold} />
+      <circle cx="50" cy="50" r="33" fill="none" style={{ stroke: "var(--dcf-ink)" }} strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="31" fill="#FFD34D" />
+      <path d="M45 72V41H37V30H59V72Z" fill="#7A4A00" />
+    </g>
+  )
+}
+
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
 const Link = ({ link, className }: { link: FooterLink; className?: string }) =>
@@ -599,6 +630,7 @@ const Link = ({ link, className }: { link: FooterLink; className?: string }) =>
 export default function DoodleCrewFooter({
   wordmark = "MISCHIEF",
   hiddenLetterIndices = [],
+  logoLetterIndex = -1,
   asHero = false,
   brand = "mischief",
   blurb = "We draw every frame by hand and ship a new chapter every season. Come make a little trouble with us.",
@@ -1038,7 +1070,7 @@ export default function DoodleCrewFooter({
       {!asHero && <div className="dcf-top dcf-rise" style={{ "--d": "0ms" } as React.CSSProperties}>
         <div className="dcf-brand">
           <span className="dcf-logo" aria-hidden="true">
-            <img src="/lombakuy-megaphone.svg" alt="" width="30" height="30" />
+            <img src="/kompekan-favicon.svg" alt="" width="30" height="30" />
           </span>
           <span className="dcf-brandname">{brand}</span>
         </div>
@@ -1109,9 +1141,15 @@ export default function DoodleCrewFooter({
               c === " " || hiddenLetterIndices.includes(i) ? null : (
                 <g key={i} className="dcf-letter" style={{ "--d": tl.letter(i) + "ms", "--r": ((hash(i * 2.3) - 0.5) * 9).toFixed(2) + "deg" } as React.CSSProperties}>
                   <g className="dcf-glyph">
-                    <text x={layout.x[i]} y={0} fontSize={FONT_SIZE} fontWeight={900} style={{ fontFamily }} filter={"url(#" + uid + "-ink)"}>
-                      {c}
-                    </text>
+                    {i === logoLetterIndex ? (
+                      <g filter={"url(#" + uid + "-ink)"}>
+                        <RosetteGlyph x={layout.x[i]} width={layout.w[i]} cap={cap} />
+                      </g>
+                    ) : (
+                      <text x={layout.x[i]} y={0} fontSize={FONT_SIZE} fontWeight={900} style={{ fontFamily }} filter={"url(#" + uid + "-ink)"}>
+                        {c}
+                      </text>
+                    )}
                   </g>
                   <path
                     className="dcf-dust"

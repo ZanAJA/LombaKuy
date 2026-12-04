@@ -1,4 +1,4 @@
-/* Mosa's composition, with original LombaKuy content and theme tokens. */
+/* Mosa's composition, with original Kompekan content and theme tokens. */
 #root .lab-home.mosa-home { width: 100%; max-width: 1380px; margin: 0 auto; padding: 0; border: 0; overflow: clip; }
 #root .mosa-home > section { border: 0; padding: 96px 32px; margin: 0; }
 #root .mosa-home .mosa-hero { position: relative; isolation: isolate; display: flex; align-items: stretch; min-height: 0; height: auto; max-height: none; padding: 0 0 96px; }
@@ -9,7 +9,7 @@
 .mosa-hero-scene { position: absolute; z-index: -1; width: 64%; right: 0; top: 0; bottom: 260px; display: flex; align-items: center; }
 #root .mosa-hero-scene .sketch-art { width: 100%; height: 100%; max-height: none; }
 .mosa-hero-content { max-width: 680px; }
-#root .mosa-home h1 { font-size: clamp(42px, 5.2vw, 64px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 24px; font-weight: 400; }
+#root .mosa-home h1 { font-size: clamp(42px, 5.2vw, 64px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 24px; font-weight: 700; }
 #root .mosa-hero-content > p { max-width: 440px; font-size: 16px; line-height: 1.6; margin: 0 0 32px; color: var(--color-muted); }
 .mosa-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
 #root .mosa-home .mosa-hero-note { position: absolute; bottom: 48px; right: 32px; margin: 0; font-size: 13px; line-height: 1.7; text-align: right; color: var(--color-muted); }
@@ -17,7 +17,7 @@
 .mosa-section-heading { max-width: 768px; margin-bottom: 64px; }
 .mosa-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-bottom: 20px; color: var(--color-muted); }
 .mosa-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-#root .mosa-home h2 { font-size: clamp(32px, 3.5vw, 44px); line-height: 1.15; letter-spacing: -.02em; font-weight: 400; margin: 0; }
+#root .mosa-home h2 { font-size: clamp(32px, 3.5vw, 44px); line-height: 1.15; letter-spacing: -.02em; font-weight: 700; margin: 0; }
 .mosa-section-heading h2 span { color: var(--palette-navy); }
 .mosa-feature-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .mosa-feature-grid > .overview-ground { position: absolute; top: 194px; left: 0; width: 100%; height: 48px; pointer-events: none; color: var(--palette-navy); }
@@ -47,7 +47,7 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes overview-drift { 0%,100% { transform: none; } 50% { transform: translateY(-4px) rotate(5deg); } }
-#root .mosa-feature-grid h3 { font-size: clamp(23px,2vw,27px); line-height: 1.18; font-weight: 400; margin: 28px 0 12px; }
+#root .mosa-feature-grid h3 { font-size: clamp(23px,2vw,27px); line-height: 1.18; font-weight: 600; letter-spacing: -.01em; margin: 28px 0 12px; }
 #root .mosa-feature-grid p { font-size: 15px; line-height: 1.6; max-width: 38ch; margin: 0; color: var(--palette-navy); }
 #root .mosa-home .lk-section-intro { display: block; max-width: 768px; padding: 0; border: 0; margin-bottom: 56px; }
 #root .mosa-home .lk-section-intro p { max-width: 440px; margin: 20px 0; font-size: 16px; line-height: 1.6; }

@@ -14,6 +14,7 @@
 .workspace-button.secondary { background: transparent; color: var(--color-primary); border: 1px solid var(--color-indigo); }
 .workspace-note { color: var(--color-indigo); font-size: 13px; line-height: 1.65; }
 .workspace-error { padding: 14px; border-left: 3px solid var(--color-error); color: var(--color-error); }
+.workspace-hint { padding: 14px; border-left: 3px solid var(--color-indigo); color: var(--color-primary); font-size: 14px; line-height: 1.6; }
 .workspace-success { padding: 14px; border-left: 3px solid var(--color-success); color: var(--color-success); }
 .workspace-row { padding-block: 16px; border-bottom: 1px solid var(--color-stroke); display: flex; justify-content: space-between; align-items: center; gap: 16px; overflow-wrap: anywhere; }
 .workspace-dialog { border: 1px solid var(--color-stroke); background: var(--color-bg); color: var(--color-primary); width: min(480px,calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 26px; margin: auto; }
@@ -46,3 +47,9 @@
 .poster-slide-picker img { width: 100%; height: 100%; object-fit: cover; }
 .poster-source-switch button:focus-visible, .poster-slide-picker button:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 3px; }
 
+/* Signed-out Cari Tim, after the familiar logged-out pattern (Airbnb Wishlists,
+   GitHub, Notion): no box, a short heading, one sentence, one normal-size button. */
+#root .workspace-signin { display: grid; justify-items: start; gap: 8px; max-width: 560px; padding: 8px 0 0; }
+#root .workspace-page .workspace-signin h2 { margin: 16px 0 0; font: 700 26px/1.1 var(--font-display); letter-spacing: -.02em; }
+#root .workspace-signin p { margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: var(--color-muted); }
+#root .workspace-signin .workspace-button { min-width: 0; padding-inline: 32px; }

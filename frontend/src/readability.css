@@ -1,5 +1,5 @@
 /* Clear reading typography; the display face remains on branding and headings. */
-:root { --font-reading: "Roboto Mono", monospace; }
+:root { --font-reading: "DM Sans", system-ui, sans-serif; }
 .workspace-page, .workspace-dialog, .competition-detail, .admin-page { font-family: var(--font-reading); }
 .workspace-field input, .workspace-field textarea, .workspace-field select, .workspace-note, .workspace-button, .competition-detail p, .competition-detail button, .competition-detail a { font-family: var(--font-reading); font-size: 15px; line-height: 1.55; }
 .workspace-field { font-family: var(--font-reading); font-size: 14px; line-height: 1.5; }

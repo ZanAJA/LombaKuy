@@ -9,7 +9,7 @@ export function SideDock({ onToggleGrid, gridActive = false }: SideDockProps) {
   return (
     <aside
       className="hidden xl:flex fixed right-0 top-0 bottom-0 z-40 w-11 flex-col items-center justify-between py-6 border-l border-[var(--color-primary)]/20 bg-[var(--color-bg)]"
-      aria-label="LombaKuy display controls"
+      aria-label="Kompekan display controls"
     >
       {/* Top Crosshair / Target Reticle */}
       <button
@@ -32,7 +32,7 @@ export function SideDock({ onToggleGrid, gridActive = false }: SideDockProps) {
         <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]/20" />
       </div>
 
-      <span className="text-[9px] tracking-widest text-[var(--color-indigo)] [writing-mode:vertical-rl]" aria-hidden="true">LOMBAKUY / 2026</span>
+      <span className="text-[9px] tracking-widest text-[var(--color-indigo)] [writing-mode:vertical-rl]" aria-hidden="true">KOMPEKAN / 2026</span>
     </aside>
   );
 }

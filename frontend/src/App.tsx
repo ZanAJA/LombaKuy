@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import ChessGridTransition, { type ChessGridTransitionHandle } from "./components/ui/chess-grid-transition";
+import FadeSlideTransition, { type FadeSlideTransitionHandle } from "./components/ui/fade-slide-transition";
 import { Admin } from "./pages/Admin";
 import { useSmoothScroll } from "./lib/useSmoothScroll";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -32,7 +32,7 @@ const pageTitles: Record<Exclude<View, "home" | "detail">, string> = {
 };
 
 export default function App() {
-  const transition = useRef<ChessGridTransitionHandle>(null);
+  const transition = useRef<FadeSlideTransitionHandle>(null);
   const pendingSection = useRef<string | null>(null);
   const initialRoute = useRef(readRoute());
   const [view, setView] = useState<View>(initialRoute.current.view);
@@ -95,6 +95,8 @@ export default function App() {
 
   const go = (to: View) => {
     if ((to === "dashboard" || to === "drafts" || to === "calendar") && !currentUser) { setAuthModalOpen(true); return; }
+    // Asisten AI needs a chosen competition; without one, send people to pick one first.
+    if (to === "detail" && !competitions.some(item => item.id === nextRoute.current.competitionId)) to = "explore";
     changeRoute({ view: to, competitionId: nextRoute.current.competitionId });
   };
 
@@ -120,7 +122,7 @@ export default function App() {
     if (saveBusy) return;
     setSaveBusy(true); setActionError("");
     try { setCurrentUser(await workspaceRequest<UserProfile>(`/bookmarks/${encodeURIComponent(id)}`, "POST", { saved: !savedCompetitions.includes(id) })); }
-    catch (failure) { setActionError(failure instanceof Error ? failure.message : "Bookmark could not be saved"); }
+    catch (failure) { setActionError(failure instanceof Error ? failure.message : "Lomba belum bisa disimpan. Coba lagi."); }
     finally { setSaveBusy(false); }
   };
 
@@ -129,12 +131,12 @@ export default function App() {
 
   useEffect(() => {
     if (view === "home") {
-      document.title = "LombaKuy";
+      document.title = "Kompekan";
     } else if (view === "detail") {
       const name = currentCompetition?.title.trim() || (catalogLoading ? "Memuat Lomba" : "Lomba Tidak Ditemukan");
-      document.title = `${name} | LombaKuy`;
+      document.title = `${name} | Kompekan`;
     } else {
-      document.title = `${pageTitles[view]} | LombaKuy`;
+      document.title = `${pageTitles[view]} | Kompekan`;
     }
   }, [view, currentCompetition?.title, catalogLoading]);
 
@@ -170,7 +172,7 @@ export default function App() {
       {actionError && <p role="alert" className="workspace-error">{actionError}</p>}
 
       <div key={`${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
-        {(view === "dashboard" || view === "drafts" || view === "calendar") && !currentUser && <main className="workspace-page"><h1>Private workspace</h1><p>Sign in to access your saved information.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Sign in</button></main>}
+        {(view === "dashboard" || view === "drafts" || view === "calendar") && !currentUser && <main className="workspace-page"><h1>Masuk dulu, yuk</h1><p>Halaman ini berisi profil, lomba tersimpan, dan draf pribadi Anda.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Masuk</button></main>}
         {view === "admin" && <Admin user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
         {view === "drafts" && currentUser && <Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/>}
         {view === "home" && (
@@ -188,10 +190,11 @@ export default function App() {
             selectCompetition={selectCompetition}
             savedCompetitions={savedCompetitions}
             onToggleSave={toggleSaveCompetition}
+            onFindTeam={id => changeRoute({ view: "teams", competitionId: id })}
           />
         )}
 
-        {view === "detail" && !currentCompetition && <main className="workspace-page"><h1>{catalogLoading ? "Memuat lomba..." : "Lomba tidak ditemukan"}</h1><p>{catalogError || "Kembali ke Jelajahi untuk memilih lomba."}</p><button onClick={retryCatalog}>Coba lagi</button></main>}
+        {view === "detail" && !currentCompetition && <main className="workspace-page"><h1>{catalogLoading ? "Memuat lomba..." : competitionId ? "Lomba tidak ditemukan" : "Pilih lomba dulu"}</h1><p>{catalogError || "Pilih lomba dari halaman Jelajahi untuk melihat detail dan bertanya ke asisten."}</p><div className="workspace-actions"><button className="workspace-button" onClick={() => go("explore")}>Ke Jelajahi</button>{catalogError && <button className="workspace-button secondary" onClick={retryCatalog}>Coba lagi</button>}</div></main>}
         {view === "detail" && currentCompetition && (
           <Detail
             competition={currentCompetition}
@@ -245,7 +248,7 @@ export default function App() {
     </div>
   );
 
-  return <ChessGridTransition ref={transition} onComplete={finishNavigation}>{appContent}</ChessGridTransition>;
+  return <FadeSlideTransition ref={transition} onComplete={finishNavigation}>{appContent}</FadeSlideTransition>;
 }
 
 
