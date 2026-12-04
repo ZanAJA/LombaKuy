@@ -47,7 +47,7 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes overview-drift { 0%,100% { transform: none; } 50% { transform: translateY(-4px) rotate(5deg); } }
-#root .mosa-feature-grid h3 { font-size: clamp(23px,2vw,27px); line-height: 1.18; font-weight: 600; letter-spacing: -.01em; margin: 28px 0 12px; }
+#root .mosa-feature-grid h3 { font-family: var(--font-display); font-size: clamp(23px,2vw,27px); line-height: 1.18; font-weight: 700; letter-spacing: -.02em; margin: 28px 0 12px; }
 #root .mosa-feature-grid p { font-size: 15px; line-height: 1.6; max-width: 38ch; margin: 0; color: var(--palette-navy); }
 #root .mosa-home .lk-section-intro { display: block; max-width: 768px; padding: 0; border: 0; margin-bottom: 56px; }
 #root .mosa-home .lk-section-intro p { max-width: 440px; margin: 20px 0; font-size: 16px; line-height: 1.6; }

@@ -16,7 +16,7 @@ import (
 )
 
 func TestOAuthProvidersEndToEnd(t *testing.T) {
-	for _, provider := range []string{"google", "github"} {
+	for _, provider := range []string{"google", "facebook"} {
 		t.Run(provider, func(t *testing.T) {
 			w, router := setupWorkspace(t)
 			var challenge string
@@ -37,14 +37,12 @@ func TestOAuthProvidersEndToEnd(t *testing.T) {
 					if provider == "google" {
 						fmt.Fprint(rw, `{"sub":"123","email":"oauth@example.test","name":"OAuth User","email_verified":true}`)
 					} else {
-						fmt.Fprint(rw, `{"id":123,"login":"oauth-user"}`)
+						fmt.Fprint(rw, `{"id":"123","name":"OAuth User","email":"oauth@example.test"}`)
 					}
-				case "/emails":
-					fmt.Fprint(rw, `[{"email":"oauth@example.test","primary":true,"verified":true}]`)
 				}
 			}))
 			defer server.Close()
-			w.oauthProviders[provider] = oauthProvider{Config: oauth2.Config{ClientID: "test-id", ClientSecret: "test-secret", Endpoint: oauth2.Endpoint{AuthURL: server.URL + "/authorize", TokenURL: server.URL + "/token", AuthStyle: oauth2.AuthStyleInParams}}, UserURL: server.URL + "/user", EmailURL: server.URL + "/emails"}
+			w.oauthProviders[provider] = oauthProvider{Config: oauth2.Config{ClientID: "test-id", ClientSecret: "test-secret", Endpoint: oauth2.Endpoint{AuthURL: server.URL + "/authorize", TokenURL: server.URL + "/token", AuthStyle: oauth2.AuthStyleInParams}}, UserURL: server.URL + "/user"}
 			for i := 0; i < 2; i++ {
 				start := httptest.NewRecorder()
 				router.ServeHTTP(start, httptest.NewRequest("GET", "/api/auth/oauth/"+provider+"/start", nil))
@@ -110,7 +108,7 @@ func TestOAuthRejectsInvalidAttempts(t *testing.T) {
 			attempt.Expires = time.Now().Add(-time.Minute)
 		}
 		if scenario == "wrong-provider" {
-			attempt.Provider = "github"
+			attempt.Provider = "facebook"
 		}
 		w.oauthAttempts[sessionKey(state)] = attempt
 		request := httptest.NewRequest("GET", "/api/auth/oauth/google/callback?code=secret&state="+state, nil)
@@ -161,15 +159,13 @@ func TestOAuthRejectsUnverifiedEmail(t *testing.T) {
 		rw.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/google" {
 			fmt.Fprint(rw, `{"sub":"123","email":"unverified@example.test","email_verified":false}`)
-		} else if r.URL.Path == "/github" {
-			fmt.Fprint(rw, `{"id":123,"login":"test"}`)
 		} else {
-			fmt.Fprint(rw, `[{"email":"unverified@example.test","primary":true,"verified":false}]`)
+			fmt.Fprint(rw, `{"id":"123","name":"No Email"}`)
 		}
 	}))
 	defer server.Close()
-	for _, provider := range []string{"google", "github"} {
-		_, err := w.providerIdentity(context.Background(), provider, oauthProvider{UserURL: server.URL + "/" + provider, EmailURL: server.URL + "/emails"}, &oauth2.Token{AccessToken: "test"})
+	for _, provider := range []string{"google", "facebook"} {
+		_, err := w.providerIdentity(context.Background(), provider, oauthProvider{UserURL: server.URL + "/" + provider}, &oauth2.Token{AccessToken: "test"})
 		if err == nil {
 			t.Fatal(provider, "accepted unverified email")
 		}

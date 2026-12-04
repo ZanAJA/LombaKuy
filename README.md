@@ -264,7 +264,7 @@ Explore now has one toolbar for search, category, result mode, and additional ca
 
 Validation: frontend build passed. Browser checks verified category/saved/reset behavior, measured 9:16 poster frames, advancing wheel scroll, modal scroll lock/unlock, no mobile horizontal page overflow, and native scrolling under reduced motion. No backend or database changes.
 
-## Google/GitHub sign-in and admin logs
+## Google/Facebook sign-in and admin logs
 
 See [OAuth and admin setup](docs/OAUTH_ADMIN_SETUP.md) for provider callback URLs, server-only credentials, admin access, storage behavior and verification.
 

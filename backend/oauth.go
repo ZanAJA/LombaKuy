@@ -11,7 +11,6 @@ import (
 	"net/mail"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
@@ -21,7 +20,7 @@ import (
 
 type oauthProvider struct {
 	Config            oauth2.Config
-	UserURL, EmailURL string
+	UserURL string
 }
 type oauthAttempt struct {
 	Provider, Verifier string
@@ -41,7 +40,7 @@ func (w *Workspace) configureOAuth() {
 	w.oauthProviders = map[string]oauthProvider{}
 	w.oauthAttempts = map[string]oauthAttempt{}
 	w.oauthHTTP = &http.Client{Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("OAuth redirect refused") }}
-	for _, name := range []string{"google", "github"} {
+	for _, name := range []string{"google", "facebook"} {
 		prefix := strings.ToUpper(name)
 		config := oauth2.Config{ClientID: os.Getenv(prefix + "_CLIENT_ID"), ClientSecret: os.Getenv(prefix + "_CLIENT_SECRET"), RedirectURL: w.oauthOrigin + "/api/auth/oauth/" + name + "/callback"}
 		provider := oauthProvider{Config: config}
@@ -50,10 +49,10 @@ func (w *Workspace) configureOAuth() {
 			provider.Config.Scopes = []string{"openid", "email", "profile"}
 			provider.UserURL = "https://openidconnect.googleapis.com/v1/userinfo"
 		} else {
-			provider.Config.Endpoint = oauth2.Endpoint{AuthURL: "https://github.com/login/oauth/authorize", TokenURL: "https://github.com/login/oauth/access_token", AuthStyle: oauth2.AuthStyleInParams}
-			provider.Config.Scopes = []string{"read:user", "user:email"}
-			provider.UserURL = "https://api.github.com/user"
-			provider.EmailURL = "https://api.github.com/user/emails"
+			// Facebook Login; keep the Graph API version current (v26.0 released July 2026).
+			provider.Config.Endpoint = oauth2.Endpoint{AuthURL: "https://www.facebook.com/v26.0/dialog/oauth", TokenURL: "https://graph.facebook.com/v26.0/oauth/access_token", AuthStyle: oauth2.AuthStyleInParams}
+			provider.Config.Scopes = []string{"public_profile", "email"}
+			provider.UserURL = "https://graph.facebook.com/v26.0/me?fields=id,name,email"
 		}
 		w.oauthProviders[name] = provider
 	}
@@ -63,7 +62,7 @@ func (w *Workspace) providerEnabled(name string) bool {
 	return ok && w.oauthOrigin != "" && p.Config.ClientID != "" && p.Config.ClientSecret != ""
 }
 func (w *Workspace) oauthStatus(c *gin.Context) {
-	c.JSON(200, gin.H{"google": w.providerEnabled("google"), "github": w.providerEnabled("github")})
+	c.JSON(200, gin.H{"google": w.providerEnabled("google"), "facebook": w.providerEnabled("facebook")})
 }
 func (w *Workspace) oauthCookie(c *gin.Context, value string, maxAge int) {
 	c.SetSameSite(http.SameSiteLaxMode)
@@ -198,36 +197,20 @@ func (w *Workspace) providerIdentity(ctx context.Context, name string, provider 
 		}
 		identity = oauthIdentity{user.Sub, user.Email, user.Name}
 	} else {
+		// Facebook returns email only for a confirmed address the user agreed to share;
+		// a missing email is rejected below.
 		var user struct {
-			ID    int64  `json:"id"`
-			Login string `json:"login"`
+			ID    string `json:"id"`
 			Name  string `json:"name"`
+			Email string `json:"email"`
 		}
 		if err := w.providerJSON(ctx, provider.UserURL, token.AccessToken, &user); err != nil {
 			return identity, err
 		}
-		if user.ID <= 0 {
+		if user.ID == "" {
 			return identity, errors.New("invalid identity")
 		}
-		var emails []struct {
-			Email    string `json:"email"`
-			Primary  bool   `json:"primary"`
-			Verified bool   `json:"verified"`
-		}
-		if err := w.providerJSON(ctx, provider.EmailURL, token.AccessToken, &emails); err != nil {
-			return identity, err
-		}
-		identity.Subject = strconv.FormatInt(user.ID, 10)
-		identity.Name = user.Name
-		if identity.Name == "" {
-			identity.Name = user.Login
-		}
-		for _, email := range emails {
-			if email.Primary && email.Verified {
-				identity.Email = email.Email
-				break
-			}
-		}
+		identity = oauthIdentity{user.ID, user.Email, user.Name}
 	}
 	identity.Email = strings.ToLower(strings.TrimSpace(identity.Email))
 	identity.Name = strings.TrimSpace(identity.Name)

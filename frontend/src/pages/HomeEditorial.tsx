@@ -4,7 +4,7 @@ import { FaqItem } from "../components/ui/faq-item";
 import MorphingPageDots from "../components/ui/morphing-page-dots";
 import { CompetitionPosterGallery } from "../components/ui/expand-on-hover";
 import { SketchArtwork } from "../components/SketchArtwork";
-import { OverviewGround, OverviewSketch } from "../components/OverviewSketch";
+import { StepSketch } from "../components/StepSketch";
 import { useCatalog } from "../lib/catalog";
 import type { View } from "../types";
 import "../home-editorial.css";
@@ -45,7 +45,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
       { kind: "yeti", letter: 0, seat: "front", offset: -1, name: "Penjelajah", says: "Mulai dari satu peluang." },
       { kind: "bird", letter: 1, seat: "top", offsetY: 18, name: "Pencari", says: "Sudah menemukan lombamu?" },
       { kind: "kid", letter: 4, seat: "top", offsetY: -45, name: "Rekan", says: "Ayo bentuk tim!" },
-      { kind: "cat", letter: 7, seat: "front", offset: 0.75, name: "Penjaga", says: "Periksa tenggatnya dulu." },
+      { kind: "cat", letter: 7, seat: "front", offset: 0.9, name: "Penjaga", says: "Periksa tenggatnya dulu." },
     ]}
     doodles={["star", "sparkle", "spiral"]} doodleCount={8} className="lk-crew-hero"
   />
@@ -53,10 +53,9 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
   <section className="mosa-overview" aria-labelledby="mosa-overview-title">
     <header className="mosa-section-heading"><h2 id="mosa-overview-title">Peluang besar.<br/><span>Langkah yang lebih sederhana.</span></h2></header>
     <div className="mosa-feature-grid">
-      <OverviewGround/>
-      <article><div className="mosa-feature-visual"><OverviewSketch kind="poster"/></div><h3>Mulai dari posternya.</h3><p>Unggah gambar atau tautan Instagram. Tinjau hasil ekstraksi, lalu koreksi sebelum menyimpan draf.</p></article>
-      <article><div className="mosa-feature-visual"><OverviewSketch kind="read"/></div><h3>Pahami sebelum mendaftar.</h3><p>Baca informasi lomba dan periksa sumber resminya. Informasi yang belum diketahui tetap ditandai.</p></article>
-      <article><div className="mosa-feature-visual"><OverviewSketch kind="team"/></div><h3>Temukan rekan seperjalanan.</h3><p>Mulai dari kebutuhan tim dan ketentuan peserta. Pastikan aturan kampusnya sebelum membentuk tim.</p></article>
+      <article><div className="mosa-feature-visual"><StepSketch kind="poster"/></div><h3>Mulai dari posternya.</h3><p>Unggah gambar atau tautan Instagram. Tinjau hasil ekstraksi, lalu koreksi sebelum menyimpan draf.</p></article>
+      <article><div className="mosa-feature-visual"><StepSketch kind="read"/></div><h3>Pahami sebelum mendaftar.</h3><p>Baca informasi lomba dan periksa sumber resminya. Informasi yang belum diketahui tetap ditandai.</p></article>
+      <article><div className="mosa-feature-visual"><StepSketch kind="team"/></div><h3>Temukan rekan seperjalanan.</h3><p>Mulai dari kebutuhan tim dan ketentuan peserta. Pastikan aturan kampusnya sebelum membentuk tim.</p></article>
     </div>
   </section>
   <section className="lk-process" id="how-it-works" aria-label="Cara kerja Kompekan">
