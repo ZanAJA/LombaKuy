@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthModal } from "./components/AuthModal";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { PosterExtractionModal } from "./components/PosterExtractionModal";
-import { OpeningReveal } from "./components/OpeningReveal";
 import { TopNav } from "./components/TopNav";
 import { Footer7 } from "./components/ui/footer-7";
 
@@ -244,7 +243,6 @@ export default function App() {
         onClose={() => setPosterModalOpen(false)}
         onViewCreated={id => { setCreatedDraftId(id); changeRoute({ view: "drafts", competitionId }); }}
       />
-      <OpeningReveal />
     </div>
   );
 
