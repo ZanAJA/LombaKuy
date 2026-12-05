@@ -99,14 +99,15 @@ export default function App() {
     changeRoute({ view: to, competitionId: nextRoute.current.competitionId });
   };
 
-  const showHowItWorks = () => {
+  const showSection = (id: string) => {
     if (view === "home" && nextRoute.current.view === "home") {
-      document.getElementById("how-it-works")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       return;
     }
-    pendingSection.current = "how-it-works";
+    pendingSection.current = id;
     go("home");
   };
+  const showHowItWorks = () => showSection("how-it-works");
   const finishNavigation = () => {
     const section = pendingSection.current;
     pendingSection.current = null;
@@ -221,7 +222,7 @@ export default function App() {
         )}
       </div>
 
-      <Footer7 onShowHowItWorks={showHowItWorks}/>
+      <Footer7 signedIn={Boolean(currentUser)} onShowSection={showSection} onOpenUpload={openUpload} onOpenAuth={() => setAuthModalOpen(true)}/>
 
       {/* Mobile Bottom Navigation Bar */}
       {view !== "home" && <MobileBottomNav

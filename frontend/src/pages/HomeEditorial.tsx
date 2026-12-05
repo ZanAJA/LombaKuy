@@ -62,7 +62,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
    <div className="lk-process-body"><div className="lk-process-art"><SketchArtwork kind="process"/></div><div className="lk-process-content"><div id="step-panel" className="lk-step-panel" role="region" aria-label={`Langkah ${activeStep + 1}: ${step.title}`}><h3>{step.title}</h3><p>{step.detail}</p></div><MorphingPageDots total={steps.length} activeIndex={activeStep} onChange={setActiveStep} labels={steps.map(item => item.title)} controls="step-panel"/></div></div>
   </section>
   <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<CompetitionPosterGallery competitions={competitions} onSelect={selectCompetition}/>}</div></section>
-  <section className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><FaqItem key={item.question} question={item.question} answer={item.answer}/>)}</div></section>
+  <section id="faq" className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><FaqItem key={item.question} question={item.question} answer={item.answer}/>)}</div></section>
 
  </main>;
 }
