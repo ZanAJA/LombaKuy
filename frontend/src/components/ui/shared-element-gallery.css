@@ -3,7 +3,8 @@
 .competition-gallery-tile img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .competition-gallery-tile:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 5px; }
 .poster-gallery-dialog { position: fixed; inset: 0; width: min(1120px,calc(100vw - 48px)); max-width: none; max-height: calc(100dvh - 48px); margin: auto; padding: 48px 32px 32px; border: 0; border-radius: 20px; color: var(--color-primary); background: var(--color-bg); overflow-y: auto; }
-.poster-gallery-dialog::backdrop { background: rgb(0 0 0 / .8); backdrop-filter: blur(14px); }
+.poster-gallery-dialog::backdrop { background: transparent; }
+.poster-gallery-scrim { position: fixed; inset: 0; z-index: 2147483000; will-change: backdrop-filter, background-color; pointer-events: none; }
 .poster-gallery-close { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-bg); color: var(--color-primary); z-index: 2; }
 /* Opened poster: the poster flies to the left column, details sit beside it (same layout as the transition demo, no back button). */
 .poster-gallery-expanded { display: grid; grid-template-columns: minmax(0,360px) minmax(0,1fr); gap: 36px; align-items: start; }
@@ -57,18 +58,23 @@
 .poster-gallery-info { display: flex; flex-direction: column; height: 0; min-height: 100%; padding-top: 0; }
 .poster-gallery-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
 .poster-gallery-tabs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)); }
-.poster-gallery-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font: 600 15px var(--font-display); cursor: pointer; transition: background-color .2s ease, color .2s ease; }
-.poster-gallery-tabs [role="tab"]:hover { color: var(--color-primary); }
-.poster-gallery-tabs [role="tab"][aria-selected="true"] { background: var(--color-bg); color: var(--color-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, var(--color-primary) 10%, transparent); }
-.dark .poster-gallery-tabs [role="tab"][aria-selected="true"] { background: var(--color-primary); color: var(--color-bg); box-shadow: none; }
-.poster-gallery-tabs [role="tab"][data-tab="ai"][aria-selected="true"] { background: #F5B301; color: #2A1A0E; }
+.poster-gallery-tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font: 600 15px var(--font-display); cursor: pointer; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+/* Active and hovered tabs share one colour for both tabs: white with dark text in light mode,
+   near-black with light text in dark mode. Hover on the inactive tab is a softer version. */
+.poster-gallery-tabs { --tab-on-bg: #FFFFFF; --tab-on-ink: var(--color-primary); --tab-on-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.dark .poster-gallery-tabs { --tab-on-bg: #0B0B0B; --tab-on-ink: var(--color-primary); --tab-on-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.poster-gallery-tabs [role="tab"][aria-selected="true"] { background: var(--tab-on-bg); color: var(--tab-on-ink); box-shadow: var(--tab-on-shadow); }
+.poster-gallery-tabs [role="tab"][aria-selected="false"]:hover { background: color-mix(in srgb, var(--tab-on-bg) 85%, transparent); color: var(--tab-on-ink); box-shadow: var(--tab-on-shadow); }
 .poster-gallery-close { position: static; flex: none; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)); cursor: pointer; }
 .poster-gallery-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .poster-gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.poster-gallery-scroll .poster-gallery-rule { margin-bottom: 0; }
+.poster-gallery-info h2 { margin-bottom: 8px; }
+.poster-gallery-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 20px; font-size: 14px; color: var(--color-muted); }
+.poster-gallery-byline .competition-gallery-mode { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--color-primary); }
+.poster-gallery-byline .competition-gallery-mode[data-mode="unknown"] { font-weight: 500; color: var(--color-muted); }
+.poster-gallery-byline svg { display: block; flex: none; }
 .poster-gallery-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 18px; }
 .poster-gallery-foot .poster-gallery-actions { margin: 0; }
-.poster-gallery-foot .poster-gallery-links { margin-left: auto; }
 
 /* Tanya AI tab */
 .poster-ai { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -102,5 +108,4 @@
   .poster-gallery-info { order: -1; height: auto; min-height: 0; }
   .poster-gallery-bar { margin-bottom: 16px; }
   .poster-gallery-panel#poster-panel-ai { height: 62dvh; }
-  .poster-gallery-foot .poster-gallery-links { margin-left: 0; }
 }

@@ -8,7 +8,7 @@ export const competitions: Competition[] = [
     "category": "Design",
     "tag": "STORYTELLING",
     "tagline": "Langkahku Meraih Karier Impian di Kampus Tercinta",
-    "description": "Kompetisi foto dan video untuk siswa SMA/SMK/MA se-JABODETABEK. Arsip kegiatan 2025; pendaftaran telah berakhir.",
+    "description": "Kompetisi foto dan video untuk siswa SMA/SMK/MA se-JABODETABEK.",
     "deadline": "15 Jun 2025",
     "deadlineLong": "15 June 2025",
     "teamMin": 0,
@@ -49,7 +49,7 @@ export const competitions: Competition[] = [
       "teamSize": "Belum diketahui",
       "deadline": "15 Jun 2025",
       "fee": "Tidak tercantum di sumber",
-      "mainFocus": "Kompetisi foto dan video untuk siswa SMA/SMK/MA se-JABODETABEK. Arsip kegiatan 2025; pendaftaran telah berakhir."
+      "mainFocus": "Kompetisi foto dan video untuk siswa SMA/SMK/MA se-JABODETABEK."
     }
   },
   {
@@ -59,7 +59,7 @@ export const competitions: Competition[] = [
     "category": "Other",
     "tag": "SENI MAHASISWA",
     "tagline": "Pekan Seni Mahasiswa Universitas Ahmad Dahlan",
-    "description": "Arsip ajang seni mahasiswa UAD dengan cabang menyanyi, puisi, tari, desain poster, fotografi, dan seni lainnya. Pendaftaran telah berakhir.",
+    "description": "Ajang seni mahasiswa UAD dengan cabang menyanyi, puisi, tari, desain poster, fotografi, dan seni lainnya.",
     "deadline": "20 Des 2025",
     "deadlineLong": "20 December 2025",
     "teamMin": 0,
@@ -95,7 +95,7 @@ export const competitions: Competition[] = [
       "teamSize": "Belum diketahui",
       "deadline": "20 Des 2025",
       "fee": "Tidak tercantum di sumber",
-      "mainFocus": "Arsip ajang seni mahasiswa UAD dengan cabang menyanyi, puisi, tari, desain poster, fotografi, dan seni lainnya. Pendaftaran telah berakhir."
+      "mainFocus": "Ajang seni mahasiswa UAD dengan cabang menyanyi, puisi, tari, desain poster, fotografi, dan seni lainnya."
     }
   },
   {
