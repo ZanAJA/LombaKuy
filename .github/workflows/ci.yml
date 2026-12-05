@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: production
-      url: https://lombakuy.vercel.app
+      url: https://kompekan.vercel.app
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -109,6 +109,6 @@ jobs:
           vercel deploy --prebuilt --prod --yes
       - name: Verify public frontend
         run: |
-          curl --fail --silent --show-error --retry 4 --retry-delay 5 https://lombakuy.vercel.app/ -o deployed.html
+          curl --fail --silent --show-error --retry 4 --retry-delay 5 https://kompekan.vercel.app/ -o deployed.html
           grep -q 'id="root"' deployed.html
           grep -q '/assets/index-' deployed.html

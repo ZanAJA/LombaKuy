@@ -1,6 +1,6 @@
 # Kompekan CI/CD
 
-The live frontend is https://lombakuy.vercel.app, Vercel project `zanzanzan/lombakuy` (`prj_EWbbgRt6lGF75RVj39erUv8rpBV5`). The project root is `.` because the CLI originally uploaded the contents of `frontend/`.
+The live frontend is https://kompekan.vercel.app, Vercel project `zanzanzan/kompekan` (`prj_EWbbgRt6lGF75RVj39erUv8rpBV5`, renamed from `lombakuy`). The old https://lombakuy.vercel.app domain still points at the same project. The project root is `.` because the CLI originally uploaded the contents of `frontend/`.
 
 ## Pipeline
 
