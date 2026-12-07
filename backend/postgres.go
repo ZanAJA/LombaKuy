@@ -251,6 +251,12 @@ func normalizeWorkspace(data *workspaceData) {
 	if data.OAuthIdentities == nil {
 		data.OAuthIdentities = map[string]string{}
 	}
+	if data.JoinRequests == nil {
+		data.JoinRequests = map[string]JoinRequest{}
+	}
+	if data.NotificationsAt == nil {
+		data.NotificationsAt = map[string]time.Time{}
+	}
 }
 
 func changed(before, after any) bool {
@@ -377,12 +383,12 @@ ON CONFLICT (normalized_name) DO UPDATE SET normalized_name=EXCLUDED.normalized_
 		}
 		universityID = &id
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO profiles (user_id, display_name, avatar, university_id, university_label, major, bio, preferred_role, discoverable, looking_for_team)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+	_, err = tx.Exec(ctx, `INSERT INTO profiles (user_id, display_name, avatar, university_id, university_label, major, bio, preferred_role, discoverable, looking_for_team, portfolio_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 ON CONFLICT (user_id) DO UPDATE SET display_name=EXCLUDED.display_name, avatar=EXCLUDED.avatar, university_id=EXCLUDED.university_id,
   university_label=EXCLUDED.university_label, major=EXCLUDED.major, bio=EXCLUDED.bio, preferred_role=EXCLUDED.preferred_role,
-  discoverable=EXCLUDED.discoverable, looking_for_team=EXCLUDED.looking_for_team, updated_at=now()`,
-		p.ID, p.Name, p.Avatar, universityID, label, p.Major, p.Bio, p.Role, p.Discoverable, p.Available)
+  discoverable=EXCLUDED.discoverable, looking_for_team=EXCLUDED.looking_for_team, portfolio_url=EXCLUDED.portfolio_url, updated_at=now()`,
+		p.ID, p.Name, p.Avatar, universityID, label, p.Major, p.Bio, p.Role, p.Discoverable, p.Available, p.Portfolio)
 	if err != nil {
 		return err
 	}
@@ -524,8 +530,14 @@ WHERE competitions.origin = 'user'`,
 // syncTeam inserts only genuinely new members, so the membership trigger re-checks capacity and
 // university rules for joins but does not re-judge existing members on a rename.
 func syncTeam(ctx context.Context, tx pgx.Tx, old, team Team, existed bool) error {
-	_, err := tx.Exec(ctx, `INSERT INTO teams (id, competition_id, owner_id, name) VALUES ($1, $2, $3, $4)
-ON CONFLICT (id) DO UPDATE SET owner_id=EXCLUDED.owner_id, name=EXCLUDED.name`, team.ID, team.CompetitionID, team.OwnerID, team.Name)
+	needed := team.NeededSkills
+	if needed == nil {
+		needed = []string{}
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO teams (id, competition_id, owner_id, name, chat_link, recruiting, needed_skills, pitch) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+ON CONFLICT (id) DO UPDATE SET owner_id=EXCLUDED.owner_id, name=EXCLUDED.name, chat_link=EXCLUDED.chat_link,
+  recruiting=EXCLUDED.recruiting, needed_skills=EXCLUDED.needed_skills, pitch=EXCLUDED.pitch`,
+		team.ID, team.CompetitionID, team.OwnerID, team.Name, team.ChatLink, team.Recruiting, needed, team.Pitch)
 	if err != nil {
 		return err
 	}

@@ -108,6 +108,7 @@ export interface UserProfile {
   avatar: string;
   university: string;
   savedCompetitions: string[];
+  portfolio?: string;
   teamInvitations: {
     id: string;
     competitionId: string;
@@ -133,7 +134,11 @@ export interface TeamMember {
   role: string;
   skills: string[];
   available: boolean;
+  major?: string;
   rationale?: string;
+  score?: number;
+  reasons?: string[];
+  matchedSkills?: string[];
 }
 
 export interface TeamGroup {
@@ -145,6 +150,10 @@ export interface TeamGroup {
   capacity: number;
   minimum: number;
   members: TeamMember[];
+  chatLink?: string;
+  recruiting?: boolean;
+  neededSkills?: string[];
+  pitch?: string;
 }
 
 export interface TeamInvitation {
@@ -159,9 +168,68 @@ export interface TeamInvitation {
   createdAt: string;
 }
 
+export interface JoinRequestItem {
+  id: string;
+  teamId: string;
+  teamName: string;
+  competitionId: string;
+  competitionTitle: string;
+  userId: string;
+  userName: string;
+  userUniversity: string;
+  userSkills: string[];
+  message: string;
+  status: "pending" | "accepted" | "declined" | "cancelled";
+  createdAt: string;
+}
+
 export interface WorkspaceSnapshot {
   teams: TeamGroup[];
   invitations: TeamInvitation[];
+  joinRequests?: JoinRequestItem[];
+}
+
+export interface MatchFit { score: number; reasons: string[]; matchedSkills: string[] }
+
+export interface RecruitingTeam {
+  id: string;
+  name: string;
+  pitch: string;
+  neededSkills: string[] | null;
+  members: TeamMember[];
+  capacity: number;
+  minimum: number;
+  requestStatus: string;
+  blockedReason: string;
+  fit: MatchFit;
+}
+
+export interface PublicProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  university: string;
+  major: string;
+  bio: string;
+  role: string;
+  skills: string[];
+  interests: string[];
+  portfolio: string;
+  available: boolean;
+  discoverable: boolean;
+  teams: { teamName: string; competitionId: string; competitionTitle: string; role: string }[];
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: "invitation" | "invitation_answered" | "join_request" | "join_answered" | "deadline";
+  title: string;
+  body: string;
+  at: string;
+  view: View;
+  competitionId?: string;
+  unread: boolean;
+  actionable: boolean;
 }
 
 export interface CalendarEvent {

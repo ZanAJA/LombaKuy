@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { UserProfile, View } from "../types";
 import { Brand } from "./Brand";
+import { NotificationBell } from "./NotificationBell";
 import { AnimatedThemeToggleButton } from "./ui/animated-theme-toggle-button";
 import { InteractiveHoverButton } from "./ui/interactive-hover-button";
 import "./mobile-drawer.css";
@@ -144,6 +145,7 @@ export function TopNav({
         {/* Right Actions: Notifications & Chamfered Auth Button */}
         <div className="flex items-center gap-2 sm:gap-4 pl-2 sm:pl-6 border-l border-[var(--color-primary)]/10 h-full" ref={dropdownRef}>
           <AnimatedThemeToggleButton />
+          {currentUser?.id && <NotificationBell userId={currentUser.id} />}
 
           {/* User Profile or Chamfered Sign In Button */}
           {active === "home" ? (

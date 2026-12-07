@@ -51,6 +51,15 @@ type Repo interface {
 	// Registrations lists the competitions a user marked as registered, oldest first.
 	Registrations(userID string) ([]string, error)
 	SetRegistration(userID, competitionID string, registered bool) error
+
+	// Team finding (team_finding.go).
+	RecruitingTeams(competitionID string) ([]Team, error)
+	JoinRequest(id string, forUpdate bool) (JoinRequest, bool, error)
+	PendingJoinRequest(teamID, userID string) (JoinRequest, bool, error)
+	JoinRequestsInvolving(userID string) ([]JoinRequest, error) // requester or team owner
+	SaveJoinRequest(request JoinRequest) error
+	NotificationsSeen(userID string) (time.Time, error)
+	MarkNotificationsSeen(userID string, at time.Time) error
 }
 
 // apiError carries an HTTP status out of a transaction; the transaction is rolled back.
@@ -258,6 +267,11 @@ func (m memRepo) DeleteTeam(id string) error {
 	for key, invitation := range m.w.data.Invitations {
 		if invitation.TeamID == id {
 			delete(m.w.data.Invitations, key)
+		}
+	}
+	for key, request := range m.w.data.JoinRequests {
+		if request.TeamID == id {
+			delete(m.w.data.JoinRequests, key)
 		}
 	}
 	return nil

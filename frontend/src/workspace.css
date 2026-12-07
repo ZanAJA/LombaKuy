@@ -53,3 +53,27 @@
 #root .workspace-page .workspace-signin h2 { margin: 16px 0 0; font: 700 26px/1.1 var(--font-display); letter-spacing: -.02em; }
 #root .workspace-signin p { margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: var(--color-muted); }
 #root .workspace-signin .workspace-button { min-width: 0; padding-inline: 32px; }
+
+/* Team finding: profiles, tags, scores, recruiting teams. */
+.profile-dialog { width: min(560px, calc(100% - 32px)); display: grid; gap: 18px; }
+.profile-dialog-head { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 14px; align-items: start; }
+.profile-dialog-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.profile-avatar { width: 48px; height: 48px; display: grid; place-items: center; background: var(--color-primary); color: var(--color-bg); font-weight: 700; font-size: 18px; }
+.profile-dialog-body { display: grid; gap: 18px; overflow-wrap: anywhere; }
+.profile-dialog-body h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-indigo); }
+.profile-history { display: grid; gap: 8px; list-style: none; padding: 0; }
+.profile-history li { display: grid; gap: 2px; }
+.profile-portfolio { justify-self: start; display: inline-flex; align-items: center; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.tag-list li { padding: 4px 10px; font-size: 12px; font-weight: 600; border: 1px solid var(--color-indigo); color: var(--color-primary); }
+.tag-list li.matched { background: var(--color-primary); color: var(--color-bg); border-color: var(--color-primary); }
+.tag-list.soft li { border-style: dashed; font-weight: 500; }
+.person-link { padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-align: left; }
+.person-link:hover { color: var(--color-indigo); }
+.match-score { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700; background: var(--color-surface-soft); color: var(--color-primary); white-space: nowrap; }
+.match-reasons { display: grid; gap: 2px; padding-left: 18px; margin: 4px 0 0; font-size: 13px; color: var(--color-indigo); line-height: 1.5; }
+.workspace-card-body { display: grid; gap: 6px; min-width: 0; }
+.team-chat-link { display: inline-flex; align-items: center; justify-self: start; }
+.team-settings { display: grid; gap: 12px; padding-top: 12px; border-top: 1px dashed var(--color-stroke); }
+.team-settings summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.recruit-request { display: grid; gap: 8px; min-width: min(260px, 100%); }

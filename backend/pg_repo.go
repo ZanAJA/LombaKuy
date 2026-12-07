@@ -29,7 +29,8 @@ const accountSelect = `SELECT u.id, u.email, coalesce(u.password_hash, ''), p.di
   p.major, p.bio, p.preferred_role, p.discoverable, p.looking_for_team,
   coalesce((SELECT array_agg(s.label ORDER BY s.position) FROM profile_skills s WHERE s.user_id = u.id), '{}'),
   coalesce((SELECT array_agg(i.label ORDER BY i.position) FROM profile_interests i WHERE i.user_id = u.id), '{}'),
-  coalesce((SELECT array_agg(b.competition_id ORDER BY b.position) FROM bookmarks b WHERE b.user_id = u.id), '{}')
+  coalesce((SELECT array_agg(b.competition_id ORDER BY b.position) FROM bookmarks b WHERE b.user_id = u.id), '{}'),
+  p.portfolio_url
 FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.status = 'active' AND `
 
 func (r *pgRepo) accounts(where string, args ...any) ([]Account, error) {
@@ -43,7 +44,7 @@ func (r *pgRepo) accounts(where string, args ...any) ([]Account, error) {
 		var a Account
 		p := &a.Profile
 		if err = rows.Scan(&p.ID, &p.Email, &a.PasswordHash, &p.Name, &p.Avatar, &p.University, &p.Major, &p.Bio, &p.Role,
-			&p.Discoverable, &p.Available, &p.Skills, &p.Interests, &p.SavedCompetitions); err != nil {
+			&p.Discoverable, &p.Available, &p.Skills, &p.Interests, &p.SavedCompetitions, &p.Portfolio); err != nil {
 			return nil, err
 		}
 		result = append(result, a)
@@ -113,8 +114,8 @@ func (r *pgRepo) DeleteSession(key string) error {
 
 func (r *pgRepo) Team(id string, forUpdate bool) (Team, bool, error) {
 	var t Team
-	err := r.tx.QueryRow(r.ctx, "SELECT t.id, t.name, t.competition_id, t.owner_id FROM teams t WHERE t.id = $1 AND t.status = 'active'"+lockClause(forUpdate, "t"), id).
-		Scan(&t.ID, &t.Name, &t.CompetitionID, &t.OwnerID)
+	err := r.tx.QueryRow(r.ctx, "SELECT t.id, t.name, t.competition_id, t.owner_id, t.chat_link, t.recruiting, t.needed_skills, t.pitch FROM teams t WHERE t.id = $1 AND t.status = 'active'"+lockClause(forUpdate, "t"), id).
+		Scan(&t.ID, &t.Name, &t.CompetitionID, &t.OwnerID, &t.ChatLink, &t.Recruiting, &t.NeededSkills, &t.Pitch)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Team{}, false, nil
 	}
@@ -178,7 +179,7 @@ func (r *pgRepo) DeleteTeam(id string) error {
 	return err
 }
 
-const invitationSelect = "SELECT i.id, i.team_id, i.invitee_id, i.status, i.created_at FROM team_invitations i "
+const invitationSelect = "SELECT i.id, i.team_id, i.invitee_id, i.status, i.created_at, i.responded_at FROM team_invitations i "
 
 func (r *pgRepo) invitations(query string, args ...any) ([]Invitation, error) {
 	rows, err := r.tx.Query(r.ctx, invitationSelect+query, args...)
@@ -189,10 +190,14 @@ func (r *pgRepo) invitations(query string, args ...any) ([]Invitation, error) {
 	result := []Invitation{}
 	for rows.Next() {
 		var i Invitation
-		if err = rows.Scan(&i.ID, &i.TeamID, &i.RecipientID, &i.Status, &i.CreatedAt); err != nil {
+		if err = rows.Scan(&i.ID, &i.TeamID, &i.RecipientID, &i.Status, &i.CreatedAt, &i.RespondedAt); err != nil {
 			return nil, err
 		}
 		i.CreatedAt = i.CreatedAt.UTC()
+		if i.RespondedAt != nil {
+			at := i.RespondedAt.UTC()
+			i.RespondedAt = &at
+		}
 		result = append(result, i)
 	}
 	return result, rows.Err()
@@ -215,11 +220,11 @@ func (r *pgRepo) InvitationsInvolving(userID string) ([]Invitation, error) {
 	return r.invitations("JOIN teams t ON t.id = i.team_id WHERE i.invitee_id = $1 OR t.owner_id = $1", userID)
 }
 func (r *pgRepo) SaveInvitation(i Invitation, inviterID string) error {
-	_, err := r.tx.Exec(r.ctx, `INSERT INTO team_invitations (id, team_id, inviter_id, invitee_id, status, created_at)
-VALUES ($1, $2, $3, $4, $5, $6)
+	_, err := r.tx.Exec(r.ctx, `INSERT INTO team_invitations (id, team_id, inviter_id, invitee_id, status, created_at, responded_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status,
-  responded_at = CASE WHEN team_invitations.status = 'pending' AND EXCLUDED.status <> 'pending' THEN now() ELSE team_invitations.responded_at END`,
-		i.ID, i.TeamID, inviterID, i.RecipientID, i.Status, i.CreatedAt)
+  responded_at = CASE WHEN team_invitations.status = 'pending' AND EXCLUDED.status <> 'pending' THEN coalesce(EXCLUDED.responded_at, now()) ELSE team_invitations.responded_at END`,
+		i.ID, i.TeamID, inviterID, i.RecipientID, i.Status, i.CreatedAt, i.RespondedAt)
 	return err
 }
 

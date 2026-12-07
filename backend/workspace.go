@@ -34,6 +34,7 @@ type Profile struct {
 	Discoverable      bool     `json:"discoverable"`
 	Available         bool     `json:"available"`
 	SavedCompetitions []string `json:"savedCompetitions"`
+	Portfolio         string   `json:"portfolio"`
 }
 type Account struct {
 	Profile      Profile `json:"profile"`
@@ -45,13 +46,18 @@ type Team struct {
 	CompetitionID string   `json:"competitionId"`
 	OwnerID       string   `json:"ownerId"`
 	Members       []string `json:"members"`
+	ChatLink      string   `json:"chatLink,omitempty"`
+	Recruiting    bool     `json:"recruiting,omitempty"`
+	NeededSkills  []string `json:"neededSkills,omitempty"`
+	Pitch         string   `json:"pitch,omitempty"`
 }
 type Invitation struct {
-	ID          string    `json:"id"`
-	TeamID      string    `json:"teamId"`
-	RecipientID string    `json:"recipientId"`
-	Status      string    `json:"status"`
-	CreatedAt   time.Time `json:"createdAt"`
+	ID          string     `json:"id"`
+	TeamID      string     `json:"teamId"`
+	RecipientID string     `json:"recipientId"`
+	Status      string     `json:"status"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	RespondedAt *time.Time `json:"respondedAt,omitempty"`
 }
 type workspaceData struct {
 	Published       map[string]CompetitionDraft `json:"published"`
@@ -61,6 +67,8 @@ type workspaceData struct {
 	Teams           map[string]Team             `json:"teams"`
 	Invitations     map[string]Invitation       `json:"invitations"`
 	Registrations   map[string][]string         `json:"registrations,omitempty"` // user ID -> competition IDs
+	JoinRequests    map[string]JoinRequest      `json:"joinRequests,omitempty"`
+	NotificationsAt map[string]time.Time        `json:"notificationsSeenAt,omitempty"` // user ID -> last opened
 }
 type session struct {
 	UserID  string
@@ -151,6 +159,7 @@ func (workspace *Workspace) commit(change func() error) error {
 		}
 		workspace.data = workspaceData{}
 		_ = json.Unmarshal(before, &workspace.data)
+		normalizeWorkspace(&workspace.data)
 	}
 	return err
 }
@@ -190,6 +199,7 @@ func (workspace *Workspace) routes(api *gin.RouterGroup) {
 	api.POST("/teams/:id/manage", workspace.auth, workspace.manageTeam)
 	api.POST("/teams/:id/invitations", workspace.auth, workspace.invite)
 	api.POST("/invitations/:id/respond", workspace.auth, workspace.respond)
+	workspace.teamFindingRoutes(api)
 }
 
 // loginLimit allows 20 sign-in requests per client address per minute, shared by all instances.
@@ -395,6 +405,7 @@ func (workspace *Workspace) updateProfile(ctx *gin.Context) {
 		input.Email = account.Profile.Email
 		input.Avatar = strings.ToUpper(string([]rune(input.Name)[0]))
 		input.SavedCompetitions = account.Profile.SavedCompetitions
+		input.Portfolio = account.Profile.Portfolio // changed only through PUT /profile/me/portfolio
 		account.Profile = input
 		return r.SaveAccount(account)
 	}) {
@@ -474,7 +485,7 @@ func (workspace *Workspace) createTeam(ctx *gin.Context) {
 		return
 	}
 	id := ctx.GetString("userID")
-	team := Team{newID(), input.Name, competition.ID, id, []string{id}}
+	team := Team{ID: newID(), Name: input.Name, CompetitionID: competition.ID, OwnerID: id, Members: []string{id}}
 	if !workspace.write(ctx, "Team could not be saved", func(r Repo) error {
 		account, _, err := r.Account(id, true)
 		if err != nil {
@@ -531,7 +542,7 @@ func (workspace *Workspace) invite(ctx *gin.Context) {
 			invitation = existing
 			return nil
 		}
-		invitation = Invitation{newID(), team.ID, input.RecipientID, "pending", time.Now().UTC()}
+		invitation = Invitation{ID: newID(), TeamID: team.ID, RecipientID: input.RecipientID, Status: "pending", CreatedAt: time.Now().UTC()}
 		created = true
 		return r.SaveInvitation(invitation, team.OwnerID)
 	}) {
@@ -617,6 +628,8 @@ func (workspace *Workspace) respond(ctx *gin.Context) {
 			}
 		}
 		invitation.Status = input.Status
+		now := time.Now().UTC()
+		invitation.RespondedAt = &now
 		return r.SaveInvitation(invitation, team.OwnerID)
 	}) {
 		return
@@ -624,14 +637,18 @@ func (workspace *Workspace) respond(ctx *gin.Context) {
 	ctx.JSON(200, invitation)
 }
 func publicProfile(profile Profile) gin.H {
-	return gin.H{"id": profile.ID, "name": profile.Name, "university": profile.University, "role": profile.Role, "skills": profile.Skills, "available": profile.Available}
+	return gin.H{"id": profile.ID, "name": profile.Name, "university": profile.University, "major": profile.Major, "role": profile.Role, "skills": nonNil(profile.Skills), "available": profile.Available}
 }
 
 func (workspace *Workspace) manageTeam(ctx *gin.Context) {
 	var input struct {
-		Action   string `json:"action"`
-		Name     string `json:"name"`
-		MemberID string `json:"memberId"`
+		Action       string   `json:"action"`
+		Name         string   `json:"name"`
+		MemberID     string   `json:"memberId"`
+		ChatLink     string   `json:"chatLink"`
+		Pitch        string   `json:"pitch"`
+		Recruiting   bool     `json:"recruiting"`
+		NeededSkills []string `json:"neededSkills"`
 	}
 	if ctx.ShouldBindJSON(&input) != nil {
 		fail(ctx, 400, "Invalid team action")
@@ -658,6 +675,13 @@ func (workspace *Workspace) manageTeam(ctx *gin.Context) {
 				return reject(400, "Group name must be 2–80 characters")
 			}
 			team.Name = input.Name
+		case "settings":
+			if team.OwnerID != userID {
+				return reject(403, "Only the owner can change team settings")
+			}
+			if err := updateTeamSettings(&team, input.ChatLink, input.Pitch, input.Recruiting, input.NeededSkills); err != nil {
+				return err
+			}
 		case "transfer":
 			if team.OwnerID != userID || input.MemberID == userID || !contains(team.Members, input.MemberID) {
 				return reject(403, "Choose another existing member as owner")
@@ -697,6 +721,7 @@ func (workspace *Workspace) snapshot(ctx *gin.Context) {
 	id := ctx.GetString("userID")
 	teams := []gin.H{}
 	invitations := []gin.H{}
+	joinRequests := []gin.H{}
 	if !workspace.read(ctx, func(r Repo) error {
 		names := map[string]Profile{}
 		profileOf := func(user string) (Profile, error) {
@@ -721,7 +746,8 @@ func (workspace *Workspace) snapshot(ctx *gin.Context) {
 				members = append(members, publicProfile(profile))
 			}
 			competition, _ := getCompetition(team.CompetitionID)
-			teams = append(teams, gin.H{"id": team.ID, "name": team.Name, "competitionId": team.CompetitionID, "competitionTitle": competition.Title, "ownerId": team.OwnerID, "members": members, "capacity": competition.TeamMax, "minimum": competition.TeamMin})
+			teams = append(teams, gin.H{"id": team.ID, "name": team.Name, "competitionId": team.CompetitionID, "competitionTitle": competition.Title, "ownerId": team.OwnerID, "members": members, "capacity": competition.TeamMax, "minimum": competition.TeamMin,
+				"chatLink": team.ChatLink, "recruiting": team.Recruiting, "neededSkills": nonNil(team.NeededSkills), "pitch": team.Pitch})
 		}
 		involved, err := r.InvitationsInvolving(id)
 		if err != nil {
@@ -743,6 +769,27 @@ func (workspace *Workspace) snapshot(ctx *gin.Context) {
 			competition, _ := getCompetition(team.CompetitionID)
 			invitations = append(invitations, gin.H{"id": invitation.ID, "teamId": team.ID, "teamName": team.Name, "competitionTitle": competition.Title, "recipientId": invitation.RecipientID, "recipientName": recipient.Name, "fromUser": owner.Name, "status": invitation.Status, "createdAt": invitation.CreatedAt})
 		}
+		requests, err := r.JoinRequestsInvolving(id)
+		if err != nil {
+			return err
+		}
+		for _, request := range requests {
+			team, found, err := r.Team(request.TeamID, false)
+			if err != nil {
+				return err
+			}
+			if !found {
+				continue
+			}
+			requester, err := profileOf(request.UserID)
+			if err != nil {
+				return err
+			}
+			competition, _ := getCompetition(team.CompetitionID)
+			joinRequests = append(joinRequests, gin.H{"id": request.ID, "teamId": team.ID, "teamName": team.Name, "competitionId": team.CompetitionID, "competitionTitle": competition.Title,
+				"userId": request.UserID, "userName": requester.Name, "userUniversity": requester.University, "userSkills": nonNil(requester.Skills),
+				"message": request.Message, "status": request.Status, "createdAt": request.CreatedAt})
+		}
 		return nil
 	}) {
 		return
@@ -751,7 +798,10 @@ func (workspace *Workspace) snapshot(ctx *gin.Context) {
 	sort.Slice(invitations, func(left, right int) bool {
 		return invitations[left]["createdAt"].(time.Time).After(invitations[right]["createdAt"].(time.Time))
 	})
-	ctx.JSON(200, gin.H{"teams": teams, "invitations": invitations})
+	sort.Slice(joinRequests, func(left, right int) bool {
+		return joinRequests[left]["createdAt"].(time.Time).After(joinRequests[right]["createdAt"].(time.Time))
+	})
+	ctx.JSON(200, gin.H{"teams": teams, "invitations": invitations, "joinRequests": joinRequests})
 }
 func (workspace *Workspace) matches(ctx *gin.Context) {
 	competition, ok := workspace.lookupCompetition(ctx, ctx.Param("id"))
@@ -782,6 +832,27 @@ func (workspace *Workspace) matches(ctx *gin.Context) {
 		if err != nil {
 			return err
 		}
+		// Score against the user's own team for this competition: the skills it asked for
+		// and the skills its members already cover. Without a team, the user's own skills count as covered.
+		needed, covered := []string{}, append([]string{}, owner.Skills...)
+		teams, err := r.TeamsOf(owner.ID)
+		if err != nil {
+			return err
+		}
+		for _, team := range teams {
+			if team.CompetitionID != competition.ID {
+				continue
+			}
+			needed = team.NeededSkills
+			covered = []string{}
+			for _, member := range team.Members {
+				memberAccount, _, err := r.Account(member, false)
+				if err != nil {
+					return err
+				}
+				covered = append(covered, memberAccount.Profile.Skills...)
+			}
+		}
 		for _, candidateAccount := range candidates {
 			candidate := candidateAccount.Profile
 			if candidate.ID == owner.ID || !candidate.Discoverable || !candidate.Available || eligible(competition, owner, candidate) != nil || joined[candidate.ID] {
@@ -793,13 +864,22 @@ func (workspace *Workspace) matches(ctx *gin.Context) {
 			}
 			profile := publicProfile(candidate)
 			profile["sameUniversity"] = same
-			profile["rationale"] = "Available, opted in, and university policy permits this match. University is self-reported. No compatibility score is claimed."
+			fit := scoreCandidate(candidate, needed, covered, competition.Themes)
+			profile["score"] = fit.Score
+			profile["reasons"] = fit.Reasons
+			profile["matchedSkills"] = fit.Matched
+			profile["rationale"] = strings.Join(fit.Reasons, " · ")
 			results = append(results, profile)
 		}
 		return nil
 	}) {
 		return
 	}
-	sort.Slice(results, func(left, right int) bool { return results[left]["name"].(string) < results[right]["name"].(string) })
+	sort.SliceStable(results, func(left, right int) bool {
+		if results[left]["score"].(int) != results[right]["score"].(int) {
+			return results[left]["score"].(int) > results[right]["score"].(int)
+		}
+		return results[left]["name"].(string) < results[right]["name"].(string)
+	})
 	ctx.JSON(200, results)
 }
