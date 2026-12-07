@@ -75,19 +75,10 @@ func (w *Workspace) oauthStart(c *gin.Context) {
 		return
 	}
 	state, verifier := newID(), oauth2.GenerateVerifier()
-	w.mutex.Lock()
-	for key, value := range w.oauthAttempts {
-		if time.Now().After(value.Expires) {
-			delete(w.oauthAttempts, key)
-		}
-	}
-	if len(w.oauthAttempts) >= 1000 {
-		w.mutex.Unlock()
+	if err := w.saveOAuthAttempt(c.Request.Context(), state, oauthAttempt{name, verifier, time.Now().Add(10 * time.Minute)}); err != nil {
 		fail(c, 429, "Please try again later.")
 		return
 	}
-	w.oauthAttempts[sessionKey(state)] = oauthAttempt{name, verifier, time.Now().Add(10 * time.Minute)}
-	w.mutex.Unlock()
 	w.oauthCookie(c, state, 600)
 	c.Header("Referrer-Policy", "no-referrer")
 	provider := w.oauthProviders[name]
@@ -108,10 +99,7 @@ func (w *Workspace) oauthCallback(c *gin.Context) {
 		w.oauthError(c, "invalid_state")
 		return
 	}
-	w.mutex.Lock()
-	attempt, ok := w.oauthAttempts[sessionKey(state)]
-	delete(w.oauthAttempts, sessionKey(state))
-	w.mutex.Unlock()
+	attempt, ok := w.takeOAuthAttempt(c.Request.Context(), state)
 	w.oauthCookie(c, "", -1)
 	if !ok || attempt.Provider != name || time.Now().After(attempt.Expires) {
 		w.oauthError(c, "invalid_state")

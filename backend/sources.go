@@ -1,12 +1,11 @@
 package main
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strconv"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 func (w *Workspace) uploadSources(c *gin.Context) {
@@ -43,27 +42,22 @@ func (w *Workspace) uploadSources(c *gin.Context) {
 		bodies = append(bodies, b)
 		sources = append(sources, DraftSource{Key: newID(), Media: media})
 	}
-	if err := os.MkdirAll(filepath.Dir(w.posterPath("unused")), 0700); err != nil {
-		fail(c, 500, "Could not prepare source storage")
-		return
-	}
-	// Files are written before the transaction and removed again if it does not commit.
+	// Files are stored before the transaction and removed again if it does not commit.
 	written := []string{}
 	success := false
 	defer func() {
 		if !success {
-			for _, path := range written {
-				os.Remove(path)
+			for _, key := range written {
+				w.deleteFile(c.Request.Context(), key)
 			}
 		}
 	}()
 	for i, s := range sources {
-		path := w.posterPath(s.Key)
-		if err := os.WriteFile(path, bodies[i], 0600); err != nil {
+		if err := w.putFile(c.Request.Context(), s.Key, s.Media, bodies[i]); err != nil {
 			fail(c, 500, "Could not save all sources")
 			return
 		}
-		written = append(written, path)
+		written = append(written, s.Key)
 	}
 	cover, _ := strconv.Atoi(c.PostForm("cover"))
 	if cover < 0 || cover >= len(sources) {

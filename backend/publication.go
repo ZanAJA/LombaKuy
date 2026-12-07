@@ -3,12 +3,12 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"net/url"
-	"os"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 func validCategory(s string) bool {
@@ -287,7 +287,7 @@ func draftSources(d CompetitionDraft) []DraftSource {
 func (w *Workspace) serveSource(c *gin.Context, d CompetitionDraft, key string) {
 	for _, s := range draftSources(d) {
 		if s.Key == key && len(key) == 48 && !strings.ContainsAny(key, "/\\.") {
-			data, err := os.ReadFile(w.posterPath(s.Key))
+			data, err := w.getFile(c.Request.Context(), s.Key)
 			if err != nil {
 				fail(c, 404, "Source file unavailable")
 				return

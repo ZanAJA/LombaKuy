@@ -4,7 +4,6 @@ import (
 	"encoding/hex"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -74,12 +73,7 @@ func (workspace *Workspace) uploadDraftPoster(ctx *gin.Context) {
 		return
 	}
 	key := newID()
-	path := workspace.posterPath(key)
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-		fail(ctx, 500, "Poster could not be saved")
-		return
-	}
-	if err := os.WriteFile(path, data, 0600); err != nil {
+	if err := workspace.putFile(ctx.Request.Context(), key, media, data); err != nil {
 		fail(ctx, 500, "Poster could not be saved")
 		return
 	}
@@ -101,7 +95,7 @@ func (workspace *Workspace) uploadDraftPoster(ctx *gin.Context) {
 		draft.PosterKey, draft.PosterMedia = key, media
 		return r.SaveDraft(draft)
 	}) {
-		_ = os.Remove(path)
+		workspace.deleteFile(ctx.Request.Context(), key)
 		return
 	}
 	ctx.JSON(200, draft)
@@ -132,7 +126,7 @@ func (workspace *Workspace) getDraftPoster(ctx *gin.Context) {
 		fail(ctx, 500, "Invalid poster media")
 		return
 	}
-	data, err := os.ReadFile(workspace.posterPath(draft.PosterKey))
+	data, err := workspace.getFile(ctx.Request.Context(), draft.PosterKey)
 	if err != nil {
 		fail(ctx, http.StatusNotFound, "Poster file not found")
 		return

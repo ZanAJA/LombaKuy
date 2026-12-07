@@ -179,17 +179,7 @@ func (w *Workspace) importInstagram(c *gin.Context) {
 		fail(c, 503, "Instagram import is not configured yet. Upload the poster and paste its caption below.")
 		return
 	}
-	w.mutex.Lock()
-	key := "instagram:" + c.GetString("userID")
-	budget := w.attempts[key]
-	if time.Now().After(budget.Until) {
-		budget.Count = 0
-		budget.Until = time.Now().Add(time.Hour)
-	}
-	budget.Count++
-	w.attempts[key] = budget
-	w.mutex.Unlock()
-	if budget.Count > 6 {
+	if w.hit(c.Request.Context(), "instagram:"+c.GetString("userID"), time.Hour) > 6 {
 		fail(c, 429, "Instagram import limit reached. Try again in an hour or upload manually.")
 		return
 	}

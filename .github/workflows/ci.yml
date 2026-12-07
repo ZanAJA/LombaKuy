@@ -74,7 +74,8 @@ jobs:
             printf '%s\n' '{"version":3}' > .vercel/output/config.json
           fi
         env:
-          API_ORIGIN: ${{ vars.API_ORIGIN }}
+          # Repository variable API_ORIGIN overrides the default Vercel-hosted Go API.
+          API_ORIGIN: ${{ vars.API_ORIGIN || 'https://kompekan-api.vercel.app' }}
       - name: Install pinned deployment CLI
         run: npm install --global vercel@65.14.0
       - name: Verify Vercel project access

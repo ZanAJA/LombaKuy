@@ -192,24 +192,9 @@ func (workspace *Workspace) routes(api *gin.RouterGroup) {
 	api.POST("/invitations/:id/respond", workspace.auth, workspace.respond)
 }
 
-// loginLimit is per API process; with several instances the effective limit is multiplied.
+// loginLimit allows 20 sign-in requests per client address per minute, shared by all instances.
 func (workspace *Workspace) loginLimit(ctx *gin.Context) {
-	workspace.mutex.Lock()
-	defer workspace.mutex.Unlock()
-	key := ctx.ClientIP()
-	now := time.Now()
-	for address, value := range workspace.attempts {
-		if now.After(value.Until) {
-			delete(workspace.attempts, address)
-		}
-	}
-	value := workspace.attempts[key]
-	if value.Until.IsZero() {
-		value.Until = now.Add(time.Minute)
-	}
-	value.Count++
-	workspace.attempts[key] = value
-	if value.Count > 20 {
+	if workspace.hit(ctx.Request.Context(), "login:"+ctx.ClientIP(), time.Minute) > 20 {
 		fail(ctx, 429, "Too many attempts. Try again in a minute.")
 	}
 }

@@ -1,7 +1,9 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
+	"errors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"log"
@@ -47,6 +49,12 @@ type Competition struct {
 
 var competitions []Competition
 
+// The catalog is compiled in so hosts that ship only the binary (Vercel) still have it;
+// a catalog.json next to the process, when present, wins so local edits apply on restart.
+//
+//go:embed catalog.json
+var embeddedCatalog []byte
+
 func getCompetition(id string) (Competition, bool) {
 	for _, competition := range competitions {
 		if competition.ID == id {
@@ -58,10 +66,13 @@ func getCompetition(id string) (Competition, bool) {
 func main() {
 	_ = godotenv.Load()
 	production := os.Getenv("APP_ENV") == "production"
-	if production && (os.Getenv("DATABASE_URL") == "" || os.Getenv("LOMBAKUY_STORAGE") == "local") {
+	if production && (databaseURL() == "" || os.Getenv("LOMBAKUY_STORAGE") == "local") {
 		log.Fatal("Local workspace storage is development-only; configure PostgreSQL (DATABASE_URL) before production deployment")
 	}
 	catalog, err := os.ReadFile("catalog.json")
+	if errors.Is(err, os.ErrNotExist) {
+		catalog, err = embeddedCatalog, nil
+	}
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -80,7 +91,7 @@ func main() {
 	// DATABASE_URL (an empty variable cannot override .env on Windows: it is deleted, not blanked).
 	if os.Getenv("LOMBAKUY_STORAGE") == "local" {
 		log.Printf("LOMBAKUY_STORAGE=local: using the development file store %s, not PostgreSQL", path)
-	} else if url := os.Getenv("DATABASE_URL"); url != "" {
+	} else if url := databaseURL(); url != "" {
 		if err := workspace.connectPostgres(url); err != nil {
 			log.Fatal(err)
 		}
@@ -95,6 +106,10 @@ func main() {
 	}
 	workspace.seedDevAccount()
 	router := gin.New()
+	if os.Getenv("VERCEL") == "1" {
+		// Vercel sets X-Real-IP to the caller's address; X-Forwarded-For can be supplied by clients.
+		router.TrustedPlatform = "X-Real-IP"
+	}
 	router.Use(gin.Recovery()) // Request logs below use route templates and omit OAuth codes.
 	router.Use(func(ctx *gin.Context) {
 		ctx.Header("X-Content-Type-Options", "nosniff")
@@ -136,7 +151,7 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
-	// Production containers (Cloud Run) must listen on every interface; local development stays on loopback.
+	// Production hosts (Vercel, containers) must listen on every interface; local development stays on loopback.
 	host := "127.0.0.1"
 	if production {
 		host = "0.0.0.0"
@@ -144,4 +159,14 @@ func main() {
 	}
 	log.Printf("API ready at http://%s:%s", host, port)
 	log.Fatal(router.Run(host + ":" + port))
+}
+
+// databaseURL prefers a direct (unpooled) connection: startup takes a session-level advisory
+// lock around migrations, which a transaction-mode pooler does not keep. The Vercel Neon
+// integration sets DATABASE_URL_UNPOOLED next to the pooled DATABASE_URL.
+func databaseURL() string {
+	if url := os.Getenv("DATABASE_URL_UNPOOLED"); url != "" {
+		return url
+	}
+	return os.Getenv("DATABASE_URL")
 }
