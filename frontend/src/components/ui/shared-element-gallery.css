@@ -118,3 +118,10 @@
   .poster-gallery-bar { margin-bottom: 16px; }
   .poster-gallery-panel#poster-panel-ai { height: 62dvh; }
 }
+
+/* Card frame (option 5): thin outline, poster flush to the card's top, left and right edges.
+   A tile whose poster is missing or failed to load falls back to the placeholder; hide it. */
+#root .competition-gallery-tile { padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent); border-radius: 16px; background: var(--color-surface, var(--color-bg)); }
+#root .competition-gallery-tile img { border-radius: 0; }
+#root .competition-gallery-tile .competition-gallery-caption { padding: 12px 14px 14px; }
+#root .competition-gallery-tile:has(.competition-gallery-placeholder) { display: none; }

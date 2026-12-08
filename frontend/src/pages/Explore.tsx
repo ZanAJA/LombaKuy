@@ -62,7 +62,9 @@ function FilterOption({ type, checked, label, count, onChange }: {
 
 
 export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, onToggleSave, onFindTeam }: ExploreProps) {
-  const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
+  const { competitions: catalog, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
+  // Only competitions with a poster are listed; a poster that fails to load is hidden by the gallery.
+  const competitions = useMemo(() => catalog.filter(competition => !!competition.posterImage), [catalog]);
   const [registrations, setRegistrations] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
