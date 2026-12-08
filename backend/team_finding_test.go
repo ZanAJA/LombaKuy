@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -122,7 +123,7 @@ func TestDeadlineNotifications(test *testing.T) {
 	client, _ := registerClient(test, router, "Saver", "Campus A", false)
 	requireStatus(test, client.request("POST", "/api/bookmarks/soon", gin.H{"saved": true}), 200)
 	var items []notification
-	if err := workspace.withRepo(test.Context(), false, func(r Repo) error {
+	if err := workspace.withRepo(context.Background(), false, func(r Repo) error {
 		var err error
 		var id string
 		for key := range workspace.data.Accounts {
