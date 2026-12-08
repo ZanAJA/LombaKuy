@@ -2,6 +2,7 @@ import { EvidenceList } from "./EvidenceList";
 import { useEffect, useRef, useState } from "react";
 import { extractPoster, importInstagram, importedImageFile, type InstagramImport } from "../lib/api";
 import { workspaceRequest } from "../lib/workspace";
+import { DuplicateWarning } from "./DuplicateWarning";
 import type { ExtractedPoster, SourceEvidence } from "../types";
 import "../workspace.css";
 
@@ -160,6 +161,7 @@ export function PosterExtractionModal({ isOpen, onClose, onViewCreated }: Props)
           <label className="workspace-field">Catatan dan persyaratan<textarea rows={6} maxLength={10000} value={fields.notes} onChange={event => setFields({...fields, notes: event.target.value})}/></label>
         </fieldset> : <section className="poster-fields" aria-live="polite" aria-busy={extracting || importing}><h3>{extracting ? "Membaca informasi poster…" : importing ? "Mengambil postingan…" : "Informasi terisi otomatis"}</h3><p className="workspace-note">{extracting || importing ? "Tunggu sebentar. Hasil akan muncul di sini untuk kamu periksa." : "Pilih gambar atau masukkan tautan Instagram untuk memulai. Judul, penyelenggara, tenggat, dan aturan tim akan dibaca dari sumber."}</p>{error && (file || caption.trim()) && <button type="button" className="workspace-button secondary" onClick={() => setManualReview(true)}>Isi manual jika pembacaan gagal</button>}</section>}
       </div>
+      {(extracted || manualReview) && <DuplicateWarning query={{ title: fields.title, organizer: fields.organizer, deadline: fields.deadline, sourceUrl: imported?.url || fields.sourceUrl || "", registrationUrl: fields.registrationUrl, excludeId: saved?.id }}/>}
       {error && <p className="workspace-error" role="alert">{error}</p>}
       <div className="workspace-actions poster-review-actions"><button type="button" className="workspace-button secondary" disabled={extracting || saving || importing} onClick={close}>Batal</button><button className="workspace-button" disabled={extracting || saving || importing || (!extracted && !manualReview)}>{saving ? "Menyimpan…" : "Konfirmasi dan simpan draf"}</button></div>
     </form>

@@ -3,6 +3,8 @@ import type { SourceEvidence } from "../types";
 import { DraftQuestions } from "../components/DraftQuestions";
 import { useEffect, useState } from "react";
 import { workspaceRequest } from "../lib/workspace";
+import { DuplicateWarning } from "../components/DuplicateWarning";
+import type { DuplicateCandidate } from "../types";
 import "../workspace.css";
 
 interface DraftRevision {
@@ -23,6 +25,8 @@ const emptyDraft: Draft = { title: "", organizer: "", deadline: "", teamMin: nul
 
 export function Drafts({ initialDraftId }: { initialDraftId?: string }) {
   const [consent,setConsent] = useState(false);
+  const [duplicates,setDuplicates] = useState<DuplicateCandidate[]>([]);
+  const [notDuplicate,setNotDuplicate] = useState(false);
   const [sourceIndex,setSourceIndex] = useState(0);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -47,17 +51,18 @@ export function Drafts({ initialDraftId }: { initialDraftId?: string }) {
     finally { setBusy(false); }
   }
   async function submit() {
-    if (!draft.id || !consent) return;
+    if (!draft.id || !consent || (likelyDuplicate && !notDuplicate)) return;
     setBusy(true); setError("");
     try {
       if (JSON.stringify(draft)!==JSON.stringify(drafts.find(item=>item.id===draft.id))) throw new Error("Save your changes before submitting.");
       const saved=await workspaceRequest<Draft>(`/drafts/${draft.id}/submit`,"POST",{version:draft.version,consent});
-      setDraft(saved);setDrafts(items=>items.map(item=>item.id===saved.id?saved:item));setConsent(false);setMessage("Submitted for moderator review. Nothing is public until approved.");
+      setDraft(saved);setDrafts(items=>items.map(item=>item.id===saved.id?saved:item));setConsent(false);setNotDuplicate(false);setMessage("Submitted for moderator review. Nothing is public until approved.");
     }catch(e){setError(e instanceof Error?e.message:"Could not submit");}finally{setBusy(false);}
   }
+  const likelyDuplicate = duplicates.some(item => item.level === "likely");
   function choose(next: Draft) {
     if (JSON.stringify(draft) !== JSON.stringify(drafts.find(item => item.id === draft.id) || emptyDraft) && !window.confirm("Discard unsaved draft changes?")) return;
-    setConsent(false); setSourceIndex(0); setDraft(next); setError(""); setMessage("");
+    setConsent(false); setNotDuplicate(false); setSourceIndex(0); setDraft(next); setError(""); setMessage("");
   }
   return <main className="workspace-page">
     <header><h1>Draf lomba saya</h1><p className="workspace-note">Periksa hasil pembacaan poster dan revisi informasi yang kurang tepat. Cocokkan dengan sumber asli; bagian yang belum diketahui boleh dikosongkan.</p></header>
@@ -95,7 +100,7 @@ export function Drafts({ initialDraftId }: { initialDraftId?: string }) {
       </fieldset>
       {!!draft.history?.length && <details><summary>Previous revisions ({draft.history.length})</summary>{draft.history.map(revision => <article key={revision.version}><h3>Version {revision.version} · {revision.savedAt}</h3><p>{revision.title} · {revision.organizer || "Unknown organizer"} · {revision.deadline || "Unknown deadline"}</p><p>Team: {revision.teamMin ?? "?"}–{revision.teamMax ?? "?"} · {revision.universityPolicy} · {revision.registrationUrl || "No URL"}</p><p style={{whiteSpace:"pre-wrap", overflowWrap:"anywhere"}}>{revision.notes}</p></article>)}</details>}
     </form>
-    {draft.id && <section className="workspace-panel"><h2>Publikasi</h2><p>Status: {draft.reviewStatus || "draft"}</p>{draft.reviewNote && <p role="status">Catatan moderator: {draft.reviewNote}</p>}<p>Pengajuan mencakup semua teks draf, caption, kutipan, dan berkas sumber. Persetujuan publikasi tidak memverifikasi aturan kelayakan tim.</p><label className="publication-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> Saya memiliki izin membagikan materi ini dan menyetujui publikasi setelah ditinjau.</label><button type="button" className="workspace-button" disabled={busy || !consent || draft.reviewStatus==="pending"} onClick={()=>void submit()}>Ajukan peninjauan</button>{draft.reviewStatus==="published" && <a href={`#/detail?competition=${draft.id}`}>Lihat publikasi</a>}</section>}
+    {draft.id && <section className="workspace-panel"><h2>Publikasi</h2><p>Status: {draft.reviewStatus || "draft"}</p>{draft.reviewNote && <p role="status">Catatan moderator: {draft.reviewNote}</p>}<p>Pengajuan mencakup semua teks draf, caption, kutipan, dan berkas sumber. Persetujuan publikasi tidak memverifikasi aturan kelayakan tim.</p><DuplicateWarning query={{ title: draft.title, organizer: draft.organizer, deadline: draft.deadline, sourceUrl: draft.sourceUrl, registrationUrl: draft.registrationUrl, excludeId: draft.id }} onChange={setDuplicates}/>{likelyDuplicate && draft.reviewStatus!=="pending" && <label className="duplicate-confirm"><input type="checkbox" checked={notDuplicate} disabled={busy} onChange={e=>setNotDuplicate(e.target.checked)}/> Saya sudah mengecek: ini lomba atau edisi yang berbeda.</label>}<label className="publication-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> Saya memiliki izin membagikan materi ini dan menyetujui publikasi setelah ditinjau.</label><button type="button" className="workspace-button" disabled={busy || !consent || draft.reviewStatus==="pending" || (likelyDuplicate && !notDuplicate)} onClick={()=>void submit()}>Ajukan peninjauan</button>{draft.reviewStatus==="published" && <a href={`#/detail?competition=${draft.id}`}>Lihat publikasi</a>}</section>}
     {draft.id && <DraftQuestions key={`${draft.id}-${draft.version}`} id={draft.id} hasPoster={!!draft.posterKey} />}
   </main>;
 }

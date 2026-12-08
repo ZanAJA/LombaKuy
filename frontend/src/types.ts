@@ -256,3 +256,19 @@ export interface CalendarClash { first: ClashSide; second: ClashSide; start: str
 export interface CalendarView { timezone: string; items: CalendarItem[]; clashes: CalendarClash[] }
 export interface CalendarSaveResult { saved: boolean; needsConfirmation: boolean; clashes: CalendarClash[]; calendar: CalendarView }
 export interface CalendarRemoveResult { removed: boolean; stillListedByTeam: boolean; calendar: CalendarView }
+
+export interface SearchHit { competition: Competition; score: number; reasons: string[] }
+export interface SearchResponse { query: string; mode: "semantic" | "keyword"; understood: string[]; results: SearchHit[] }
+
+export interface DuplicateCandidate {
+  id: string;
+  title: string;
+  organizer: string;
+  deadline: string;
+  posterImage?: string;
+  status: "published" | "pending";
+  score: number;
+  level: "likely" | "possible";
+  reasons: string[];
+  openTarget: boolean;
+}

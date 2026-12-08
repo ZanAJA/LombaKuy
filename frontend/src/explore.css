@@ -241,3 +241,13 @@
 /* Poster previews: every tile uses the same 4:5 frame (same as the no-poster placeholder),
    cropped from the top so titles stay visible. The opened poster still shows in full. */
 #root .explore-simple .competition-gallery-tile img { aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: top center; background: var(--color-surface-soft); }
+
+/* Smart search: what the query was understood as, and why results match. */
+.smart-search-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+.smart-search-label { opacity: .75; }
+.smart-search-chip { padding: 3px 10px; border: 1px solid var(--color-border, currentColor); border-radius: 999px; font-size: 13px; }
+.smart-search-why { margin-top: 10px; font-size: 14px; }
+.smart-search-why summary { cursor: pointer; width: fit-content; opacity: .8; }
+.smart-search-why ol { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 20px; }
+.smart-search-score { margin: 0 8px 0 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--color-indigo, #4f46e5) 12%, transparent); font-size: 12px; font-variant-numeric: tabular-nums; }
+.smart-search-reasons { opacity: .75; }

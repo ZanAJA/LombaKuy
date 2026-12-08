@@ -1,10 +1,11 @@
 import { FilterSection } from "../components/ui/filter-section";
 import { AppSearchField } from "../components/ui/heroui-search-field";
 import { Check, Upload } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { workspaceRequest } from "../lib/workspace";
 import { SharedElementGallery } from "../components/ui/shared-element-gallery";
 import { useCatalog } from "../lib/catalog";
-import type { Category } from "../types";
+import type { Category, SearchResponse } from "../types";
 import "../explore.css";
 
 interface ExploreProps {
@@ -67,6 +68,23 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("all");
+  const [smart, setSmart] = useState<SearchResponse | null>(null);
+  const trimmedSearch = search.trim();
+
+  // Smart search runs on the server (intent, synonyms and, when configured, meaning). Until it
+  // answers, or if it fails, the instant text filter below keeps results on screen.
+  useEffect(() => {
+    if (trimmedSearch.length < 2) { setSmart(null); return; }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      workspaceRequest<SearchResponse>(`/search?q=${encodeURIComponent(trimmedSearch)}`)
+        .then(result => { if (active) setSmart(result); })
+        .catch(() => { if (active) setSmart(null); });
+    }, 350);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [trimmedSearch]);
+  const smartActive = !!smart && smart.query === trimmedSearch;
+  const smartRank = useMemo(() => new Map((smartActive ? smart!.results : []).map((hit, index) => [hit.competition.id, index])), [smart, smartActive]);
 
   const { filteredCompetitions, categoryCounts, statusCounts } = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("id-ID");
@@ -76,6 +94,7 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
       if (sortMode === "featured" && !competition.featured) return false;
       if (sortMode === "saved" && !savedCompetitions.includes(competition.id)) return false;
       if (!query) return true;
+      if (smartActive) return smartRank.has(competition.id);
       return [competition.title, competition.organizer, competition.category, competition.tag, ...(competition.themes ?? [])]
         .some((value) => value.toLocaleLowerCase("id-ID").includes(query));
     };
@@ -89,11 +108,11 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
     }
     const filteredCompetitions = competitions.filter((competition) => matches(competition)).sort((a, b) => sortMode === "deadline"
       ? deadlineTime(a.deadlineLong) - deadlineTime(b.deadlineLong)
-      : 0);
+      : smartActive ? (smartRank.get(a.id) ?? 0) - (smartRank.get(b.id) ?? 0) : 0);
     return { filteredCompetitions, categoryCounts, statusCounts };
-  }, [competitions, registrations, search, selectedCategories, sortMode, savedCompetitions]);
+  }, [competitions, registrations, search, selectedCategories, sortMode, savedCompetitions, smartActive, smartRank]);
 
-  const filterKey = JSON.stringify([search, registrations, selectedCategories, sortMode]);
+  const filterKey = JSON.stringify([search, registrations, selectedCategories, sortMode, smartActive]);
   const [pagination, setPagination] = useState({ key: "", page: 0 });
   const pageCount = Math.max(1, Math.ceil(filteredCompetitions.length / 9));
   const page = pagination.key === filterKey ? Math.min(pagination.page, pageCount - 1) : 0;
@@ -110,9 +129,17 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
       </header>
       <section className="explore-tools" aria-label="Cari dan saring lomba">
         <div className="explore-toolbar">
-          <AppSearchField className="explore-search" label="Cari lomba" placeholder="Cari lomba" value={search} onChange={setSearch} />
+          <AppSearchField className="explore-search" label="Cari lomba" placeholder="Cari lomba, mis. lomba UI/UX online gratis" value={search} onChange={setSearch} />
           <button type="button" className="catalog-upload" onClick={onOpenUpload}><Upload size={16} aria-hidden="true"/>Unggah poster</button>
         </div>
+        {smartActive && (smart!.understood.length > 0 || smart!.mode === "semantic") && <div className="smart-search-summary" aria-live="polite">
+          <span className="smart-search-label">{smart!.mode === "semantic" ? "Pencarian pintar (memahami makna):" : "Pencarian pintar memahami:"}</span>
+          {smart!.understood.map(label => <span key={label} className="smart-search-chip">{label}</span>)}
+        </div>}
+        {smartActive && smart!.results.length > 0 && <details className="smart-search-why">
+          <summary>Kenapa hasil ini muncul?</summary>
+          <ol>{smart!.results.slice(0, 5).map(hit => <li key={hit.competition.id}><button type="button" className="catalog-text-button" onClick={() => selectCompetition(hit.competition.id)}>{hit.competition.title}</button> <span className="smart-search-score">{hit.score}</span><span className="smart-search-reasons">{hit.reasons.join(" · ") || "Cocok dengan kata kunci"}</span></li>)}</ol>
+        </details>}
       </section>
       <div className="catalog-layout">
         <aside id="catalog-filters" className="catalog-filter-panel" aria-label="Filter lomba">

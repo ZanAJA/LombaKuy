@@ -200,6 +200,7 @@ func (workspace *Workspace) routes(api *gin.RouterGroup) {
 	api.POST("/teams/:id/invitations", workspace.auth, workspace.invite)
 	api.POST("/invitations/:id/respond", workspace.auth, workspace.respond)
 	workspace.teamFindingRoutes(api)
+	workspace.searchRoutes(api)
 }
 
 // loginLimit allows 20 sign-in requests per client address per minute, shared by all instances.
