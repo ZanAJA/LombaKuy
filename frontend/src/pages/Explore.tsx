@@ -136,10 +136,6 @@ export function Explore({ onOpenUpload, selectCompetition, savedCompetitions, on
           <span className="smart-search-label">{smart!.mode === "semantic" ? "Pencarian pintar (memahami makna):" : "Pencarian pintar memahami:"}</span>
           {smart!.understood.map(label => <span key={label} className="smart-search-chip">{label}</span>)}
         </div>}
-        {smartActive && smart!.results.length > 0 && <details className="smart-search-why">
-          <summary>Kenapa hasil ini muncul?</summary>
-          <ol>{smart!.results.slice(0, 5).map(hit => <li key={hit.competition.id}><button type="button" className="catalog-text-button" onClick={() => selectCompetition(hit.competition.id)}>{hit.competition.title}</button> <span className="smart-search-score">{hit.score}</span><span className="smart-search-reasons">{hit.reasons.join(" · ") || "Cocok dengan kata kunci"}</span></li>)}</ol>
-        </details>}
       </section>
       <div className="catalog-layout">
         <aside id="catalog-filters" className="catalog-filter-panel" aria-label="Filter lomba">

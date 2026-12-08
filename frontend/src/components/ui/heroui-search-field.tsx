@@ -21,7 +21,6 @@ export function AppSearchField({ label, placeholder, value, onChange, className 
       <SearchField.Group className="lk-search-group">
         <SearchField.SearchIcon />
         <SearchField.Input placeholder={placeholder} />
-        <SearchField.ClearButton aria-label="Hapus pencarian" />
       </SearchField.Group>
     </SearchField>
   );
