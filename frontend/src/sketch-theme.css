@@ -13,27 +13,12 @@
 body { background: var(--palette-paper); }
 #root .site-header { border-bottom: 2px solid var(--palette-navy); box-shadow: 0 3px 0 var(--palette-paper), 0 4px 0 var(--color-silver); }
 #root .site-header nav button { position: relative; }
-#root .site-header nav button:is(:hover,:focus-visible) { text-decoration: none; }
-/* Hover: a hand-drawn loop that is drawn around the word, not popped in.
-   The loop shape is a mask; a conic sweep (animated angle) reveals it stroke-like. */
-@property --nav-draw { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-#root .site-header nav button::after {
-  content: ""; position: absolute; left: -14px; right: -28px; top: -6px; bottom: -6px;
-  background: currentColor; pointer-events: none;
-  --nav-draw: 0deg;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M66 4 C108 1 119 40 66 46 C14 50 1 30 12 14 C22 3 52 1 90 8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
-    conic-gradient(from 8deg at 55% 50%, #000 var(--nav-draw), transparent 0);
-  mask-composite: intersect; -webkit-mask-composite: source-in;
-  transition: --nav-draw 200ms linear;
-}
-#root .site-header nav button:is(:hover,:focus-visible)::after {
-  --nav-draw: 360deg;
-  transition: --nav-draw 560ms cubic-bezier(.45,.05,.35,1);
-}
-@media (prefers-reduced-motion: reduce) {
-  #root .site-header nav button::after { transition: none !important; animation: none !important; }
-}
+/* Navbar links: muted until hovered or focused, then full ink; the current page stays full ink. No lines or shapes. */
+#root .site-header nav button { color: var(--nav-muted, #6E6A63); text-decoration: none; transition: color 150ms ease; }
+.dark #root .site-header nav button { --nav-muted: #A8A49C; }
+#root .site-header nav button:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--palette-navy); text-decoration: none; }
+#root .site-header nav button:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 4px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { #root .site-header nav button { transition: none; } }
 #root :is(.chamfer-btn,.chamfer-btn-sm,.workspace-button,.lk-primary,.explore-card-link,.poster-line-controls button) {
   clip-path: none; border: 2px solid var(--palette-navy); border-radius: 28px 25px 27px 23px;
   box-shadow: 0 3px 0 var(--palette-navy); min-height: 44px;

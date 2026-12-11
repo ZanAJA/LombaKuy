@@ -52,13 +52,6 @@
 #root .mosa-feature-grid p { font-size: 15px; line-height: 1.6; max-width: 38ch; margin: 0; color: var(--palette-navy); }
 #root .mosa-home .lk-section-intro { display: block; max-width: 768px; padding: 0; border: 0; margin-bottom: 56px; }
 #root .mosa-home .lk-section-intro p { max-width: 440px; margin: 20px 0; font-size: 16px; line-height: 1.6; }
-#root .mosa-home .lk-process-body { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; padding: 0; border: 0; }
-#root .mosa-home .lk-process-art { min-height: 0; padding: 24px; background: transparent; }
-#root .mosa-home .lk-process-content { padding: 0; max-width: 440px; border: 0; }
-#root .mosa-home .lk-step-tabs { display: flex; gap: 12px; flex-wrap: wrap; }
-#root .mosa-home .lk-step-panel { padding: 24px 0 0; min-height: 230px; }
-#root .mosa-home .lk-step-panel h3 { font-size: 32px; }
-#root .mosa-home .lk-step-panel p { font-size: 15px; line-height: 1.65; }
 #root .mosa-home .lk-together { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 #root .mosa-home .lk-together-copy { padding: 0; max-width: 440px; }
 #root .mosa-home .lk-together-copy p { font-size: 16px; line-height: 1.65; margin: 24px 0; }
@@ -74,7 +67,7 @@
  #root .mosa-home .mosa-hero { min-height: 0; padding: 16px 0 88px; }
  .mosa-hero-scene { width: 80%; top: 0; right: -10%; }
  #root .mosa-home .mosa-hero-note { display: none; }
- #root .mosa-home .lk-process-body, #root .mosa-home .lk-together, #root .mosa-home .lk-faq { gap: 32px; }
+ #root .mosa-home .lk-together, #root .mosa-home .lk-faq { gap: 32px; }
  .mosa-feature-grid { gap: 24px; }
 }
 @media (max-width: 640px) {
@@ -86,11 +79,10 @@
  #root .mosa-hero-scene .sketch-art { height: auto; }
  #root .mosa-home h1 { font-size: 42px; }
  .mosa-section-heading { margin-bottom: 40px; }
- .mosa-feature-grid, #root .mosa-home .lk-process-body, #root .mosa-home .lk-together, #root .mosa-home .lk-faq { grid-template-columns: 1fr; gap: 40px; }
+ .mosa-feature-grid, #root .mosa-home .lk-together, #root .mosa-home .lk-faq { grid-template-columns: 1fr; gap: 40px; }
  .mosa-feature-grid > .overview-ground { display: none; }
  .mosa-feature-visual { height: 180px; border-bottom: 1.5px solid var(--palette-navy); }
  .mosa-feature-visual .overview-sketch { height: 155px; }
  #root .mosa-home .lk-section-intro { margin-bottom: 32px; }
- #root .mosa-home .lk-step-panel { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mosa-feature-visual .overview-sketch { transition: none; } .mosa-feature-grid article:hover .overview-sketch { transform: none; } }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type CSSProperties } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { Competition } from "../../types";
 import "./expand-on-hover.css";
 
@@ -32,7 +33,8 @@ function SamplePoster({ index }: { index: number }) {
     <text x="28" y="448" fill="currentColor" fontSize="12" fontFamily="DM Sans, system-ui, sans-serif">Eksplorasi visual · Bukan lomba aktif</text>
   </svg>;
 }
-export function CompetitionPosterGallery({ competitions, onSelect }: { competitions: Competition[]; onSelect: (id: string) => void }) {
+// Hovering (or focusing) a poster widens it; clicking a real poster opens it through onSelect.
+export function CompetitionPosterGallery({ competitions, onSelect }: { competitions: Competition[]; onSelect: (id: string, trigger: HTMLButtonElement) => void }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
@@ -64,22 +66,17 @@ export function CompetitionPosterGallery({ competitions, onSelect }: { competiti
     <div className="competition-expand-track" ref={trackRef}>
       {items.map((item, index) => <button key={item.id} type="button" className="competition-expand-poster" data-active={active.id === item.id}
         style={{ "--poster-ratio": item.src ? imageRatios[item.src] ?? 0.75 : 0.75 } as CSSProperties}
-        aria-label={`Pratinjau ${item.sample !== undefined ? "contoh poster: " : ""}${item.title}`} aria-pressed={active.id === item.id}
+        aria-label={item.sample !== undefined ? `Contoh poster: ${item.title}` : `Lihat detail ${item.title}`} aria-haspopup={item.sample !== undefined ? undefined : "dialog"} data-sample={item.sample !== undefined || undefined}
         onPointerEnter={event => { if (event.pointerType === "mouse") setActiveId(item.id); }}
-        onFocus={() => setActiveId(item.id)} onClick={() => setActiveId(item.id)}
+        onFocus={() => setActiveId(item.id)} onClick={event => { setActiveId(item.id); if (item.sample === undefined) onSelect(item.id, event.currentTarget); }}
         onKeyDown={event => {
           const next = event.key === "ArrowRight" ? (index + 1) % items.length : event.key === "ArrowLeft" ? (index + items.length - 1) % items.length : event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : -1;
           if (next < 0) return;
           event.preventDefault(); (event.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus();
         }}>
         <span className="competition-expand-art">{item.sample !== undefined ? <SamplePoster index={item.sample}/> : <img src={item.src} alt={`Poster ${item.title}`} loading="lazy" draggable={false} onLoad={event => { const img = event.currentTarget; if (img.naturalHeight > 0) setImageRatios(previous => ({ ...previous, [item.src!]: img.naturalWidth / img.naturalHeight })); }} onError={() => setFailed(previous => new Set(previous).add(item.src!))}/>}</span>
+        {item.sample === undefined && <span className="competition-expand-overlay" aria-hidden="true"><span className="competition-expand-cta">Lihat detail<ArrowUpRight size={16}/></span></span>}
       </button>)}
-    </div>
-    <div className="competition-expand-caption" aria-hidden={active.sample !== undefined ? true : undefined}>
-      {active.sample === undefined && <>
-      <div><span className="competition-expand-kind">{active.status?.startsWith("Arsip") ? "ARSIP KOMPETISI" : "PILIHAN KOMPETISI"}</span><h3>{active.title}</h3><p>{active.organizer || "Penyelenggara belum diketahui"}</p></div>
-      <button type="button" className="competition-expand-detail" onClick={() => onSelect(active.id)}>Lihat detail</button>
-      </>}
     </div>
     {pages > 1 && <nav className="competition-expand-pages" aria-label="Halaman poster">{Array.from({ length: pages }, (_, index) => <button key={index} type="button" aria-current={currentPage === index ? "page" : undefined} onClick={() => { setPage(index); setActiveId(null); }}>Halaman {index + 1}</button>)}</nav>}
   </div>;

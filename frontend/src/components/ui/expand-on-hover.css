@@ -8,13 +8,6 @@
 .competition-expand .competition-expand-poster[data-active="true"] { flex: 0 1 calc(clamp(320px, 36cqw, 480px) * var(--poster-ratio)); }
 .competition-expand .competition-expand-poster[data-active="true"]:has(img) { background: transparent; }
 .competition-expand-poster:focus-visible { outline: 2px solid var(--palette-navy); outline-offset: 3px; }
-.competition-expand-caption { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; min-height: 140px; }
-.competition-expand-kind { font-size: 10px; letter-spacing: .16em; color: var(--color-muted); }
-#root .competition-expand-caption h3 { font-size: clamp(24px, 2.5cqw, 32px); line-height: 1.2; margin: 8px 0; }
-#root .competition-expand-caption p { margin: 0; font-size: 14px; color: var(--color-muted); }
-.competition-expand-caption > div { min-width: 0; overflow-wrap: anywhere; }
-.competition-expand-detail { min-height: 44px; flex-shrink: 0; padding: 12px 24px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.competition-expand-detail:hover { background: var(--palette-navy); color: var(--palette-paper); }
 .competition-expand-pages { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .competition-expand-pages button { min-height: 44px; padding: 8px 16px; background: transparent; color: inherit; border: 0; font: inherit; cursor: pointer; }
 .competition-expand-pages button[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
@@ -23,10 +16,29 @@
   .competition-expand .competition-expand-poster { flex: 0 0 48px; min-width: 48px; height: 360px; transition: flex-basis 350ms cubic-bezier(.22,1,.36,1); }
   .competition-expand .competition-expand-poster[data-active="true"] { flex-basis: min(260px, 75cqw); }
   .competition-expand .competition-expand-poster[data-active="true"]:has(img) { flex-basis: calc(360px * var(--poster-ratio)); }
-  .competition-expand-caption { align-items: flex-start; min-height: 176px; gap: 16px; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   .competition-expand .competition-expand-poster { transition: none; }
 }
 
 .competition-sample-art { flex: 0 0 auto; width: auto; height: 100%; aspect-ratio: 3 / 4; }
+/* Real posters open the competition dialog: they lift with a soft shadow on hover (mouse) or keyboard focus. */
+.competition-expand .competition-expand-poster:not([data-sample]) { transition: flex-grow 420ms cubic-bezier(.22,1,.36,1), flex-basis 420ms cubic-bezier(.22,1,.36,1), transform 220ms ease, box-shadow 220ms ease; }
+.competition-expand .competition-expand-poster:not([data-sample]):focus-visible { transform: translateY(-6px) scale(1.02); box-shadow: 0 14px 28px rgb(0 0 0 / .18); z-index: 1; }
+.competition-expand .competition-expand-poster[data-sample] { cursor: default; }
+/* Hover / keyboard focus: the whole poster dims under a see-through grey layer with a centred "Lihat detail" pill.
+   The pill is only a visual cue; the poster button itself is the single click target. */
+.competition-expand-overlay { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgb(20 20 20 / .55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; transition: opacity 200ms ease; pointer-events: none; }
+.competition-expand-cta { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: #FFFFFF; color: #111111; font: 600 14px/1 "DM Sans", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .25); transform: translateY(6px) scale(.96); transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+@media (hover: hover) {
+  .competition-expand .competition-expand-poster:not([data-sample]):hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 14px 28px rgb(0 0 0 / .18); z-index: 1; }
+  .competition-expand-poster:not([data-sample]):hover .competition-expand-overlay { opacity: 1; }
+  .competition-expand-poster:not([data-sample]):hover .competition-expand-cta { transform: none; }
+}
+.competition-expand-poster:not([data-sample]):focus-visible .competition-expand-overlay { opacity: 1; }
+.competition-expand-poster:not([data-sample]):focus-visible .competition-expand-cta { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .competition-expand .competition-expand-poster:not([data-sample]) { transition: none; }
+  .competition-expand .competition-expand-poster:not([data-sample]):is(:hover, :focus-visible) { transform: none; }
+  .competition-expand-cta { transition: none; transform: none; }
+}

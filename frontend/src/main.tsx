@@ -5,7 +5,8 @@ import "./styles.css";
 import "./readability.css";
 try {
   const saved = localStorage.getItem("theme");
-  const dark = saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches);
+  // Light is the default for first visits; only an explicit choice from the theme button switches to dark.
+  const dark = saved === "dark";
   document.documentElement.classList.toggle("dark", dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1C1C1C" : "#FFFFFF");
 } catch { /* Default light mode if browser storage is unavailable. */ }

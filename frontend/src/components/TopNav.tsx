@@ -81,6 +81,7 @@ export function TopNav({
           <button
             type="button"
             onClick={() => navigate("explore")}
+            aria-current={active === "explore" ? "page" : undefined}
             className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
               active === "explore" ? "text-[var(--color-primary)] font-extrabold" : ""
             }`}
@@ -91,6 +92,7 @@ export function TopNav({
           {active !== "home" && <button
             type="button"
             onClick={() => navigate("detail")}
+            aria-current={active === "detail" ? "page" : undefined}
             className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
               active === "detail" ? "text-[var(--color-primary)] font-extrabold" : ""
             }`}
@@ -101,6 +103,7 @@ export function TopNav({
           <button
             type="button"
             onClick={() => navigate("teams")}
+            aria-current={active === "teams" ? "page" : undefined}
             className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
               active === "teams" ? "text-[var(--color-primary)] font-extrabold" : ""
             }`}
@@ -120,6 +123,7 @@ export function TopNav({
             <button
               type="button"
               onClick={() => navigate("dashboard")}
+              aria-current={active === "dashboard" ? "page" : undefined}
               className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
                 active === "dashboard" ? "text-[var(--color-primary)] font-extrabold" : ""
               }`}

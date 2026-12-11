@@ -31,29 +31,32 @@ function campusOf(organizer = ""): string {
   return short.length ? short.join(", ") : organizer || "Penyelenggara belum diketahui";
 }
 
-interface GalleryProps {
-  competitions: Competition[];
+
+interface DialogProps {
+  /** The competition to show; null keeps the dialog closed. */
+  competition: Competition | null;
+  onClose: () => void;
   saved: string[];
   onSave: (id: string) => void;
-  /** Kept for callers; the dialog no longer links to the full detail page. */
-  onOpen?: (id: string) => void;
   onFindTeam?: (id: string) => void;
+  /** Shared-element id of the tile the poster flies from; without it the dialog simply fades in. */
+  layoutIdFor?: (id: string) => string;
+  /** Called after the closing animation, e.g. to return focus to the clicked tile. */
+  onClosed?: () => void;
 }
 
-export function SharedElementGallery({ competitions, saved, onSave, onFindTeam }: GalleryProps) {
-  // A fresh scope per mount: when filters re-mount the grid, posters must not fly in from their old positions.
-  const scope = useId();
-  const [selected, setSelected] = useState<Competition | null>(null);
-  // Each opening starts on the poster summary.
+// The competition dialog (poster + Ringkasan / Tanya AI tabs), shared by Jelajahi and the home page.
+export function CompetitionDialog({ competition: selected, onClose: close, saved, onSave, onFindTeam, layoutIdFor, onClosed }: DialogProps) {
   const [tab, setTab] = useState<"summary" | "ai">("summary");
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
   const reduced = useReducedMotion();
-  // Same feel as the "poster terbang" demo: a 0.52s ease-out flight, then the details fade in.
   const transition = reduced ? { duration: 0 } : { duration: .52, ease: [.22, 1, .36, 1] as const };
   const reveal = reduced ? { duration: 0 } : { duration: .3, delay: .2, ease: [.22, 1, .36, 1] as const };
-  const close = () => setSelected(null);
+  const layoutId = (id: string) => layoutIdFor ? layoutIdFor(id) : undefined;
+  // Each opening starts on the poster summary.
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  if (selected && selected.id !== openedId) { setOpenedId(selected.id); setTab("summary"); }
   useEffect(() => {
     if (!selected) return;
     dialog.current?.showModal();
@@ -67,27 +70,7 @@ export function SharedElementGallery({ competitions, saved, onSave, onFindTeam }
     return () => { body.overflow = previous.overflow; body.paddingRight = previous.paddingRight; };
   }, [selected]);
   const hasPoster = (item: Competition) => !!item.posterImage && !failed.has(item.posterImage);
-  return <LayoutGroup id={`competition-gallery-${scope}`}>
-    <div className="competition-gallery">
-      {competitions.map((item, index) => <motion.button key={item.id} type="button" className="competition-gallery-tile" style={{ "--tile-i": index } as CSSProperties}
-        aria-label={`Lihat ringkasan ${item.title}`} aria-haspopup="dialog"
-        onClick={event => { trigger.current = event.currentTarget; setTab("summary"); setSelected(item); }}
-        whileHover={reduced ? undefined : { scale: .98 }} whileTap={reduced ? undefined : { scale: .96 }} transition={{ duration: .2 }}>
-        {hasPoster(item) ? <motion.img layoutId={reduced ? undefined : `poster-${scope}-${item.id}`} src={item.posterImage} alt=""
-          loading="lazy" draggable={false} transition={transition}
-          onError={() => setFailed(current => new Set(current).add(item.posterImage!))}/>
-          : <motion.span layoutId={reduced ? undefined : `poster-${scope}-${item.id}`} transition={transition} className="competition-gallery-placeholder" aria-hidden="true"><span>{item.organizer || "Penyelenggara belum diketahui"}</span><strong>{item.title}</strong></motion.span>}
-        <span className="competition-gallery-caption">
-          <span className="competition-gallery-title">{item.title}</span>
-          <span className="competition-gallery-organizer" title={item.organizer || undefined}>{campusOf(item.organizer)}</span>
-          <span className="competition-gallery-meta">
-            <span className="competition-gallery-mode" data-mode={competitionMode(item.format)}><ModeIcon mode={competitionMode(item.format)}/>{modeLabels[competitionMode(item.format)]}</span>
-            <span className="competition-gallery-deadline"><CalendarDays size={14} aria-hidden="true"/><span><span className="sr-only">Deadline </span>{item.deadline || "Belum diketahui"}</span></span>
-          </span>
-        </span>
-      </motion.button>)}
-    </div>
-    {createPortal(<AnimatePresence onExitComplete={() => trigger.current?.focus({ preventScroll: true })}>
+  return createPortal(<AnimatePresence onExitComplete={() => { setOpenedId(null); onClosed?.(); }}>
       {/* The dim + blur lives on its own layer so it fades in and out with the poster instead of snapping. */}
       {selected && <motion.div key="poster-scrim" className="poster-gallery-scrim" aria-hidden="true"
         initial={{ backgroundColor: "rgba(0,0,0,0)", backdropFilter: "blur(0px)" }}
@@ -97,10 +80,10 @@ export function SharedElementGallery({ competitions, saved, onSave, onFindTeam }
         onCancel={event => { event.preventDefault(); close(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: reduced ? 0 : .18 } }} transition={{ duration: reduced ? 0 : .26, ease: [.22, 1, .36, 1] }}>
         <div className="poster-gallery-expanded">
-          {hasPoster(selected) ? <motion.img layoutId={reduced ? undefined : `poster-${scope}-${selected.id}`} src={selected.posterImage} alt={`Poster ${selected.title}`} draggable={false}
+          {hasPoster(selected) ? <motion.img layoutId={reduced ? undefined : layoutId(selected.id)} src={selected.posterImage} alt={`Poster ${selected.title}`} draggable={false} onError={() => setFailed(current => new Set(current).add(selected.posterImage!))}
             transition={transition} drag={reduced ? false : "y"} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={.45}
             onDragEnd={(_, info) => { if (Math.abs(info.offset.y) > 100 || Math.abs(info.velocity.y) > 500) close(); }}/>
-            : <motion.div layoutId={reduced ? undefined : `poster-${scope}-${selected.id}`} transition={transition} className="competition-gallery-placeholder large" aria-hidden="true"><span>Poster belum tersedia</span><strong>{selected.title}</strong></motion.div>}
+            : <motion.div layoutId={reduced ? undefined : layoutId(selected.id)} transition={transition} className="competition-gallery-placeholder large" aria-hidden="true"><span>Poster belum tersedia</span><strong>{selected.title}</strong></motion.div>}
           <motion.div className="poster-gallery-info" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={reveal}>
             <div className="poster-gallery-bar">
               <div className="poster-gallery-tabs" role="tablist" aria-label="Isi detail lomba"
@@ -140,6 +123,49 @@ export function SharedElementGallery({ competitions, saved, onSave, onFindTeam }
           </motion.div>
         </div>
       </motion.dialog>}
-    </AnimatePresence>, document.body)}
+    </AnimatePresence>, document.body);
+}
+
+interface GalleryProps {
+  competitions: Competition[];
+  saved: string[];
+  onSave: (id: string) => void;
+  /** Kept for callers; the dialog no longer links to the full detail page. */
+  onOpen?: (id: string) => void;
+  onFindTeam?: (id: string) => void;
+}
+
+export function SharedElementGallery({ competitions, saved, onSave, onFindTeam }: GalleryProps) {
+  // A fresh scope per mount: when filters re-mount the grid, posters must not fly in from their old positions.
+  const scope = useId();
+  const [selected, setSelected] = useState<Competition | null>(null);
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const reduced = useReducedMotion();
+  // Same feel as the "poster terbang" demo: a 0.52s ease-out flight, then the details fade in.
+  const transition = reduced ? { duration: 0 } : { duration: .52, ease: [.22, 1, .36, 1] as const };
+  const hasPoster = (item: Competition) => !!item.posterImage && !failed.has(item.posterImage);
+  return <LayoutGroup id={`competition-gallery-${scope}`}>
+    <div className="competition-gallery">
+      {competitions.map((item, index) => <motion.button key={item.id} type="button" className="competition-gallery-tile" style={{ "--tile-i": index } as CSSProperties}
+        aria-label={`Lihat ringkasan ${item.title}`} aria-haspopup="dialog"
+        onClick={event => { trigger.current = event.currentTarget; setSelected(item); }}
+        whileHover={reduced ? undefined : { scale: .98 }} whileTap={reduced ? undefined : { scale: .96 }} transition={{ duration: .2 }}>
+        {hasPoster(item) ? <motion.img layoutId={reduced ? undefined : `poster-${scope}-${item.id}`} src={item.posterImage} alt=""
+          loading="lazy" draggable={false} transition={transition}
+          onError={() => setFailed(current => new Set(current).add(item.posterImage!))}/>
+          : <motion.span layoutId={reduced ? undefined : `poster-${scope}-${item.id}`} transition={transition} className="competition-gallery-placeholder" aria-hidden="true"><span>{item.organizer || "Penyelenggara belum diketahui"}</span><strong>{item.title}</strong></motion.span>}
+        <span className="competition-gallery-caption">
+          <span className="competition-gallery-title">{item.title}</span>
+          <span className="competition-gallery-organizer" title={item.organizer || undefined}>{campusOf(item.organizer)}</span>
+          <span className="competition-gallery-meta">
+            <span className="competition-gallery-mode" data-mode={competitionMode(item.format)}><ModeIcon mode={competitionMode(item.format)}/>{modeLabels[competitionMode(item.format)]}</span>
+            <span className="competition-gallery-deadline"><CalendarDays size={14} aria-hidden="true"/><span><span className="sr-only">Deadline </span>{item.deadline || "Belum diketahui"}</span></span>
+          </span>
+        </span>
+      </motion.button>)}
+    </div>
+    <CompetitionDialog competition={selected} onClose={() => setSelected(null)} saved={saved} onSave={onSave} onFindTeam={onFindTeam}
+      layoutIdFor={id => `poster-${scope}-${id}`} onClosed={() => trigger.current?.focus({ preventScroll: true })}/>
   </LayoutGroup>;
 }

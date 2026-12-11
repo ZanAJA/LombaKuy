@@ -1,11 +1,10 @@
 import "./footer-7.css";
 import type { MouseEvent } from "react";
-import { Instagram, Linkedin, Mail, Music2, Twitter } from "lucide-react";
+import { Instagram, Linkedin, Mail, Twitter } from "lucide-react";
 import { socialLinks, type SocialPlatform } from "../../lib/social-links";
 
 const socialPlatforms = {
   instagram: { label: "Instagram", Icon: Instagram },
-  tiktok: { label: "TikTok", Icon: Music2 },
   x: { label: "X", Icon: Twitter },
   linkedin: { label: "LinkedIn", Icon: Linkedin },
   email: { label: "Email", Icon: Mail },

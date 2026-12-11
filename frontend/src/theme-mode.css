@@ -18,7 +18,7 @@
  --color-storm: #242424;
 }
 /* Broad charcoal surfaces give the sketch artwork a quiet tonal backdrop. */
-.dark #root .mosa-home > :is(.lk-process, .lk-faq) {
+.dark #root .mosa-home > .lk-faq {
  background: var(--color-surface);
 }
 .dark #root .footer-seven {

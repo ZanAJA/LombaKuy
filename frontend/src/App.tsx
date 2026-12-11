@@ -11,7 +11,8 @@ import { Footer7 } from "./components/ui/footer-7";
 
 import { useCatalog } from "./lib/catalog";
 import { workspaceRequest } from "./lib/workspace";
-import { Dashboard } from "./pages/Dashboard";
+import { Dashboard, useDashboardTab } from "./pages/Dashboard";
+import { AccountLayout } from "./components/AccountLayout";
 import { Detail } from "./pages/Detail";
 import { Explore } from "./pages/Explore";
 import { HomeEditorial } from "./pages/HomeEditorial";
@@ -99,6 +100,8 @@ export default function App() {
     changeRoute({ view: to, competitionId: nextRoute.current.competitionId });
   };
 
+  const dashboardTab = useDashboardTab();
+  const logout = () => { void workspaceRequest("/auth/logout", "POST").then(() => { setCurrentUser(null); go("home"); }).catch(failure => setActionError(failure.message)); };
   const showSection = (id: string) => {
     if (view === "home" && nextRoute.current.view === "home") {
       document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -165,7 +168,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenAuth={() => setAuthModalOpen(true)}
         onOpenUpload={openUpload}
-        onLogout={() => { void workspaceRequest("/auth/logout", "POST").then(() => { setCurrentUser(null); go("home"); }).catch(failure => setActionError(failure.message)); }}
+        onLogout={logout}
         savedCount={savedCompetitions.length}
       />
 
@@ -174,13 +177,16 @@ export default function App() {
       <div key={`${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
         {(view === "dashboard" || view === "drafts" || view === "calendar") && !currentUser && <main className="workspace-page"><h1>Masuk dulu, yuk</h1><p>Halaman ini berisi profil, lomba tersimpan, dan draf pribadi Anda.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Masuk</button></main>}
         {view === "admin" && <Admin user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
-        {view === "drafts" && currentUser && <Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/>}
+        {view === "drafts" && currentUser && <AccountLayout user={currentUser} active="drafts" onLogout={logout}><Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/></AccountLayout>}
         {view === "home" && (
           <HomeEditorial
             go={go}
             selectCompetition={selectCompetition}
             onOpenUpload={openUpload}
             gridActive={blueprintGridActive}
+            savedCompetitions={savedCompetitions}
+            onToggleSave={toggleSaveCompetition}
+            onFindTeam={id => changeRoute({ view: "teams", competitionId: id })}
           />
         )}
 
@@ -206,12 +212,13 @@ export default function App() {
           />
         )}
 
-        {view === "calendar" && currentUser && <Calendar key={currentUser.id} go={go} selectCompetition={selectCompetition} />}
+        {view === "calendar" && currentUser && <AccountLayout user={currentUser} active="calendar" onLogout={logout}><Calendar key={currentUser.id} go={go} selectCompetition={selectCompetition} /></AccountLayout>}
 
         {view === "teams" && <Teams competitionId={competitionId} user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
 
-        {view === "dashboard" && currentUser && (
+        {view === "dashboard" && currentUser && <AccountLayout user={currentUser} active={dashboardTab} onLogout={logout}>
           <Dashboard
+            tab={dashboardTab}
             user={currentUser}
             go={go}
             selectCompetition={selectCompetition}
@@ -219,7 +226,7 @@ export default function App() {
             onToggleSave={toggleSaveCompetition}
             onProfileChange={setCurrentUser}
           />
-        )}
+        </AccountLayout>}
       </div>
 
       <Footer7 signedIn={Boolean(currentUser)} onShowSection={showSection} onOpenUpload={openUpload} onOpenAuth={() => setAuthModalOpen(true)}/>

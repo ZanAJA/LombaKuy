@@ -1,0 +1,10 @@
+.account-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; align-items: start; width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 24px 80px; }
+.account-layout-menu { position: sticky; top: 100px; min-width: 0; }
+.account-layout-menu .profile-menu { max-width: none; }
+/* The pages keep their own markup; inside the layout they drop their outer width and padding. */
+.account-layout-page > .workspace-page { max-width: none; margin: 0; padding: 0; }
+@media (max-width: 1023px) { .account-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 767px) {
+  .account-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px 16px 64px; }
+  .account-layout-menu { position: static; }
+}

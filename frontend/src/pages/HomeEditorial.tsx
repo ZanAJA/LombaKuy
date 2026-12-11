@@ -1,30 +1,24 @@
 import DoodleCrewFooter from "../components/ui/doodle-crew-footer";
-import { useState } from "react";
 import { FaqItem } from "../components/ui/faq-item";
-import MorphingPageDots from "../components/ui/morphing-page-dots";
+import { useRef, useState } from "react";
 import { CompetitionPosterGallery } from "../components/ui/expand-on-hover";
-import { SketchArtwork } from "../components/SketchArtwork";
+import { CompetitionDialog } from "../components/ui/shared-element-gallery";
 import { StepSketch } from "../components/StepSketch";
 import { useCatalog } from "../lib/catalog";
-import type { View } from "../types";
+import type { Competition, View } from "../types";
 import "../home-editorial.css";
 import "../labs-reference.css";
-interface HomeProps { go: (view: View) => void; selectCompetition: (id: string) => void; onOpenUpload: () => void; gridActive: boolean; }
-const steps = [
- {title:"Bawa posternya.",detail:"Unggah poster atau guidebook. Simpan informasi lomba dalam satu tempat, bukan di antara tumpukan tangkapan layar.",action:"Unggah poster",target:"upload"},
- {title:"Baca dengan jelas.",detail:"Tinjau tanggal, biaya, dan syarat peserta. Informasi yang belum ditemukan tetap ditandai, agar kamu tahu apa yang perlu diperiksa.",action:"Lihat informasi lomba",target:"detail"},
- {title:"Pilih peluangmu.",detail:"Jelajahi kompetisi sesuai bidangmu. Periksa status pendaftaran dan sumber penyelenggara sebelum melangkah lebih jauh.",action:"Jelajahi lomba",target:"explore"},
- {title:"Lengkapi timmu.",detail:"Cari rekan sesuai kebutuhan tim. Ketentuan universitas harus jelas sebelum kamu mengundang anggota.",action:"Cari tim",target:"teams"},
-] as const;
+interface HomeProps { go: (view: View) => void; selectCompetition: (id: string) => void; onOpenUpload: () => void; gridActive: boolean; savedCompetitions: string[]; onToggleSave: (id: string) => void; onFindTeam: (id: string) => void; }
 const questions = [
  {question:"Dari mana informasi lombanya?",answer:"Periksa tautan sumber pada setiap detail lomba. Status pendaftaran dan aturan yang belum diketahui ditandai; selalu cocokkan informasi dengan pengumuman resmi penyelenggara."},
  {question:"Apa yang terjadi setelah unggah?",answer:"Masuk ke akun untuk mengunggah poster. Tinjau dan koreksi informasi, lalu simpan sebagai draf pribadi. Bidang yang tidak terbaca tetap tidak diketahui."},
  {question:"Boleh membentuk tim lintas kampus?",answer:"Hanya jika aturan lomba yang sudah dikonfirmasi memperbolehkannya. Aturan kampus yang belum jelas tidak dianggap mengizinkan tim lintas kampus."},
 ];
-export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
+export function HomeEditorial({go,onOpenUpload,savedCompetitions,onToggleSave,onFindTeam}:HomeProps) {
  const {competitions,loading,error,retry}=useCatalog();
- const [activeStep,setActiveStep]=useState(0);
- const step=steps[activeStep];
+ // Posters open the same dialog as Jelajahi (Ringkasan / Tanya AI); focus returns to the poster on close.
+ const [opened,setOpened]=useState<Competition|null>(null);
+ const trigger=useRef<HTMLButtonElement|null>(null);
 
  return <main className="lab-home mosa-home">
   <section className="mosa-hero" aria-labelledby="lk-title">
@@ -50,7 +44,7 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
     doodles={["star", "sparkle", "spiral"]} doodleCount={8} className="lk-crew-hero"
   />
   </section>
-  <section className="mosa-overview" aria-labelledby="mosa-overview-title">
+  <section className="mosa-overview" id="how-it-works" aria-labelledby="mosa-overview-title">
     <header className="mosa-section-heading"><h2 id="mosa-overview-title">Peluang besar.<br/><span>Langkah yang lebih sederhana.</span></h2></header>
     <div className="mosa-feature-grid">
       <article><div className="mosa-feature-visual"><StepSketch kind="poster"/></div><h3>Mulai dari posternya.</h3><p>Unggah gambar atau tautan Instagram. Tinjau hasil ekstraksi, lalu koreksi sebelum menyimpan draf.</p></article>
@@ -58,10 +52,8 @@ export function HomeEditorial({go,selectCompetition,onOpenUpload}:HomeProps) {
       <article><div className="mosa-feature-visual"><StepSketch kind="team"/></div><h3>Temukan rekan seperjalanan.</h3><p>Mulai dari kebutuhan tim dan ketentuan peserta. Pastikan aturan kampusnya sebelum membentuk tim.</p></article>
     </div>
   </section>
-  <section className="lk-process" id="how-it-works" aria-label="Cara kerja Kompekan">
-   <div className="lk-process-body"><div className="lk-process-art"><SketchArtwork kind="process"/></div><div className="lk-process-content"><div id="step-panel" className="lk-step-panel" role="region" aria-label={`Langkah ${activeStep + 1}: ${step.title}`}><h3>{step.title}</h3><p>{step.detail}</p></div><MorphingPageDots total={steps.length} activeIndex={activeStep} onChange={setActiveStep} labels={steps.map(item => item.title)} controls="step-panel"/></div></div>
-  </section>
-  <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<CompetitionPosterGallery competitions={competitions} onSelect={selectCompetition}/>}</div></section>
+  <section className="lk-featured" aria-label="Poster kompetisi"><div className="lk-competitions" data-ui aria-live="polite">{loading?<p>Memuat kompetisi…</p>:error?<div className="lk-catalog-state"><p>Katalog belum dapat dimuat.</p><button className="lk-text-link" onClick={retry}>Coba lagi </button></div>:<CompetitionPosterGallery competitions={competitions} onSelect={(id,button)=>{trigger.current=button;setOpened(competitions.find(item=>item.id===id)||null);}}/>}</div>
+    <CompetitionDialog competition={opened} onClose={()=>setOpened(null)} saved={savedCompetitions} onSave={onToggleSave} onFindTeam={onFindTeam} onClosed={()=>trigger.current?.focus({preventScroll:true})}/></section>
   <section id="faq" className="lk-faq" aria-labelledby="lk-faq-title"><h2 id="lk-faq-title">Sebelum mulai.</h2><div>{questions.map(item=><FaqItem key={item.question} question={item.question} answer={item.answer}/>)}</div></section>
 
  </main>;
