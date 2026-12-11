@@ -1,7 +1,7 @@
 // "Cari tim": search and filter teams that are recruiting, with the same search field and filter
 // panel as Jelajahi. Teams come from GET /competitions/:id/teams, which needs a signed-in user, so
 // signed-out visitors see the tools and a sign-in prompt instead of results.
-import { Check, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { FilterSection } from "./ui/filter-section";
 import { AppSearchField } from "./ui/heroui-search-field";
@@ -141,8 +141,7 @@ export function TeamFinder({ user, onSignIn }: { user: UserProfile | null; onSig
       </div>
     </div>
     {!user ? <div className="catalog-feedback team-finder-signin">
-        <Users size={28} aria-hidden="true"/>
-        <h3>Masuk untuk melihat tim yang membuka lowongan</h3>
+        <h2>Masuk untuk melihat tim yang membuka lowongan</h2>
         <p>Setelah masuk, kamu bisa mencari dan menyaring tim, minta bergabung, membuat grup sendiri, dan melihat undangan.</p>
         <button type="button" className="workspace-button" onClick={onSignIn}>Masuk</button>
       </div> : <div className="catalog-layout">
@@ -177,7 +176,7 @@ export function TeamFinder({ user, onSignIn }: { user: UserProfile | null; onSig
       <div className="explore-results" aria-busy={loading || catalogLoading}>
         {notice && <p className="team-finder-notice" role="status">{notice}</p>}
         {catalogLoading || loading ? <div className="catalog-feedback" role="status"><p>Memuat tim…</p></div>
-          : catalogError || failed ? <div className="catalog-feedback" role="alert"><h3>Daftar tim belum bisa dimuat.</h3><p>Coba lagi sebentar lagi.</p><button type="button" onClick={() => setRevision(value => value + 1)}>Coba lagi</button></div>
+          : catalogError || failed ? <div className="catalog-feedback" role="alert"><h2>Daftar tim belum bisa dimuat.</h2><p>Coba lagi sebentar lagi.</p><button type="button" onClick={() => setRevision(value => value + 1)}>Coba lagi</button></div>
           : results.length ? <>
             <p className="sr-only" role="status">{results.length} tim ditemukan</p>
             <ul className="team-finder-list">{results.map(team => {
@@ -202,11 +201,7 @@ export function TeamFinder({ user, onSignIn }: { user: UserProfile | null; onSig
               </li>;
             })}</ul>
           </>
-          : <div className="catalog-feedback" role="status">
-            <h3>{hasFilters ? "Belum ada tim yang cocok." : "Belum ada tim yang membuka lowongan."}</h3>
-            <p>{hasFilters ? "Coba kata kunci atau filter lain." : eligible.length === 0 ? "Tim baru bisa dibentuk untuk lomba yang aturan kampusnya sudah dipastikan. Saat ini belum ada lomba seperti itu." : "Buat grupmu sendiri di bawah dan buka lowongan supaya orang lain bisa bergabung."}</p>
-            {hasFilters && <button type="button" onClick={reset}>Reset filter</button>}
-          </div>}
+          : <div className="catalog-feedback" role="status"><h2>{hasFilters ? "Belum ada yang cocok." : "Belum ada tim."}</h2><p>{hasFilters ? "Coba kata kunci atau filter lain." : "Tim yang membuka lowongan akan muncul di sini."}</p></div>}
       </div>
     </div>}
   </section>;

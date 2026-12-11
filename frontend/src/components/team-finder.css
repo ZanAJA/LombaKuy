@@ -4,11 +4,8 @@
 .teams-page .workspace-mine > h2 { margin: 0; font: 700 clamp(24px, 2.4vw, 32px)/1.15 var(--font-display); letter-spacing: -.02em; }
 .team-finder .team-finder-reset { flex-shrink: 0; min-height: 48px; padding-inline: 8px; }
 .team-finder-hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--color-muted); }
-#root .team-finder .catalog-feedback h3 { margin: 0 0 12px; font: 700 22px/1.2 var(--font-display); letter-spacing: -.02em; }
-#root .team-finder .catalog-feedback p { margin: 0 auto; max-width: 46ch; font: 400 15px/1.6 var(--font-reading); color: var(--color-muted); }
-.team-finder-signin { display: grid; justify-items: center; gap: 4px; width: min(480px, 100%); margin: 48px auto 0; padding: 48px 24px; border: 1px dashed var(--explore-rule); border-radius: 14px; }
-.team-finder-signin svg { margin-bottom: 8px; color: var(--color-muted); }
-#root .team-finder-signin .workspace-button { margin-top: 20px; min-height: 48px; padding: 10px 28px; border-radius: 999px; text-decoration: none; }
+.team-finder-signin { display: grid; justify-items: center; gap: 4px; width: min(560px, 100%); margin: 24px auto 0; }
+#root .team-finder-signin .workspace-button { margin-top: 20px; min-height: 44px; padding: 8px 24px; border-radius: 999px; text-decoration: none; }
 .team-finder-notice { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--color-surface-soft); font-size: 14px; }
 .team-finder-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .team-card { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 20px; align-items: start; padding: 16px; border: 1px solid var(--explore-rule); border-radius: 14px; background: var(--color-surface); transition: border-color 150ms ease, box-shadow 150ms ease; }

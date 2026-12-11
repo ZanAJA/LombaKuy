@@ -44,3 +44,6 @@
   --shadow-hover: 0 16px 36px -6px color-mix(in srgb, var(--color-primary) 10%, transparent), 0 4px 12px color-mix(in srgb, var(--color-primary) 4%, transparent);
   --shadow-modal: 0 25px 50px -12px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
+
+/* Keep the header from shifting between short and long pages (scrollbar space is always reserved). */
+html { scrollbar-gutter: stable; }

@@ -1,4 +1,4 @@
-import { LogOut, Menu, UserCircle as User, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -7,6 +7,7 @@ import { Brand } from "./Brand";
 import { NotificationBell } from "./NotificationBell";
 import { AnimatedThemeToggleButton } from "./ui/animated-theme-toggle-button";
 import { InteractiveHoverButton } from "./ui/interactive-hover-button";
+import { accountMenuGroups, Avatar, AvatarFallback, ProfileDropdown } from "./ui/profile-dropdown";
 import "./mobile-drawer.css";
 
 interface TopNavProps {
@@ -27,12 +28,9 @@ export function TopNav({
   onOpenAuth,
   onOpenUpload,
   onLogout,
-  savedCount,
   onShowHowItWorks,
 }: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const mobileDialog = useRef<HTMLDialogElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -50,34 +48,21 @@ export function TopNav({
     };
   }, [mobileOpen]);
 
-  // Close dropdowns on outside click
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setUserDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const navigate = (view: View) => {
     setMobileOpen(false);
-    setUserDropdownOpen(false);
     go(view);
   };
 
   return (
     <header className="site-header sticky top-0 z-50 bg-[var(--color-bg)] border-b border-[var(--color-primary)]/20">
-      <div className={`max-w-none mx-auto flex items-center justify-between gap-2 ${active === "home" ? "home-nav-inner" : "px-5 sm:px-8 lg:px-12 h-20"}`}>
+      <div className="max-w-none mx-auto flex items-center justify-between gap-2 home-nav-inner">
         {/* Left: Brand Logo in bordered cell */}
         <div className="flex items-center gap-2 sm:gap-6 pr-2 sm:pr-6 border-r border-[var(--color-primary)]/10 h-full min-w-0">
-          <Brand onClick={() => navigate("home")} editorial={active === "home"} />
+          <Brand onClick={() => navigate("home")} editorial />
         </div>
 
         {/* Center: Desktop Navigation with technical accents */}
-        <nav className={`hidden lg:flex items-center font-normal  text-[var(--color-primary)] ${active === "home" ? "home-nav-links" : "gap-5 xl:gap-8 text-xs tracking-tight"}`}>
-          {!currentUser && active === "home" && <button type="button" onClick={onOpenAuth}>Masuk</button>}
+        <nav className="hidden lg:flex items-center font-normal text-[var(--color-primary)] home-nav-links">
           <button
             type="button"
             onClick={() => navigate("explore")}
@@ -88,17 +73,6 @@ export function TopNav({
           >
             <span>Jelajahi</span>
           </button>
-
-          {active !== "home" && <button
-            type="button"
-            onClick={() => navigate("detail")}
-            aria-current={active === "detail" ? "page" : undefined}
-            className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
-              active === "detail" ? "text-[var(--color-primary)] font-extrabold" : ""
-            }`}
-          >
-            <span>Asisten AI</span>
-          </button>}
 
           <button
             type="button"
@@ -119,88 +93,25 @@ export function TopNav({
             Cara Kerja
           </button>
 
-          {currentUser && (
-            <button
-              type="button"
-              onClick={() => navigate("dashboard")}
-              aria-current={active === "dashboard" ? "page" : undefined}
-              className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
-                active === "dashboard" ? "text-[var(--color-primary)] font-extrabold" : ""
-              }`}
-            >
-              <span>Dashboard</span>
-            </button>
-          )}
-          {currentUser && (
-            <button
-              type="button"
-              onClick={() => navigate("calendar")}
-              aria-current={active === "calendar" ? "page" : undefined}
-              className={`transition-colors py-2 relative hover:text-[var(--color-primary)] flex items-center gap-1.5 ${
-                active === "calendar" ? "text-[var(--color-primary)] font-extrabold" : ""
-              }`}
-            >
-              <span>Kalender</span>
-            </button>
-          )}
-          {currentUser?.isAdmin && <button type="button" onClick={() => navigate("admin")}>Admin</button>}
         </nav>
 
         {/* Right Actions: Notifications & Chamfered Auth Button */}
-        <div className="flex items-center gap-2 sm:gap-4 pl-2 sm:pl-6 border-l border-[var(--color-primary)]/10 h-full" ref={dropdownRef}>
+        <div className="flex items-center gap-2 sm:gap-4 pl-2 sm:pl-6 border-l border-[var(--color-primary)]/10 h-full">
           <AnimatedThemeToggleButton />
           {currentUser?.id && <NotificationBell userId={currentUser.id} />}
 
-          {/* User Profile or Chamfered Sign In Button */}
-          {active === "home" ? (
-            <div className="hidden sm:block"><InteractiveHoverButton text="UNGGAH POSTER" onClick={onOpenUpload}/></div>
-          ) : currentUser ? (
-            <div className="relative hidden sm:block">
-              <button
-                type="button"
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center gap-2 pl-2 pr-3 py-1.5 border border-[var(--color-primary)]/20 bg-[var(--color-bg)] hover:bg-[var(--color-surface-soft)] transition-colors"
-              >
-                <div className="w-6 h-6 bg-[var(--color-primary)] text-[var(--color-bg)] flex items-center justify-center text-[10px] font-bold">
-                  {currentUser.avatar}
-                </div>
-                <span className="text-sm font-semibold text-[var(--color-primary)] hidden sm:inline ">
-                  {currentUser.name.split(" ")[0]}
-                </span>
-                
-              </button>
-
-              {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-[var(--color-bg)] shadow-xl border border-[var(--color-primary)]/15 py-2 z-50">
-                  <div className="px-4 py-2 border-b border-[var(--color-stroke-light)]">
-                    <p className="text-sm font-semibold text-[var(--color-primary)]">{currentUser.name}</p>
-                    <p className="text-[11px] text-[var(--color-indigo)] truncate">{currentUser.email}</p>
-                    <span className="inline-block mt-1 text-[10px] font-semibold text-[var(--color-success)] bg-[var(--color-success-bg)] px-2 py-0.5">
-                      {currentUser.university}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("dashboard")}
-                    className="w-full text-left px-4 py-2 text-xs text-[var(--color-primary)] hover:bg-[var(--color-surface-soft)] flex items-center gap-2 font-medium"
-                  >
-                    <User size={14} className="text-[var(--color-indigo)]" />
-                    Dashboard ({savedCount} Saved)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      onLogout();
-                    }}
-                    className="w-full text-left px-4 py-2 text-xs text-[var(--color-primary)] hover:bg-[var(--color-ice)] flex items-center gap-2 font-medium"
-                  >
-                    <LogOut size={14} />
-                    Sign Out
-                  </button>
-                </div>
-              )}
-            </div>
+          {currentUser ? (
+            <ProfileDropdown
+              name={currentUser.name}
+              email={currentUser.email}
+              initials={currentUser.avatar || currentUser.name.charAt(0)}
+              groups={accountMenuGroups(hash => { setMobileOpen(false); window.location.hash = hash; }, onOpenUpload, currentUser.isAdmin)}
+              onLogout={onLogout}
+              trigger={<button type="button" className="pd-trigger" aria-label={`Menu akun ${currentUser.name}`}>
+                <Avatar><AvatarFallback>{currentUser.avatar || currentUser.name.charAt(0)}</AvatarFallback></Avatar>
+                <span className="pd-status" aria-hidden="true"/>
+              </button>}
+            />
           ) : (
             <div className="hidden sm:block">
               <InteractiveHoverButton text="MASUK" onClick={onOpenAuth}/>
@@ -240,13 +151,6 @@ export function TopNav({
             className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
           >
             Jelajahi Lomba
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("detail")}
-            className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
-          >
-            Asisten AI
           </button>
           <button
             type="button"
