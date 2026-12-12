@@ -65,7 +65,7 @@ export function Drafts({ initialDraftId }: { initialDraftId?: string }) {
     setConsent(false); setNotDuplicate(false); setSourceIndex(0); setDraft(next); setError(""); setMessage("");
   }
   return <main className="workspace-page">
-    <header><h1>Draf lomba saya</h1><p className="workspace-note">Periksa hasil pembacaan poster dan revisi informasi yang kurang tepat. Cocokkan dengan sumber asli; bagian yang belum diketahui boleh dikosongkan.</p></header>
+    <header><h1>Draf lomba saya</h1></header>
     {error && <p role="alert" className="workspace-error">{error}</p>}
     {message && <p role="status" className="workspace-success">{message}</p>}
     <section className="workspace-panel">

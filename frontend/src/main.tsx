@@ -18,3 +18,5 @@ import "./layout-spacing.css";
 import "./sketch-theme.css";
 import "./theme-mode.css";
 import "./mosa-home.css";
+// Plain, flat buttons everywhere; remove this line to bring back the sketch-style 3D buttons.
+import "./plain-buttons.css";

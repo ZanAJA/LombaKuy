@@ -8,3 +8,19 @@
   .account-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px 16px 64px; }
   .account-layout-menu { position: static; }
 }
+
+/* Account pages: content sits on the page background (no grey cards), separated by thin rules. */
+#root .account-layout .account-layout-page .workspace-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#root .account-layout .account-layout-page .workspace-panel + .workspace-panel { padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent); }
+
+#root .account-layout-page .workspace-page > header { margin-bottom: 12px; }
+
+/* Plain, consistent buttons: no thick outline, no 3D offset, hover keeps the same colours. */
+#root .account-layout-page .workspace-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border: 1px solid var(--color-primary); border-radius: 999px; background: var(--color-primary); color: var(--color-bg); box-shadow: none; transform: none; text-decoration: none; transition: opacity 150ms ease; }
+#root .account-layout-page .workspace-button.secondary { border-color: color-mix(in srgb, var(--color-primary) 22%, transparent); background: transparent; color: var(--color-primary); }
+#root .account-layout-page .workspace-button:hover:not(:disabled),
+#root .account-layout-page .workspace-button:active:not(:disabled) { background: var(--color-primary); color: var(--color-bg); box-shadow: none; transform: none; opacity: .88; }
+#root .account-layout-page .workspace-button.secondary:hover:not(:disabled),
+#root .account-layout-page .workspace-button.secondary:active:not(:disabled) { background: transparent; color: var(--color-primary); }
+#root .account-layout-page .workspace-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #root .account-layout-page .workspace-button { transition: none; } }

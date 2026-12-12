@@ -53,12 +53,12 @@ export function Dashboard({tab, user, go, selectCompetition, savedCompetitions, 
   </>;
 
   if (tab === "team") return <main className="workspace-page">
-    <header><h1>Tim saya</h1><p className="workspace-note">Undangan yang masuk dan grup tim Anda.</p></header>
+    <header><h1>Tim saya</h1></header>
     <TeamWorkspace user={user}/>
   </main>;
 
   if (tab === "saved") return <main className="workspace-page">
-    <header><h1>Lomba disimpan</h1><p className="workspace-note">Lomba yang Anda tandai dengan Simpan.</p></header>
+    <header><h1>Lomba disimpan</h1></header>
     <section className="workspace-panel"><h2>Tersimpan ({savedCompetitions.length})</h2>
       {savedCompetitions.length===0 && <p>Belum ada lomba tersimpan. Tekan Simpan di halaman lomba supaya muncul di sini.</p>}
       {competitions.filter(competition=>savedCompetitions.includes(competition.id)).map(competition=><div className="workspace-row" key={competition.id}><h3>{competition.title}</h3><div className="workspace-actions"><button className="workspace-button" onClick={()=>selectCompetition(competition.id)}>Lihat detail</button><button className="workspace-button secondary" onClick={()=>onToggleSave(competition.id)}>Hapus</button></div></div>)}
@@ -67,7 +67,7 @@ export function Dashboard({tab, user, go, selectCompetition, savedCompetitions, 
   </main>;
 
   if (tab === "settings") return <main className="workspace-page">
-    <header><h1>Pengaturan</h1><p className="workspace-note">Atur siapa yang bisa menemukan profil Anda.</p></header>
+    <header><h1>Pengaturan</h1></header>
     <form className="workspace-panel" onSubmit={save}>
       <h2>Privasi dan ketersediaan</h2>
       <label className="workspace-check"><input type="checkbox" checked={!!draft.discoverable} onChange={event=>setDraft({...draft,discoverable:event.target.checked})}/>Profil saya bisa ditemukan orang lain</label>
@@ -79,7 +79,7 @@ export function Dashboard({tab, user, go, selectCompetition, savedCompetitions, 
   </main>;
 
   return <main className="workspace-page">
-    <header><h1>Profil</h1><p className="workspace-note">{user.email} · Kampus diisi sendiri dan belum diverifikasi.</p></header>
+    <header><h1>Profil</h1></header>
     <form className="workspace-panel" onSubmit={save}>
       <h2>Edit profil</h2>
       <div className="workspace-columns">

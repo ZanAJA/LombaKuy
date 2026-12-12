@@ -1,0 +1,19 @@
+/* Plain buttons across the site (2026-12-12): no thick outline, no 3D offset shadow, no lift on hover.
+   Primary is solid ink (white in dark mode), secondary a thin 1px grey outline; hover keeps the colours
+   and only fades slightly. Undo by removing this file's import from main.tsx. */
+#root :is(.chamfer-btn,.chamfer-btn-sm,.workspace-button,.lk-primary,.poster-line-controls button),
+.workspace-dialog .workspace-button {
+  clip-path: none; border-width: 1px; border-radius: 999px; box-shadow: none; transform: none; transition: opacity 150ms ease;
+}
+#root .workspace-button, .workspace-dialog .workspace-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-style: solid; border-color: var(--color-primary); background: var(--color-primary); color: var(--color-bg); text-decoration: none; }
+#root .workspace-button.secondary, .workspace-dialog .workspace-button.secondary { border-color: color-mix(in srgb, var(--color-primary) 22%, transparent); background: transparent; color: var(--color-primary); }
+#root :is(.chamfer-btn,.chamfer-btn-sm,.workspace-button,.lk-primary,.poster-line-controls button):is(:hover,:active):not(:disabled),
+.workspace-dialog .workspace-button:is(:hover,:active):not(:disabled) { box-shadow: none; transform: none; opacity: .88; }
+#root .workspace-button:is(:hover,:active):not(:disabled), .workspace-dialog .workspace-button:is(:hover,:active):not(:disabled) { background: var(--color-primary); color: var(--color-bg); }
+#root .workspace-button.secondary:is(:hover,:active):not(:disabled), .workspace-dialog .workspace-button.secondary:is(:hover,:active):not(:disabled) { background: transparent; color: var(--color-primary); }
+#root .lk-primary:is(:hover,:active):not(:disabled) { background: var(--lk-ink, var(--color-primary)); }
+#root :is(.workspace-button,.lk-primary,.poster-line-controls button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #root :is(.lk-primary,.chamfer-btn,.workspace-button,.poster-line-controls button):hover:not(:disabled) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { #root :is(.chamfer-btn,.workspace-button,.lk-primary,.poster-line-controls button) { transition: none; } }

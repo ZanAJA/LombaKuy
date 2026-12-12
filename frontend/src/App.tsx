@@ -31,6 +31,8 @@ const pageTitles: Record<Exclude<View, "home" | "detail">, string> = {
   calendar: "Kalender Saya",
 };
 
+const isAccountView = (view: View) => view === "dashboard" || view === "drafts" || view === "calendar";
+
 export default function App() {
   const transition = useRef<FadeSlideTransitionHandle>(null);
   const pendingSection = useRef<string | null>(null);
@@ -40,6 +42,7 @@ export default function App() {
   const [competitionId, setCompetitionId] = useState<string>(initialRoute.current.competitionId);
   const { competitions, loading: catalogLoading, error: catalogError, retry: retryCatalog } = useCatalog();
   const nextRoute = useRef(initialRoute.current);
+  const previousView = useRef<View>(initialRoute.current.view);
   const changeRoute = useCallback((route: typeof initialRoute.current, updateHash = true) => {
     if (route.view === nextRoute.current.view && route.competitionId === nextRoute.current.competitionId) return;
     nextRoute.current = route;
@@ -49,7 +52,10 @@ export default function App() {
       flushSync(() => { setView(route.view); setCompetitionId(route.competitionId); });
       window.scrollTo({ top: 0, behavior: "instant" });
     };
-    if (transition.current) transition.current.run(apply); else apply();
+    // Moving between account pages keeps the sidebar still: swap without the page-wide fade.
+    const withinAccount = isAccountView(previousView.current) && isAccountView(route.view);
+    previousView.current = route.view;
+    if (transition.current && !withinAccount) transition.current.run(apply); else apply();
   }, []);
   useEffect(() => {
     const changed = () => changeRoute(readRoute(), false);
@@ -101,6 +107,7 @@ export default function App() {
   };
 
   const dashboardTab = useDashboardTab();
+  const accountView = isAccountView(view);
   const logout = () => { void workspaceRequest("/auth/logout", "POST").then(() => { setCurrentUser(null); go("home"); }).catch(failure => setActionError(failure.message)); };
   const showSection = (id: string) => {
     if (view === "home" && nextRoute.current.view === "home") {
@@ -174,10 +181,9 @@ export default function App() {
 
       {actionError && <p role="alert" className="workspace-error">{actionError}</p>}
 
-      <div key={`${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
+      <div key={accountView ? "account" : `${view}-${competitionId ?? ""}`} id="page-content" tabIndex={-1} className={`page-content route-content flex-1 ${view === "home" ? "" : "pb-16 md:pb-0"}`}>
         {(view === "dashboard" || view === "drafts" || view === "calendar") && !currentUser && <main className="workspace-page"><h1>Masuk dulu, yuk</h1><p>Halaman ini berisi profil, lomba tersimpan, dan draf pribadi Anda.</p><button className="workspace-button" onClick={() => setAuthModalOpen(true)}>Masuk</button></main>}
         {view === "admin" && <Admin user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
-        {view === "drafts" && currentUser && <AccountLayout user={currentUser} active="drafts" onLogout={logout}><Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/></AccountLayout>}
         {view === "home" && (
           <HomeEditorial
             go={go}
@@ -212,11 +218,14 @@ export default function App() {
           />
         )}
 
-        {view === "calendar" && currentUser && <AccountLayout user={currentUser} active="calendar" onLogout={logout}><Calendar key={currentUser.id} go={go} selectCompetition={selectCompetition} /></AccountLayout>}
 
         {view === "teams" && <Teams competitionId={competitionId} user={currentUser} onSignIn={() => setAuthModalOpen(true)} />}
 
-        {view === "dashboard" && currentUser && <AccountLayout user={currentUser} active={dashboardTab} onLogout={logout}>
+        {/* One account layout for Profil, Draf lomba and Kalender, so its sidebar stays put between them. */}
+        {accountView && currentUser && <AccountLayout user={currentUser} active={view === "dashboard" ? dashboardTab : view as "drafts" | "calendar"} onLogout={logout}>
+          {view === "drafts" && <Drafts key={currentUser.id + createdDraftId} initialDraftId={createdDraftId}/>}
+          {view === "calendar" && <Calendar key={currentUser.id} go={go} selectCompetition={selectCompetition} />}
+          {view === "dashboard" && (
           <Dashboard
             tab={dashboardTab}
             user={currentUser}
@@ -226,6 +235,7 @@ export default function App() {
             onToggleSave={toggleSaveCompetition}
             onProfileChange={setCurrentUser}
           />
+          )}
         </AccountLayout>}
       </div>
 

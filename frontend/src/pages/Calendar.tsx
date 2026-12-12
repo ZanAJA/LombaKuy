@@ -67,7 +67,6 @@ export function Calendar({ go, selectCompetition }: CalendarProps) {
       <header className="calendar-header">
         <div>
           <h1>Kalender saya</h1>
-          <p className="workspace-note">Lomba yang kamu tandai “Ikut lomba ini” dan lomba tempat kamu menjadi anggota tim. Tanggal diambil dari data lomba dalam waktu WIB (Asia/Jakarta); tanggal yang belum ada tidak kami tebak.</p>
         </div>
         {view.items.length > 0 && <a className="workspace-button secondary calendar-download" href="/api/calendar.ics" download="kalender-lomba-saya.ics"><Download size={15} aria-hidden="true" />Unduh .ics</a>}
       </header>

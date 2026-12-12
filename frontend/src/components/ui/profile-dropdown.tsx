@@ -3,8 +3,9 @@
 import type { ReactElement, ReactNode } from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Bookmark, CalendarDays, FileText, LogOut, Settings, Upload, User, Users } from "lucide-react";
+import { Bookmark, CalendarDays, FileText, LogOut, Moon, Settings, Sun, Upload, User, Users } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { setTheme, useDarkTheme } from "../../lib/theme";
 import "./profile-dropdown.css";
 
 // Base UI also accepts a className function; these wrappers take a plain string.
@@ -34,6 +35,21 @@ function DropdownMenuItem({ className, variant = "default", ...props }: C<MenuPr
 }
 const Separator = () => <MenuPrimitive.Separator className="pd-separator"/>;
 
+// ---- Theme choice (Terang / Gelap) ----
+function ThemeChoice() {
+  const dark = useDarkTheme();
+  const options = [{ value: "light", label: "Terang", Icon: Sun }, { value: "dark", label: "Gelap", Icon: Moon }];
+  return <MenuPrimitive.Group>
+    <Separator/>
+    <MenuPrimitive.GroupLabel className="pd-label">Tampilan</MenuPrimitive.GroupLabel>
+    <MenuPrimitive.RadioGroup className="pd-theme" value={dark ? "dark" : "light"} onValueChange={value => setTheme(value === "dark")}>
+      {options.map(({ value, label, Icon }) => <MenuPrimitive.RadioItem key={value} value={value} closeOnClick={false} className="pd-theme-option">
+        <Icon aria-hidden="true"/><span>{label}</span>
+      </MenuPrimitive.RadioItem>)}
+    </MenuPrimitive.RadioGroup>
+  </MenuPrimitive.Group>;
+}
+
 // ---- Profile dropdown ----
 export type ProfileMenuItem = { label: string; icon: ReactNode; onSelect: () => void };
 type Props = {
@@ -61,6 +77,7 @@ export function ProfileDropdown({ trigger, name, email, initials, groups, onLogo
         <Separator/>
         {group.map(item => <DropdownMenuItem key={item.label} onClick={item.onSelect}>{item.icon}<span>{item.label}</span></DropdownMenuItem>)}
       </MenuPrimitive.Group>)}
+      <ThemeChoice/>
       <Separator/>
       <DropdownMenuItem variant="destructive" onClick={onLogout}><LogOut aria-hidden="true"/><span>Keluar</span></DropdownMenuItem>
     </DropdownMenuContent>

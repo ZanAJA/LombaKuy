@@ -96,8 +96,9 @@ export function TopNav({
         </nav>
 
         {/* Right Actions: Notifications & Chamfered Auth Button */}
-        <div className="flex items-center gap-2 sm:gap-4 pl-2 sm:pl-6 border-l border-[var(--color-primary)]/10 h-full">
-          <AnimatedThemeToggleButton />
+        <div className="flex items-center gap-2 sm:gap-3 pl-2 sm:pl-6 border-l border-[var(--color-primary)]/10 h-full">
+          {/* Signed in, the theme choice lives in the profile menu. */}
+          {!currentUser && <AnimatedThemeToggleButton />}
           {currentUser?.id && <NotificationBell userId={currentUser.id} />}
 
           {currentUser ? (
