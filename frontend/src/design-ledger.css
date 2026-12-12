@@ -124,7 +124,7 @@
 .explore-page .explore-search .lk-search-group { width: 100%; max-width: none; min-height: 48px; }
 .explore-page .lk-combo-control { height: 48px; }
 .explore-page .lk-combo-control input { font-size: 13px; flex: 1; width: 0; }
-.explore-page .lk-combo-control button { width: 68px; min-width: 68px; height: 44px; padding-inline: 10px; font-size: 11px; color: var(--color-indigo); flex: 0 0 68px; }
+.explore-page .lk-combo-control button { width: 44px; min-width: 44px; height: 44px; padding: 0; color: var(--color-indigo); flex: 0 0 44px; }
 .explore-page .registration-tabs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 12px; margin: 20px 0 28px; padding: 0; }
 .explore-page .registration-tabs button { padding: 12px 10px; font-size: 13px; }
 #root .explore-results .catalog-count { font-family: var(--font-reading); text-transform: none; font-size: 13px; color: var(--color-indigo); margin-bottom: 12px; }

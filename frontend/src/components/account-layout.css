@@ -9,11 +9,33 @@
   .account-layout-menu { position: static; }
 }
 
-/* Account pages: content sits on the page background (no grey cards), separated by thin rules. */
-#root .account-layout .account-layout-page .workspace-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-#root .account-layout .account-layout-page .workspace-panel + .workspace-panel { padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent); }
-
-#root .account-layout-page .workspace-page > header { margin-bottom: 12px; }
+/* Account pages: content sits on the page background (no grey cards), separated by thin rules.
+   Spacing scale: 8 / 16 / 24 / 32px. Title -> content 32, section -> section 32 + rule, heading -> body 16,
+   field -> field 16 (24 between grid columns), label -> input 8, last field -> buttons 24. */
+#root .account-layout .account-layout-page .workspace-page { gap: 32px; }
+#root .account-layout-page .workspace-page > header { margin: 0; }
+#root .account-layout-page .workspace-page h1 { margin: 0; line-height: 1.1; }
+#root .account-layout .account-layout-page .workspace-panel { display: grid; gap: 16px; align-content: start; max-width: 760px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#root .account-layout .account-layout-page .workspace-panel + .workspace-panel { padding-top: 32px; border-top: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent); }
+#root .account-layout-page .workspace-panel h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+#root .account-layout-page .workspace-panel > p { margin: 0; }
+#root .account-layout-page .workspace-note { max-width: 64ch; color: var(--color-muted); }
+#root .account-layout-page .workspace-columns { gap: 16px 24px; align-items: start; }
+#root .account-layout-page .workspace-field { gap: 8px; }
+#root .account-layout-page .workspace-field :is(input, select) { height: 48px; min-height: 48px; padding: 0 14px; border-radius: 10px; }
+#root .account-layout-page .workspace-field select { padding-right: 44px; }
+#root .account-layout-page .workspace-field textarea { padding: 12px 14px; border-radius: 10px; }
+#root .account-layout-page .university-picker .lk-combo-control { height: 48px; border-radius: 10px; }
+/* Checkbox options sit closer together than fields: 8px between consecutive options. */
+#root .account-layout-page .workspace-check { min-height: 32px; gap: 12px; }
+#root .account-layout-page .workspace-check + .workspace-check { margin-top: -8px; }
+#root .account-layout-page .workspace-check input { width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: var(--color-primary); }
+#root .account-layout-page .workspace-actions { margin-top: 8px; gap: 8px; }
+@media (max-width: 767px) {
+  #root .account-layout .account-layout-page .workspace-page { gap: 24px; }
+  #root .account-layout .account-layout-page .workspace-panel + .workspace-panel { padding-top: 24px; }
+  #root .account-layout-page .workspace-actions > .workspace-button { flex: 1 1 auto; }
+}
 
 /* Plain, consistent buttons: no thick outline, no 3D offset, hover keeps the same colours. */
 #root .account-layout-page .workspace-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border: 1px solid var(--color-primary); border-radius: 999px; background: var(--color-primary); color: var(--color-bg); box-shadow: none; transform: none; text-decoration: none; transition: opacity 150ms ease; }

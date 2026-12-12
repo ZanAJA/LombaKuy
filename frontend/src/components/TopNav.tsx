@@ -110,7 +110,6 @@ export function TopNav({
               onLogout={onLogout}
               trigger={<button type="button" className="pd-trigger" aria-label={`Menu akun ${currentUser.name}`}>
                 <Avatar><AvatarFallback>{currentUser.avatar || currentUser.name.charAt(0)}</AvatarFallback></Avatar>
-                <span className="pd-status" aria-hidden="true"/>
               </button>}
             />
           ) : (

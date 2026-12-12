@@ -3,7 +3,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Bookmark, CalendarDays, FileText, LogOut, Moon, Settings, Sun, Upload, User, Users } from "lucide-react";
+import { Bookmark, CalendarDays, FileText, LogOut, Moon, Settings, Upload, User, Users } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { setTheme, useDarkTheme } from "../../lib/theme";
 import "./profile-dropdown.css";
@@ -38,15 +38,13 @@ const Separator = () => <MenuPrimitive.Separator className="pd-separator"/>;
 // ---- Theme choice (Terang / Gelap) ----
 function ThemeChoice() {
   const dark = useDarkTheme();
-  const options = [{ value: "light", label: "Terang", Icon: Sun }, { value: "dark", label: "Gelap", Icon: Moon }];
+  // One slim row: a menu checkbox item (announced as checked/unchecked) drawn as a switch.
   return <MenuPrimitive.Group>
     <Separator/>
-    <MenuPrimitive.GroupLabel className="pd-label">Tampilan</MenuPrimitive.GroupLabel>
-    <MenuPrimitive.RadioGroup className="pd-theme" value={dark ? "dark" : "light"} onValueChange={value => setTheme(value === "dark")}>
-      {options.map(({ value, label, Icon }) => <MenuPrimitive.RadioItem key={value} value={value} closeOnClick={false} className="pd-theme-option">
-        <Icon aria-hidden="true"/><span>{label}</span>
-      </MenuPrimitive.RadioItem>)}
-    </MenuPrimitive.RadioGroup>
+    <MenuPrimitive.CheckboxItem checked={dark} onCheckedChange={checked => setTheme(checked)} closeOnClick={false} className="pd-item pd-theme-row">
+      <Moon aria-hidden="true"/><span>Mode gelap</span>
+      <span className="pd-switch" data-on={dark ? "" : undefined} aria-hidden="true"><span className="pd-switch-thumb"/></span>
+    </MenuPrimitive.CheckboxItem>
   </MenuPrimitive.Group>;
 }
 
@@ -69,7 +67,6 @@ export function ProfileDropdown({ trigger, name, email, initials, groups, onLogo
       <div className="pd-header">
         <div className="pd-header-avatar">
           <Avatar size="lg"><AvatarFallback>{initials}</AvatarFallback></Avatar>
-          <span className="pd-status" aria-hidden="true"/>
         </div>
         <div className="pd-header-text"><span className="pd-name">{name}</span>{email && <span className="pd-email">{email}</span>}</div>
       </div>

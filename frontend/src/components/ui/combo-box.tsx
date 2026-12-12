@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import "./combo-box.css";
 
 type Option<T extends string> = { value: T; label: string; logo?: string; keywords?: string };
@@ -41,7 +41,7 @@ export function ComboBox<T extends string>({ label, value, options, onChange }: 
             if (open && filtered[active]) choose(filtered[active]); else if (!open) show();
           } else if (event.key === "Escape") { event.preventDefault(); close(); }
         }} />
-      <button type="button" tabIndex={-1} aria-label={`Pilihan ${label}`} aria-expanded={open} aria-controls={`${id}-options`} onMouseDown={event => event.preventDefault()} onClick={() => { input.current?.focus(); if (open) close(); else show(); }}>Pilihan</button>
+      <button type="button" tabIndex={-1} aria-label={`Pilihan ${label}`} aria-expanded={open} aria-controls={`${id}-options`} onMouseDown={event => event.preventDefault()} onClick={() => { input.current?.focus(); if (open) close(); else show(); }}><ChevronDown size={18} aria-hidden="true" className={open ? "is-open" : undefined}/></button>
     </div>
     {open && <div className="lk-combo-menu" id={`${id}-options`} role="listbox" aria-label={label}>
       {filtered.map((option, index) => <div id={`${id}-${index}`} role="option" aria-selected={value === option.value} key={option.value} className={`lk-combo-option ${active === index ? "is-active" : ""}`} onMouseDown={event => event.preventDefault()} onMouseMove={() => setActive(index)} onClick={() => choose(option)}>

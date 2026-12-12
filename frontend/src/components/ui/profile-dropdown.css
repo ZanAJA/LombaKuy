@@ -6,9 +6,8 @@
 .pd-avatar-fallback { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border-radius: inherit; background: var(--color-primary); color: var(--color-bg); font: 700 14px/1 var(--font-sans); letter-spacing: .02em; }
 .pd-avatar[data-size="lg"] .pd-avatar-fallback { font-size: 16px; }
 
-.pd-trigger { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.pd-trigger { position: relative; flex: 0 0 40px; width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; }
 .pd-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.pd-trigger .pd-status, .pd-header-avatar .pd-status { position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 999px; background: #16A34A; box-shadow: 0 0 0 2px var(--color-bg); }
 .pd-trigger[data-popup-open] .pd-avatar { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px color-mix(in srgb, var(--color-primary) 35%, transparent); }
 
 .pd-positioner { z-index: 60; outline: none; }
@@ -34,21 +33,20 @@
 @media (prefers-reduced-motion: reduce) { .pd-popup { transition: none; } }
 
 /* Tampilan: Terang / Gelap as a two-option segmented control inside the menu. */
-.pd-label { padding: 6px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
-.pd-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 6px 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
-.pd-theme-option { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 10px; border-radius: 8px; font: 500 14px/1.2 var(--font-sans); color: var(--color-muted); cursor: pointer; outline: none; user-select: none; transition: background-color 150ms ease, color 150ms ease; }
-.pd-theme-option svg { width: 16px; height: 16px; flex-shrink: 0; }
-.pd-theme-option[data-highlighted] { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
-.pd-theme-option[data-checked] { background: var(--color-bg); color: var(--color-primary); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-.dark .pd-theme-option[data-checked] { background: var(--color-surface); box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
-@media (prefers-reduced-motion: reduce) { .pd-theme-option { transition: none; } }
 
 /* Header icon buttons (notifications, theme when signed out): plain icon, soft round hover. */
 .nav-icon-button { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--nav-muted, #6E6A63); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .dark .nav-icon-button { --nav-muted: #A8A49C; }
 .nav-icon-button:is(:hover, :focus-visible), .nav-icon-button[aria-expanded="true"] { background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-primary); }
 .nav-icon-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.nav-icon-button svg { width: 20px; height: 20px; }
-.pd-trigger .pd-avatar { width: 40px; height: 40px; transition: box-shadow 150ms ease, opacity 150ms ease; }
+.nav-icon-button svg { width: 22px; height: 22px; }
+.pd-trigger .pd-avatar { width: 32px; height: 32px; font-size: 13px; transition: box-shadow 150ms ease, opacity 150ms ease; }
 .pd-trigger:hover .pd-avatar { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px color-mix(in srgb, var(--color-primary) 22%, transparent); }
 @media (prefers-reduced-motion: reduce) { .nav-icon-button, .pd-trigger .pd-avatar { transition: none; } }
+
+/* Dark mode row: one icon, label, and a plain switch on the right. */
+.pd-theme-row .pd-switch { position: relative; flex: 0 0 auto; width: 32px; height: 18px; margin-left: auto; border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 18%, transparent); transition: background-color 150ms ease; }
+.pd-theme-row .pd-switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: var(--color-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform 150ms ease; }
+.pd-theme-row .pd-switch[data-on] { background: var(--color-primary); }
+.pd-theme-row .pd-switch[data-on] .pd-switch-thumb { transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { .pd-theme-row .pd-switch, .pd-theme-row .pd-switch-thumb { transition: none; } }

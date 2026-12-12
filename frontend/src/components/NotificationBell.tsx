@@ -52,7 +52,7 @@ export function NotificationBell({ userId }: { userId: string }) {
   }
   return <div className="notification-bell" ref={box}>
     <button type="button" className="notification-trigger nav-icon-button" aria-expanded={open} aria-haspopup="true" aria-label={feed.unread ? `Notifikasi, ${feed.unread} belum dibaca` : "Notifikasi"} onClick={toggle}>
-      <Bell size={20} aria-hidden="true"/>{feed.unread > 0 && <span className="notification-count" aria-hidden="true">{feed.unread > 9 ? "9+" : feed.unread}</span>}
+      <Bell size={22} aria-hidden="true"/>{feed.unread > 0 && <span className="notification-count" aria-hidden="true">{feed.unread > 9 ? "9+" : feed.unread}</span>}
     </button>
     {open && <div className="notification-panel" role="region" aria-label="Notifikasi">
       <p className="notification-heading">Notifikasi</p>
