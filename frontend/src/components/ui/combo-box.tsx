@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import "./combo-box.css";
 
-type Option<T extends string> = { value: T; label: string; logo?: string; keywords?: string };
+// pinned options stay at the top of the list and are never filtered out by the search text.
+type Option<T extends string> = { value: T; label: string; logo?: string; keywords?: string; pinned?: boolean; icon?: ReactNode };
 interface ComboBoxProps<T extends string> {
   label: string;
   value: T;
@@ -17,7 +18,7 @@ export function ComboBox<T extends string>({ label, value, options, onChange }: 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const selected = options.find(option => option.value === value);
-  const filtered = options.filter(option => `${option.label} ${option.keywords ?? ""}`.toLocaleLowerCase("id-ID").includes(query.toLocaleLowerCase("id-ID")));
+  const filtered = options.filter(option => option.pinned || `${option.label} ${option.keywords ?? ""}`.toLocaleLowerCase("id-ID").includes(query.toLocaleLowerCase("id-ID")));
   useEffect(() => {
     if (open && active >= 0) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, open, id]);
@@ -43,9 +44,9 @@ export function ComboBox<T extends string>({ label, value, options, onChange }: 
         }} />
       <button type="button" tabIndex={-1} aria-label={`Pilihan ${label}`} aria-expanded={open} aria-controls={`${id}-options`} onMouseDown={event => event.preventDefault()} onClick={() => { input.current?.focus(); if (open) close(); else show(); }}><ChevronDown size={18} aria-hidden="true" className={open ? "is-open" : undefined}/></button>
     </div>
-    {open && <div className="lk-combo-menu" id={`${id}-options`} role="listbox" aria-label={label}>
+    {open && <div className="lk-combo-menu" id={`${id}-options`} role="listbox" aria-label={label} data-lenis-prevent>
       {filtered.map((option, index) => <div id={`${id}-${index}`} role="option" aria-selected={value === option.value} key={option.value} className={`lk-combo-option ${active === index ? "is-active" : ""}`} onMouseDown={event => event.preventDefault()} onMouseMove={() => setActive(index)} onClick={() => choose(option)}>
-        <span className="lk-combo-option-label">{option.logo && <img className="lk-combo-logo" src={option.logo} alt="" loading="lazy" />}<span>{option.label}</span></span>{value === option.value && <Check size={15} aria-hidden="true" />}
+        <span className="lk-combo-option-label">{option.icon ?? (option.logo && <img className="lk-combo-logo" src={option.logo} alt="" loading="lazy" />)}<span>{option.label}</span></span>{value === option.value && <Check size={15} aria-hidden="true" />}
       </div>)}
       {!filtered.length && <div className="lk-combo-empty" role="status">Tidak ada pilihan.</div>}
     </div>}

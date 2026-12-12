@@ -6,8 +6,8 @@
 .lk-combo-control button { display: grid; place-items: center; flex: 0 0 44px; height: 100%; margin-right: 4px; cursor: pointer; border: 0; background: transparent; color: inherit; }
 .lk-combo-control svg { transition: transform 150ms; }.lk-combo-control .is-open { transform: rotate(180deg); }
 .lk-combo-menu { position: absolute; top: calc(100% + 6px); left: 0; width: 100%; min-width: 180px; z-index: 20; max-height: min(320px, 30dvh); overflow-y: auto; overscroll-behavior: contain; padding: 4px; border: 1px solid var(--color-stroke); border-radius: 6px; background: var(--color-bg); box-shadow: 0 8px 24px #00000018; }
-.lk-combo-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px; border-radius: 3px; font: 12px/1.4 var(--font-sans); cursor: pointer; }
-.lk-combo-option svg { flex: none; }.lk-combo-option.is-active { background: var(--color-surface-soft); }.lk-combo-option[aria-selected="true"] { font-weight: 600; }
+.lk-combo-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px; border-radius: 8px; font: 12px/1.4 var(--font-sans); cursor: pointer; }
+.lk-combo-option svg { flex: none; }.lk-combo-option:hover, .lk-combo-option.is-active { background: color-mix(in srgb, var(--color-primary) 7%, transparent); }.lk-combo-option[aria-selected="true"] { font-weight: 600; }
 .lk-combo-empty { padding: 12px 8px; font: 12px var(--font-sans); color: var(--color-indigo); }
 @media (prefers-reduced-motion: reduce) { .lk-combo-control svg { transition: none; } }
 @media(max-width:767px) { .explore-toolbar { flex-wrap: wrap; overflow: visible; }.explore-toolbar .explore-search { flex: 1 0 100%; min-width: 0; }.explore-toolbar .lk-combo { flex: 1 1 calc(50% - 8px); }.lk-combo-menu { min-width: 0; } }
